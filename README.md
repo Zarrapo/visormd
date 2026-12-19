@@ -112,3 +112,7 @@ python3 -m unittest discover -s tests
 ## Licencia
 
 [MIT](LICENSE).
+
+## Autoría
+
+Diseñado por Zarrapo y desarrollado por Claude, de Anthropic.
