@@ -1,6 +1,6 @@
 <h1 align="center">VisorMD</h1>
 
-<p align="center">Visor y editor mínimo de Markdown para Linux.</p>
+<p align="center">Visor y editor minimalista de Markdown para Linux.</p>
 
 | Vista | Código |
 | --- | --- |
