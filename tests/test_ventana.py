@@ -63,6 +63,18 @@ class Pruebas(unittest.TestCase):
             self.assertEqual((v.indice.isHidden(), v.modo.isChecked()), (oculto, codigo))
             v.close()
 
+    def test_recuerda_el_ancho_del_arbol(self):
+        v = self.nueva()
+        self.assertEqual(v.division.sizes()[0], 220)
+        v.division.setSizes([280, 800])
+        v.division.splitterMoved.emit(280, 1)  # como al arrastrar
+        v.indice.setVisible(False)  # oculto al cerrar: el ancho no se pierde
+        v.close()
+        v = self.nueva()
+        v.indice.setVisible(True)
+        app.processEvents()
+        self.assertEqual(v.division.sizes()[0], 280)
+
 
 if __name__ == "__main__":
     unittest.main()

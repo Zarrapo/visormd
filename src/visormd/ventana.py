@@ -12,6 +12,7 @@ from .qt import (QAction, QColor, QDesktopServices, QFileDialog, QFont, QGuiAppl
 from .tema import FONDO
 
 EXTENSIONES_MD = {".md", ".markdown"}
+ANCHO_INDICE = 220
 
 
 class Pagina(QWebEnginePage):
@@ -64,12 +65,12 @@ class Ventana(QMainWindow):
         self.paginas.addWidget(self.vista)
         self.paginas.addWidget(self.editor)
 
-        division = QSplitter()
-        division.addWidget(self.indice)
-        division.addWidget(self.paginas)
-        division.setStretchFactor(1, 1)
-        division.setSizes([310, 770])
-        self.setCentralWidget(division)
+        self.division = QSplitter()
+        self.division.addWidget(self.indice)
+        self.division.addWidget(self.paginas)
+        self.division.setStretchFactor(1, 1)
+        self.division.splitterMoved.connect(lambda *_: self.anotar_ancho())
+        self.setCentralWidget(self.division)
 
         barra = QToolBar(movable=False)
         barra.setIconSize(QSize(20, 20))
@@ -113,9 +114,15 @@ class Ventana(QMainWindow):
 
         # Se abre como se cerró la última vez
         self.preferencias = QSettings("VisorMD", "VisorMD")
+        self.ancho_indice = self.preferencias.value("ancho_indice", ANCHO_INDICE, type=int)
+        self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
         if self.preferencias.value("codigo", False, type=bool):
             self.modo.trigger()
+
+    def anotar_ancho(self):
+        # Al arrastrar; con el árbol plegado (ancho 0) se conserva el anterior
+        self.ancho_indice = self.division.sizes()[0] or self.ancho_indice
 
     def accion(self, barra, texto, nombre, atajo, funcion):
         accion = QAction(icono(nombre), texto, self)
@@ -295,6 +302,7 @@ class Ventana(QMainWindow):
         if self.descartar_cambios():
             self.preferencias.setValue("indice", not self.indice.isHidden())
             self.preferencias.setValue("codigo", self.modo.isChecked())
+            self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()
         else:
             evento.ignore()
