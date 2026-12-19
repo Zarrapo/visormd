@@ -140,5 +140,18 @@ class Pruebas(unittest.TestCase):
         v.guardar()
         self.assertNotIn("sin guardar", boton.toolTip())
 
+    def test_sin_documento_o_vacio_abre_en_codigo_sin_cambiar_lo_recordado(self):
+        v = Ventana()
+        self.ventanas.append(v)
+        self.assertIs(v.paginas.currentWidget(), v.editor)
+        v.abrir(self.doc)
+        self.assertIs(v.paginas.currentWidget(), v.vista)
+        vacio = Path(self.carpeta.name, "vacio.md")
+        vacio.write_bytes(b"")
+        v.abrir(vacio)
+        self.assertIs(v.paginas.currentWidget(), v.editor)
+        v.abrir(self.doc)
+        self.assertIs(v.paginas.currentWidget(), v.vista)
+
 if __name__ == "__main__":
     unittest.main()

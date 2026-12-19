@@ -71,7 +71,8 @@ El último botón de la barra alterna entre tema claro y oscuro. Por defecto se 
 el del sistema; si se elige el otro, se recuerda hasta volver a pulsarlo.
 
 VisorMD se abre como se cerró: con o sin índice, con el ancho que se le haya dado
-arrastrando su borde, y en vista o en código.
+arrastrando su borde, y en vista o en código. Un documento vacío, o la aplicación
+abierta sin documento, empiezan en código.
 
 ## Requisitos
 

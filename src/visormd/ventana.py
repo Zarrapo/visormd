@@ -106,7 +106,7 @@ class Ventana(QMainWindow):
         # Selector vista / código
         self.modo = QAction("Código", self, checkable=True)
         self.modo.setShortcut(QKeySequence("Ctrl+E"))
-        self.modo.triggered.connect(lambda _=False: self.alternar())
+        self.modo.triggered.connect(lambda _=False: self.elegir_modo())
         self.addAction(self.modo)
         segmento = QWidget(objectName="segmento")
         segmento.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -140,8 +140,8 @@ class Ventana(QMainWindow):
         self.ancho_indice = self.preferencias.value("ancho_indice", ANCHO_INDICE, type=int)
         self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
-        if self.preferencias.value("codigo", False, type=bool):
-            self.modo.trigger()
+        self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
+        self.fijar_modo(True)  # sin documento solo tiene sentido escribir
 
     def tema_sistema(self):
         """True si el sistema usa tema oscuro, o si no lo dice."""
@@ -202,6 +202,19 @@ class Ventana(QMainWindow):
             self.botones[nombre] = boton
         boton.clicked.connect(lambda _=False: funcion())
         return boton
+
+    def elegir_modo(self):
+        """Cambio de modo hecho por el usuario: es el que se recuerda."""
+        self.codigo_preferido = self.modo.isChecked()
+        self.alternar()
+
+    def fijar_modo(self, codigo):
+        """Cambia de modo sin alterar el que se recuerda."""
+        self.modo.setChecked(codigo)
+        self.sincronizar()
+        self.paginas.setCurrentWidget(self.editor if codigo else self.vista)
+        if codigo:
+            self.editor.setFocus()
 
     def poner_modo(self, codigo):
         if self.modo.isChecked() != codigo:
@@ -378,7 +391,8 @@ class Ventana(QMainWindow):
         self.salto = "\r\n" if b"\r\n" in datos else "\n"
         self.editor.setPlainText(texto.replace("\r\n", "\n"))
         self.editor.document().setModified(False)
-        self.paginas.setCurrentWidget(self.editor if self.modo.isChecked() else self.vista)
+        # Un documento vacío se abre para escribir; los demás, en el modo recordado
+        self.fijar_modo(self.codigo_preferido or not texto.strip())
         self.mostrar()
 
     def guardar(self):
@@ -408,7 +422,7 @@ class Ventana(QMainWindow):
     def closeEvent(self, evento):
         if self.descartar_cambios():
             self.preferencias.setValue("indice", not self.indice.isHidden())
-            self.preferencias.setValue("codigo", self.modo.isChecked())
+            self.preferencias.setValue("codigo", self.codigo_preferido)
             self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()
         else:
