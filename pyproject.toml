@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "visormd"
+version = "1.0.0"
+description = "Visor y editor mínimo de Markdown"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["PySide6", "markdown"]
+
+[project.gui-scripts]
+visormd = "visormd.__main__:main"

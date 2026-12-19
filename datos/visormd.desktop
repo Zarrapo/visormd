@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=VisorMD
+Comment=Visor y editor de Markdown
+Exec=python3 /home/german/Repositorio/Desarrollo/Aplicaciones/Utiles/VisorMD/src/visormd %f
+Icon=markdown
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/markdown;text/x-markdown;
+StartupWMClass=visormd
