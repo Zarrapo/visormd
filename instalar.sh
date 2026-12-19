@@ -18,8 +18,16 @@ tipos="text/markdown text/x-markdown"
 # Aplicaciones que abrían los .md antes de VisorMD, para devolvérselos al desinstalar
 anterior=$destino/asociacion-anterior
 
+# Preferencias del usuario sobre qué aplicación abre cada tipo
+lista=${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list
+
+# Cierto solo si el usuario tiene VisorMD guardado como predeterminado. No vale
+# «xdg-mime query», que puede darlo por ser candidato sin que nada esté guardado.
 asociado() {
-    [ "$(xdg-mime query default "$1" 2>/dev/null)" = "visormd.desktop" ]
+    awk -F= -v tipo="$1" '
+        /^\[/ { seccion = $0 }
+        seccion == "[Default Applications]" && $1 == tipo { split($2, apps, ";"); app = apps[1] }
+        END { exit app != "visormd.desktop" }' "$lista" 2>/dev/null
 }
 
 asociar() {
@@ -30,6 +38,7 @@ asociar() {
     for tipo in $tipos; do
         asociado "$tipo" && continue
         previa=$(xdg-mime query default "$tipo" 2>/dev/null || true)
+        [ "$previa" = "visormd.desktop" ] && previa=
         printf '%s %s\n' "$tipo" "$previa" >>"$anterior"
         xdg-mime default visormd.desktop "$tipo"
     done
@@ -37,7 +46,10 @@ asociar() {
 }
 
 preguntar() {
-    asociado text/markdown && return
+    if asociado text/markdown && asociado text/x-markdown; then
+        echo "Los .md ya se abren con VisorMD."
+        return
+    fi
     # Sin terminal donde responder no se cambian las preferencias
     if [ ! -t 0 ]; then
         echo "Asociación sin cambios. Para asociar los .md: $0 --asociar"
@@ -53,7 +65,6 @@ preguntar() {
 
 restaurar() {
     command -v xdg-mime >/dev/null 2>&1 || return 0
-    lista=${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list
     for tipo in $tipos; do
         # Si el usuario ya eligió otra aplicación, se respeta
         asociado "$tipo" || continue
