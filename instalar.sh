@@ -87,23 +87,44 @@ desinstalar() {
     echo "VisorMD desinstalado."
 }
 
+bibliotecas() {
+    /usr/bin/python3 -c 'import markdown, PySide6.QtSvg, PySide6.QtWebEngineWidgets' 2>/dev/null
+}
+
 comprobar() {
     if ! /usr/bin/python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
         echo "Se necesita Python 3.11 o posterior en /usr/bin/python3." >&2
         exit 1
     fi
-    if /usr/bin/python3 -c 'import markdown, PySide6.QtSvg, PySide6.QtWebEngineWidgets' 2>/dev/null; then
-        return
-    fi
-    echo "Faltan bibliotecas. No se ha instalado nada." >&2
+    bibliotecas && return
     if command -v dnf >/dev/null 2>&1; then
-        echo "  sudo dnf install python3-pyside6 python3-markdown" >&2
+        paquetes="dnf install python3-pyside6 python3-markdown"
     elif command -v apt >/dev/null 2>&1; then
-        echo "  sudo apt install python3-markdown python3-pyside6.qtsvg python3-pyside6.qtwebenginewidgets" >&2
+        paquetes="apt install python3-markdown python3-pyside6.qtsvg python3-pyside6.qtwebenginewidgets"
     else
-        echo "  Instala PySide6 (con QtWebEngine y QtSvg) y markdown." >&2
+        echo "Faltan bibliotecas. Instala PySide6 (con QtWebEngine y QtSvg) y markdown." >&2
+        exit 1
     fi
-    exit 1
+    echo "Faltan bibliotecas. Se instalan con:"
+    echo "  sudo $paquetes"
+    respuesta=n
+    # Sin terminal donde responder no se instala nada
+    if [ -t 0 ]; then
+        printf '¿Instalarlas ahora? [S/n] '
+        read -r respuesta || respuesta=n
+    fi
+    case "$respuesta" in
+        "" | [sSyY]*) ;;
+        *)
+            echo "No se ha instalado nada." >&2
+            exit 1
+            ;;
+    esac
+    # shellcheck disable=SC2086 # la orden debe separarse en palabras
+    if ! sudo $paquetes || ! bibliotecas; then
+        echo "No se han podido instalar las bibliotecas. VisorMD no se ha instalado." >&2
+        exit 1
+    fi
 }
 
 instalar() {

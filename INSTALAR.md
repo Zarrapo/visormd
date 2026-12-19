@@ -1,50 +1,61 @@
 # Instalar VisorMD
 
 Para Fedora y distribuciones basadas en Ubuntu. Los comandos se ejecutan con tu
-usuario; `sudo` solo se usa para las dependencias.
+usuario, sin anteponer `sudo` al instalador.
 
-## 1. Dependencias
+## 1. Instalar git
 
 Ejecuta solo la orden de tu distribución.
 
 Fedora:
 
 ```bash
-sudo dnf install git python3-pyside6 python3-markdown
+sudo dnf install git
 ```
 
 Ubuntu y derivadas:
 
 ```bash
-sudo apt install git python3-markdown python3-pyside6.qtsvg python3-pyside6.qtwebenginewidgets
+sudo apt install git
 ```
 
 ## 2. Descargar
 
+Se descarga en la carpeta donde estés, dentro de una nueva llamada `visormd`.
+Elige antes dónde quieres tenerla.
+
 ```bash
-git clone https://github.com/Zarrapo/visormd.git ~/visormd
+git clone https://github.com/Zarrapo/visormd.git
+```
+
+```bash
+cd visormd
 ```
 
 ## 3. Instalar
 
 ```bash
-~/visormd/instalar.sh
+./instalar.sh
 ```
 
-Pregunta `¿Abrir los .md con VisorMD? [S/n]`. Pulsa Intro para aceptar.
+El instalador hace dos preguntas; pulsa Intro para aceptar:
+
+- `¿Instalarlas ahora? [S/n]`, solo si faltan bibliotecas. Usa `sudo`, que pide
+  tu contraseña, y después `dnf` o `apt` piden su propia confirmación.
+- `¿Abrir los .md con VisorMD? [S/n]`.
 
 ## 4. Comprobar
 
 - [ ] **VisorMD** aparece en el menú de aplicaciones, con su icono.
 - [ ] Se abre desde el menú.
-- [ ] El doble clic en un `.md` lo abre. Prueba con `~/visormd/README.md`.
+- [ ] El doble clic en un `.md` lo abre. Prueba con el `README.md` de la carpeta descargada.
 - [ ] Las tablas y las cajas de código se ven bien, y el icono de copiar funciona.
 
 ## Si algo falla
 
 | Síntoma | Qué hacer |
 | --- | --- |
-| `Faltan bibliotecas` | Repetir el paso 1. No se ha instalado nada |
+| `No se han podido instalar las bibliotecas` | Leer el error de `dnf` o `apt`; en Ubuntu, probar antes `sudo apt update` |
 | No aparece en el menú | Cerrar la sesión y volver a entrar |
 | `apt` no encuentra `python3-pyside6` | Tu versión no lo incluye en sus repositorios; hace falta una más reciente |
 | El menú no lo abre | Ejecutar `~/.local/bin/visormd` en un terminal y leer el error |
@@ -69,12 +80,14 @@ cp ~/.config/mimeapps.list ~/.config/mimeapps.list.bak
 
 ## Actualizar
 
+Desde la carpeta `visormd` que descargaste:
+
 ```bash
-git -C ~/visormd pull
+git pull
 ```
 
 ```bash
-~/visormd/instalar.sh
+./instalar.sh
 ```
 
 ## Desinstalar
@@ -84,4 +97,4 @@ git -C ~/visormd pull
 ```
 
 Los `.md` vuelven a la aplicación anterior. Con `--desinstalar --todo` se borran
-también las preferencias. La carpeta `~/visormd` se puede borrar aparte.
+también las preferencias. La carpeta descargada se puede borrar aparte.

@@ -4,8 +4,8 @@ Visor y editor mínimo de Markdown.
 
 ## Instalación
 
-Para Fedora y distribuciones basadas en Ubuntu, con las dependencias de
-[Requisitos](#requisitos):
+Para Fedora y distribuciones basadas en Ubuntu, con `git` instalado. Las
+dependencias están en [Requisitos](#requisitos):
 
 ```bash
 git clone https://github.com/Zarrapo/visormd.git
@@ -13,7 +13,8 @@ cd visormd
 ./instalar.sh
 ```
 
-Se instala en la carpeta del usuario, sin `sudo`. El instalador pregunta si los
+Se instala en la carpeta del usuario. Si faltan bibliotecas, pregunta si
+instalarlas con `sudo` (por defecto, sí). El instalador pregunta si los
 `.md` deben abrirse con VisorMD (por defecto, sí):
 
 | Orden | Asociación de los `.md` |
