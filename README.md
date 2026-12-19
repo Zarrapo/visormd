@@ -1,6 +1,16 @@
-# VisorMD
+<h1 align="center">VisorMD</h1>
 
-Visor y editor mínimo de Markdown.
+<p align="center">Visor y editor mínimo de Markdown para Linux.</p>
+
+| Vista | Código |
+| --- | --- |
+| ![Documento en modo vista, con el índice a la izquierda](recursos/capturas/vista.png) | ![El mismo documento en modo código](recursos/capturas/codigo.png) |
+
+- Tablas cuidadas y bloques de código con botón para copiar.
+- Índice lateral para saltar a cada título, al leer y al editar.
+- Edición en el mismo programa, con un clic.
+- Tema claro y oscuro.
+- Probado en Fedora y TUXEDO OS, con KDE. Licencia [MIT](LICENSE).
 
 ## Instalación
 
