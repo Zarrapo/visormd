@@ -15,6 +15,8 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Correcciones
 
+- Cierres ocasionales al arrancar, por variables de entorno que se añadían con el
+  motor web ya en marcha.
 - Los diálogos de abrir y guardar ya no toman los estilos de VisorMD.
 - Seguridad: un `.md` preparado podía llevar la vista a otra página y ejecutar
   código en ella. Ahora la vista solo carga el propio documento.
