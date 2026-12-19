@@ -13,8 +13,21 @@ cd visormd
 ./instalar.sh
 ```
 
-Se instala en la carpeta del usuario, sin `sudo`. No cambia con qué aplicación
-se abren los ficheros: para usar el doble clic, elige VisorMD en «Abrir con».
+Se instala en la carpeta del usuario, sin `sudo`. El instalador pregunta si los
+`.md` deben abrirse con VisorMD (por defecto, sí):
+
+| Orden | Asociación de los `.md` |
+| --- | --- |
+| `./instalar.sh` | Pregunta. Sin terminal donde responder, no la cambia |
+| `./instalar.sh --asociar` | La establece sin preguntar |
+| `./instalar.sh --no-asociar` | No la cambia |
+
+Al desinstalar, los `.md` vuelven a la aplicación anterior.
+
+Si tras asociar el doble clic sigue abriendo KWrite, suele deberse a que
+`~/.config/mimeapps.list` fija KWrite para `text/plain` o
+`application/octet-stream` en `[Default Applications]`. El instalador no cambia
+esas preferencias.
 
 Para actualizar: `git pull` y `./instalar.sh`. Para desinstalar:
 

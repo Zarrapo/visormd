@@ -1,6 +1,8 @@
 #!/bin/sh
-# Instala VisorMD para el usuario actual. No usa sudo ni cambia las asociaciones de ficheros.
-#   ./instalar.sh                        instala o actualiza
+# Instala VisorMD para el usuario actual, sin sudo.
+#   ./instalar.sh                        instala o actualiza, y pregunta si abrir los .md
+#   ./instalar.sh --asociar              abre los .md con VisorMD sin preguntar
+#   ./instalar.sh --no-asociar           no cambia con qué se abren los ficheros
 #   ./instalar.sh --desinstalar          quita la aplicación y conserva las preferencias
 #   ./instalar.sh --desinstalar --todo   quita también preferencias y caché
 set -eu
@@ -12,12 +14,66 @@ orden=$HOME/.local/bin/visormd
 menu=$datos/applications/visormd.desktop
 icono=$datos/icons/hicolor/scalable/apps/markdown.svg
 
+tipos="text/markdown text/x-markdown"
+# Aplicaciones que abrían los .md antes de VisorMD, para devolvérselos al desinstalar
+anterior=$destino/asociacion-anterior
+
+asociado() {
+    [ "$(xdg-mime query default "$1" 2>/dev/null)" = "visormd.desktop" ]
+}
+
+asociar() {
+    if ! command -v xdg-mime >/dev/null 2>&1; then
+        echo "Falta xdg-mime: elige VisorMD en «Abrir con»." >&2
+        return
+    fi
+    for tipo in $tipos; do
+        asociado "$tipo" && continue
+        previa=$(xdg-mime query default "$tipo" 2>/dev/null || true)
+        printf '%s %s\n' "$tipo" "$previa" >>"$anterior"
+        xdg-mime default visormd.desktop "$tipo"
+    done
+    echo "Los .md se abren ahora con VisorMD."
+}
+
+preguntar() {
+    asociado text/markdown && return
+    # Sin terminal donde responder no se cambian las preferencias
+    if [ ! -t 0 ]; then
+        echo "Asociación sin cambios. Para asociar los .md: $0 --asociar"
+        return
+    fi
+    printf '¿Abrir los .md con VisorMD? [S/n] '
+    read -r respuesta || respuesta=n
+    case "$respuesta" in
+        "" | [sSyY]*) asociar ;;
+        *) echo "Asociación sin cambios." ;;
+    esac
+}
+
+restaurar() {
+    command -v xdg-mime >/dev/null 2>&1 || return 0
+    lista=${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list
+    for tipo in $tipos; do
+        # Si el usuario ya eligió otra aplicación, se respeta
+        asociado "$tipo" || continue
+        previa=
+        [ -f "$anterior" ] && previa=$(awk -v t="$tipo" '$1 == t { p = $2 } END { print p }' "$anterior")
+        if [ -n "$previa" ]; then
+            xdg-mime default "$previa" "$tipo"
+        elif [ -f "$lista" ]; then
+            sed -i "\|^$tipo=visormd.desktop;\{0,1\}$|d" "$lista"
+        fi
+    done
+}
+
 actualizar_menu() {
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$datos/applications" || true
     command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true
 }
 
 desinstalar() {
+    restaurar
     # El icono solo se borra si es el que instaló VisorMD
     if [ -f "$destino/markdown.svg" ] && cmp -s "$destino/markdown.svg" "$icono"; then
         rm -f "$icono"
@@ -51,6 +107,7 @@ comprobar() {
 }
 
 instalar() {
+    modo=$1
     comprobar
     mkdir -p "$destino/app/visormd" "$(dirname "$orden")" "$(dirname "$menu")" "$(dirname "$icono")"
     rm -f "$destino/app/visormd/"*.py
@@ -63,15 +120,25 @@ instalar() {
 
     printf '#!/bin/sh\nexec /usr/bin/python3 "%s" "$@"\n' "$destino/app/visormd" >"$orden"
     chmod +x "$orden" "$destino/instalar.sh"
-    sed "s|^Exec=visormd |Exec=\"$orden\" |" "$origen/datos/visormd.desktop" >"$menu"
+    # Sin comillas salvo que la ruta lleve espacios: xdg-mime no reconoce una ruta entrecomillada
+    case "$orden" in
+        *" "*) ejecutar="\"$orden\"" ;;
+        *) ejecutar=$orden ;;
+    esac
+    sed "s|^Exec=visormd |Exec=$ejecutar |" "$origen/datos/visormd.desktop" >"$menu"
     actualizar_menu
 
     echo "VisorMD instalado. Está en el menú de aplicaciones y en «Abrir con»."
     echo "Para desinstalar: $destino/instalar.sh --desinstalar"
+    case "$modo" in
+        --asociar) asociar ;;
+        --no-asociar) ;;
+        *) preguntar ;;
+    esac
 }
 
 case "${1:-}" in
-    "") instalar ;;
+    "" | --asociar | --no-asociar) instalar "${1:-}" ;;
     --desinstalar) desinstalar "${2:-}" ;;
-    *) echo "Uso: $0 [--desinstalar [--todo]]" >&2; exit 2 ;;
+    *) echo "Uso: $0 [--asociar | --no-asociar | --desinstalar [--todo]]" >&2; exit 2 ;;
 esac
