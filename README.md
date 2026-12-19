@@ -51,6 +51,9 @@ visormd documento.md
 | Alternar vista y código | `Ctrl+E` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
 
+Las imágenes `http` y `https` del documento se cargan al abrirlo, de modo que su servidor
+sabe que se ha consultado.
+
 Cada bloque de código tiene un icono para copiarlo. Arriba a la derecha se puede
 copiar la selección o todo el documento, y pegar texto.
 

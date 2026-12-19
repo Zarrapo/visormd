@@ -4,6 +4,7 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- Se muestran las imágenes de internet (`http` y `https`) que incluya el documento.
 - Instalador para Fedora y distribuciones basadas en Ubuntu, con desinstalación.
 - El instalador pregunta antes de instalar las bibliotecas que falten y antes de
   asociar los `.md`.
@@ -14,6 +15,8 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Correcciones
 
+- Seguridad: un `.md` preparado podía llevar la vista a otra página y ejecutar
+  código en ella. Ahora la vista solo carga el propio documento.
 - Menos margen sobre los títulos al saltar desde el índice.
 - La asociación de los `.md` se comprueba en las preferencias guardadas, y ya no
   se omite cuando el sistema da VisorMD como candidata.

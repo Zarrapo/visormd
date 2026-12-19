@@ -9,7 +9,8 @@ from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout,
                  QIODevice, QKeySequence, QMainWindow, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
                  QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTimer, QToolBar,
-                 QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineView, QWidget)
+                 QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
+                 QWebEngineView, QWidget)
 from .tema import colores, css, estilo
 
 EXTENSIONES_MD = {".md", ".markdown"}
@@ -20,10 +21,16 @@ class Pagina(QWebEnginePage):
     def __init__(self, ventana):
         super().__init__(ventana)
         self.ventana = ventana
+        # El documento es local y lleva imágenes de internet y del disco: hacen falta los dos
+        # permisos, porque activando solo el primero dejan de cargarse las del disco
+        for permiso in ("LocalContentCanAccessRemoteUrls", "LocalContentCanAccessFileUrls"):
+            self.settings().setAttribute(getattr(QWebEngineSettings.WebAttribute, permiso), True)
 
     def acceptNavigationRequest(self, url, tipo, principal):
         if tipo != QWebEnginePage.NavigationType.NavigationTypeLinkClicked:
-            return True
+            # Solo se carga el propio documento (setHtml). Una recarga o un formulario
+            # escritos en el .md llevarían a otra página, sin la protección de esta.
+            return tipo == QWebEnginePage.NavigationType.NavigationTypeTyped and url.scheme() == "data"
         if url.scheme() == "copiar":
             self.ventana.copiar(int(url.path()))
         elif url.isLocalFile():

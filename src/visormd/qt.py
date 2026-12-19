@@ -13,13 +13,13 @@ try:
     from PySide6.QtCore import QByteArray, QIODevice, QSaveFile, QSettings, QSize, Qt, QTimer, QUrl
     from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QTextCursor
     from PySide6.QtSvg import QSvgRenderer
-    from PySide6.QtWebEngineCore import QWebEnginePage
+    from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
     from PySide6.QtWebEngineWidgets import QWebEngineView
     from PySide6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QMainWindow, QMessageBox, QPlainTextEdit, QSizePolicy, QSplitter, QStackedWidget, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QWidget
 except ImportError:
     from PyQt6.QtCore import QByteArray, QIODevice, QSaveFile, QSettings, QSize, Qt, QTimer, QUrl
     from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QTextCursor
     from PyQt6.QtSvg import QSvgRenderer
-    from PyQt6.QtWebEngineCore import QWebEnginePage
+    from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
     from PyQt6.QtWebEngineWidgets import QWebEngineView
     from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QMainWindow, QMessageBox, QPlainTextEdit, QSizePolicy, QSplitter, QStackedWidget, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QWidget

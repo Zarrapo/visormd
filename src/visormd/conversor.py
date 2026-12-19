@@ -22,9 +22,9 @@ def convertir(texto, oscuro=True):
 
     cuerpo = re.sub(r"<pre><code[^>]*>(.*?)</code></pre>", caja, cuerpo, flags=re.S)
     cuerpo = cuerpo.replace("<table>", '<div class="tabla"><table>').replace("</table>", "</table></div>")
-    # La política de contenido impide que el documento ejecute código o cargue nada de internet.
+    # La política de contenido impide que el documento ejecute código. De la red solo carga imágenes.
     documento = ('<!DOCTYPE html><html><head><meta charset="utf-8">'
                  '<meta http-equiv="Content-Security-Policy" '
-                 "content=\"default-src 'none'; img-src file: data:; style-src 'unsafe-inline'\">"
+                 "content=\"default-src 'none'; img-src file: data: http: https:; style-src 'unsafe-inline'\">"
                  f"<style>{css(oscuro)}</style></head><body>{cuerpo}</body></html>")
     return documento, md.toc_tokens, bloques

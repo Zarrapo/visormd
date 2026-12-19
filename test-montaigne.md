@@ -40,6 +40,20 @@ En los últimos ensayos, el tono se vuelve sereno. Si de joven le ocupaba aprend
 | 1588 | Aparece la edición con el tercer libro |
 | 1592 | Muere en su castillo |
 
+## Imagen descargada
+
+![Retrato de Michel de Montaigne](imagenes/montaigne.jpg)
+
+*Retrato anónimo, Wikimedia Commons (dominio público).*
+
+## Enlace a una imagen en la web
+
+[Ver el retrato en Wikimedia Commons](https://upload.wikimedia.org/wikipedia/commons/a/ac/Montaigne-Dumonstier.jpg)
+
+## Imagen cargada desde la web
+
+![Retrato de Michel de Montaigne desde Wikimedia Commons](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Montaigne-Dumonstier.jpg/330px-Montaigne-Dumonstier.jpg)
+
 ## Caja de prueba
 
 ```text

@@ -1,6 +1,7 @@
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -11,7 +12,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 
 import comun  # noqa: E402,F401  (añade src a la ruta)
-from visormd.qt import QApplication  # noqa: E402
+from visormd.qt import QApplication, QUrl  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
 
 app = QApplication.instance() or QApplication(sys.argv[:1])  # el motor web exige el nombre
@@ -86,6 +87,27 @@ class Pruebas(unittest.TestCase):
         v.boton_tema.click()  # de vuelta al del sistema: se deja de guardar
         self.assertEqual(v.oscuro, sistema)
         self.assertFalse(v.preferencias.contains("tema"))
+
+    def test_el_documento_no_puede_salir_a_otra_pagina(self):
+        v = self.nueva()
+        pagina, tipos = v.vista.page(), type(v.vista.page()).NavigationType
+        permite = lambda url, tipo: pagina.acceptNavigationRequest(QUrl(url), tipo, True)
+        self.assertTrue(permite("data:text/html,x", tipos.NavigationTypeTyped))  # el documento
+        for tipo in (tipos.NavigationTypeRedirect, tipos.NavigationTypeFormSubmitted,
+                     tipos.NavigationTypeOther, tipos.NavigationTypeTyped):
+            self.assertFalse(permite("file:///tmp/otra.html", tipo))
+
+    def test_carga_las_imagenes_del_disco(self):
+        Path(self.carpeta.name, "punto.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="7" height="7"/>')
+        self.doc.write_text("![punto](punto.svg)\n", encoding="utf-8")
+        v = self.nueva()
+        anchos, limite = [], time.monotonic() + 8
+        while anchos[-1:] != [7] and time.monotonic() < limite:
+            v.vista.page().runJavaScript("document.images[0]?.naturalWidth ?? 0", 0, anchos.append)
+            app.processEvents()
+            time.sleep(0.05)
+        self.assertEqual(anchos[-1:], [7])
 
 
 if __name__ == "__main__":
