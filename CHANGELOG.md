@@ -4,6 +4,8 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- Los niveles de título se distinguen por color, en el índice y en la vista.
+- Letra del índice algo mayor.
 - En modo código, pulsar un título del índice lleva el cursor a ese título sin salir
   del editor.
 - Se muestran las imágenes de internet (`http` y `https`) que incluya el documento.

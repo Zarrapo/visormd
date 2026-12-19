@@ -15,6 +15,7 @@ from .tema import colores, css, estilo
 
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
+ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
 
 
 class Pagina(QWebEnginePage):
@@ -169,7 +170,12 @@ class Ventana(QMainWindow):
         self.boton_tema.setIcon(icono("sol" if oscuro else "luna", oscuro))
         self.boton_tema.setToolTip("Cambiar a tema claro" if oscuro else "Cambiar a tema oscuro")
         for _, item in self.titulos:
-            item.setForeground(0, QColor(colores(oscuro)["item_texto"]))
+            self.pintar(item)
+
+    def pintar(self, item):
+        """Cuanto más hondo el título en el índice, más apagado su color."""
+        clave = ("item_texto", "indice2", "indice3")[min(item.data(0, ROL_NIVEL), 2)]
+        item.setForeground(0, QColor(colores(self.oscuro)[clave]))
 
     def anotar_ancho(self):
         # Al arrastrar; con el árbol plegado (ancho 0) se conserva el anterior
@@ -232,29 +238,24 @@ class Ventana(QMainWindow):
         self.indice.clear()
         self.titulos = []
 
-        def anadir(padre, lista):
+        def anadir(padre, lista, nivel):
             for t in lista:
                 item = QTreeWidgetItem(padre, [html.unescape(t["name"])])
                 item.setData(0, Qt.ItemDataRole.UserRole, t["id"])
+                item.setData(0, ROL_NIVEL, nivel)
                 item.setToolTip(0, item.text(0))
                 fuente = self.indice.font()
-                base = fuente.pointSizeF()
-                if not self.titulos:  # el título del documento
-                    fuente.setPointSizeF(base * 1.08)
+                base = fuente.pointSizeF() + 0.75
+                escala = 1.08 if not self.titulos else (1, 0.92, 0.88)[min(nivel, 2)]  # 1.08: título del documento
+                fuente.setPointSizeF(base * escala)
+                if not nivel:
                     fuente.setWeight(QFont.Weight.DemiBold)
-                elif t["level"] == 1:
-                    fuente.setWeight(QFont.Weight.Medium)
-                elif t["level"] == 2:
-                    fuente.setPointSizeF(base * 0.92)
-                else:
-                    fuente.setPointSizeF(base * 0.88)
-                    fuente.setItalic(True)
                 item.setFont(0, fuente)
-                item.setForeground(0, QColor(colores(self.oscuro)["item_texto"]))
+                self.pintar(item)
                 self.titulos.append((t["id"], item))
-                anadir(item, t["children"])
+                anadir(item, t["children"], nivel + 1)
 
-        anadir(self.indice.invisibleRootItem(), titulos)
+        anadir(self.indice.invisibleRootItem(), titulos, 0)
         self.indice.expandAll()
         self.titulo()
 

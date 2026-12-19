@@ -9,7 +9,7 @@ OSCURO = {
     "fondo": "#1a1b1d", "texto": "#ececec", "linea": "#34363a",
     "boton_hover": "#2a2b2e", "boton_marcado": "#4a4b4f", "segmento": "#232427",
     "borde": "#2f3135", "item_hover": "#242528", "item_marcado": "#26303d",
-    "item_texto": "#ffffff", "asa": "#2b2d30", "seleccion": "#33567a",
+    "item_texto": "#ffffff", "indice2": "#c3c6cc", "indice3": "#8b9098", "asa": "#2b2d30", "seleccion": "#33567a",
     "enlace": "#7ab4f5", "cita_linea": "#44474c", "cita": "#b9bbbf",
     "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
     "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
@@ -21,7 +21,7 @@ CLARO = {
     "fondo": "#ffffff", "texto": "#1f2023", "linea": "#dfe0e4",
     "boton_hover": "#eeeff1", "boton_marcado": "#dddee2", "segmento": "#f4f4f6",
     "borde": "#dcdde1", "item_hover": "#f0f1f3", "item_marcado": "#dce8f8",
-    "item_texto": "#10233d", "asa": "#e4e5e8", "seleccion": "#b8d4f5",
+    "item_texto": "#10233d", "indice2": "#414a58", "indice3": "#737983", "asa": "#e4e5e8", "seleccion": "#b8d4f5",
     "enlace": "#1a63c4", "cita_linea": "#c9cbd0", "cita": "#55585e",
     "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
     "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
@@ -63,6 +63,7 @@ body { max-width: 760px; margin: 0 auto; padding: 16px 40px 80px; color: $texto;
        font: 15px/1.6 "Noto Sans", "Inter", sans-serif; overflow-wrap: break-word; }
 h1, h2, h3, h4 { line-height: 1.3; margin: 1.6em 0 .5em; font-weight: 600; }
 h1 { font-size: 26px; } h2 { font-size: 21px; } h3 { font-size: 17px; } h4 { font-size: 15px; }
+h1 { color: $item_texto; } h2 { color: $indice2; } h3, h4, h5, h6 { color: $indice3; }
 body > :first-child { margin-top: 0; }
 h1, h2, h3, h4, h5, h6 { scroll-margin-top: 16px; }
 a { color: $enlace; text-decoration: none; } a:hover { text-decoration: underline; }
