@@ -4,6 +4,7 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- El instalador añade «Archivo Markdown…» al menú «Crear nuevo» de Dolphin.
 - El botón de guardar lleva un punto ámbar mientras haya cambios sin guardar.
 - Menú contextual en la vista: copiar, seleccionar todo y copiar la dirección de un
   enlace.

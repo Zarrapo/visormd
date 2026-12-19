@@ -13,6 +13,9 @@ destino=$datos/visormd
 orden=$HOME/.local/bin/visormd
 menu=$datos/applications/visormd.desktop
 icono=$datos/icons/hicolor/scalable/apps/markdown.svg
+# Entrada «Archivo Markdown…» del menú «Crear nuevo» de Dolphin
+plantilla=$datos/templates/visormd-markdown.desktop
+modelo=$datos/templates/.source/visormd.md
 
 tipos="text/markdown text/x-markdown"
 # Aplicaciones que abrían los .md antes de VisorMD, para devolvérselos al desinstalar
@@ -90,7 +93,7 @@ desinstalar() {
         rm -f "$icono"
     fi
     rm -rf "$destino"
-    rm -f "$orden" "$menu"
+    rm -f "$orden" "$menu" "$plantilla" "$modelo"
     if [ "${1:-}" = "--todo" ]; then
         rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/VisorMD" "${XDG_CACHE_HOME:-$HOME/.cache}/VisorMD"
     fi
@@ -163,6 +166,9 @@ instalar() {
         *) ejecutar=$orden ;;
     esac
     sed "s|^Exec=visormd |Exec=$ejecutar |" "$origen/datos/visormd.desktop" >"$menu"
+    mkdir -p "$(dirname "$modelo")"
+    cp "$origen/datos/plantilla-markdown.desktop" "$plantilla"
+    : >"$modelo"
     actualizar_menu
 
     echo "VisorMD instalado. Está en el menú de aplicaciones y en «Abrir con»."

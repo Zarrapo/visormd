@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Link
+Name=Markdown file…
+Name[es]=Archivo Markdown…
+Comment=Enter file name:
+Comment[es]=Nombre del archivo:
+Icon=markdown
+URL=.source/visormd.md

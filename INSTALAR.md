@@ -49,6 +49,7 @@ El instalador hace dos preguntas; pulsa Intro para aceptar:
 
 - [ ] **VisorMD** aparece en el menú de aplicaciones, con su icono.
 - [ ] Se abre desde el menú.
+- [ ] En Dolphin, «Crear nuevo» ofrece «Archivo Markdown…».
 - [ ] El doble clic en un `.md` lo abre. Prueba con el `README.md` de la carpeta descargada.
 - [ ] Las tablas y las cajas de código se ven bien, y el icono de copiar funciona.
 - [ ] El último botón de la barra cambia entre tema claro y oscuro.
