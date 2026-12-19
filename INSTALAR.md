@@ -1,28 +1,12 @@
-# Instalar VisorMD
+# Instalación de VisorMD
 
-Para Fedora y distribuciones basadas en Ubuntu. Los comandos se ejecutan con tu
-usuario, sin anteponer `sudo` al instalador.
+VisorMD, visor y editor de Markdown, en Fedora y distribuciones basadas en
+Ubuntu. La instalación es para el usuario actual, sin `sudo`.
 
-## 1. Instalar git
+## Instalar
 
-Ejecuta solo la orden de tu distribución.
-
-Fedora:
-
-```bash
-sudo dnf install git
-```
-
-Ubuntu y derivadas:
-
-```bash
-sudo apt install git
-```
-
-## 2. Descargar
-
-Se descarga en la carpeta donde estés, dentro de una nueva llamada `visormd`.
-Elige antes dónde quieres tenerla.
+`git` es el único requisito previo (`sudo dnf install git` o
+`sudo apt install git`). La descarga crea la carpeta `visormd` en la carpeta actual:
 
 ```bash
 git clone https://github.com/Zarrapo/visormd.git
@@ -32,79 +16,39 @@ git clone https://github.com/Zarrapo/visormd.git
 cd visormd
 ```
 
-## 3. Instalar
-
 ```bash
 ./instalar.sh
 ```
 
-El instalador hace dos preguntas; pulsa Intro para aceptar:
+El instalador plantea dos preguntas, ambas con «sí» por defecto:
 
-- `¿Instalarlas ahora? [S/n]`, solo si faltan bibliotecas. Usa `sudo`, que pide
-  tu contraseña, y después `dnf` o `apt` piden su propia confirmación; ahí
-  escribe `s` o `y`, porque en `dnf` pulsar Intro significa no.
+- `¿Instalarlas ahora? [S/n]`: solo si faltan bibliotecas. Usa `sudo`, y `dnf` o
+  `apt` piden después su propia confirmación, que en `dnf` es «no» por defecto.
 - `¿Abrir los .md con VisorMD? [S/n]`.
 
-## 4. Comprobar
-
-- [ ] **VisorMD** aparece en el menú de aplicaciones, con su icono.
-- [ ] Se abre desde el menú.
-- [ ] En Dolphin, «Crear nuevo» ofrece «Archivo Markdown…».
-- [ ] El doble clic en un `.md` lo abre. Prueba con el `README.md` de la carpeta descargada.
-- [ ] Las tablas y las cajas de código se ven bien, y el icono de copiar funciona.
-- [ ] El último botón de la barra cambia entre tema claro y oscuro.
-
-## Si algo falla
-
-| Síntoma | Qué hacer |
+| Opción | Asociación de los `.md` |
 | --- | --- |
-| `No se han podido instalar las bibliotecas` | Leer el error de `dnf` o `apt`; en Ubuntu, probar antes `sudo apt update` |
-| No aparece en el menú | Cerrar la sesión y volver a entrar |
-| El menú no lo abre | Ejecutar `~/.local/bin/visormd` en un terminal y leer el error |
-| `visormd: orden no encontrada` | Cerrar la sesión y volver a entrar, para que `~/.local/bin` entre en la ruta |
-| El doble clic abre KWrite | Ver el apartado siguiente |
+| Sin opción | La pregunta. Sin terminal donde responder, no cambia |
+| `--asociar` | Se establece sin preguntar |
+| `--no-asociar` | No cambia |
 
-### El doble clic abre KWrite
-
-Primero, clic derecho en un `.md` → **Abrir con** → **VisorMD**, marcando que lo
-recuerde. Si sigue igual, mira si hay preferencias que le ganan:
-
-```bash
-grep -nE '^(text/plain|application/octet-stream)=' ~/.config/mimeapps.list
-```
-
-Las que estén bajo `[Default Applications]` y apunten a KWrite son la causa
-probable. Antes de quitarlas, haz una copia del fichero:
-
-```bash
-cp ~/.config/mimeapps.list ~/.config/mimeapps.list.bak
-```
+El resultado es VisorMD en el menú de aplicaciones y en «Abrir con», la orden
+`~/.local/bin/visormd` y «Archivo Markdown…» en el menú «Crear nuevo» de Dolphin.
 
 ## Actualizar
 
-Cierra VisorMD y abre un terminal. Entra en la carpeta `visormd` que
-descargaste; por ejemplo, si está en `Descargas`:
-
-```bash
-cd ~/Descargas/visormd
-```
-
-Descarga los cambios:
+Desde la carpeta `visormd`, con VisorMD cerrado:
 
 ```bash
 git pull
 ```
 
-Instálalos:
-
 ```bash
 ./instalar.sh
 ```
 
-Se conservan tus preferencias y la asociación de los `.md`. Al abrir VisorMD ya
-es la versión nueva.
-
-Si borraste la carpeta, repite los pasos 2 y 3.
+Se conservan las preferencias y la asociación. Sin la carpeta, la actualización es
+una instalación nueva.
 
 ## Desinstalar
 
@@ -113,4 +57,13 @@ Si borraste la carpeta, repite los pasos 2 y 3.
 ```
 
 Los `.md` vuelven a la aplicación anterior. Con `--desinstalar --todo` se borran
-también las preferencias. La carpeta descargada se puede borrar aparte.
+también las preferencias. La carpeta descargada no se borra.
+
+## Incidencias
+
+| Síntoma | Causa o solución |
+| --- | --- |
+| `No se han podido instalar las bibliotecas` | El error de `dnf` o `apt` indica la causa; en Ubuntu, índices sin actualizar (`sudo apt update`) |
+| No aparece en el menú, o `visormd: orden no encontrada` | La sesión no ha recargado el menú o la ruta `~/.local/bin`; se resuelve al iniciarla de nuevo |
+| El menú no lo abre | El error se ve al ejecutar `~/.local/bin/visormd` en un terminal |
+| El doble clic abre KWrite | `~/.config/mimeapps.list` asigna KWrite a `text/plain` o `application/octet-stream` en `[Default Applications]`; el instalador no cambia esas preferencias |

@@ -8,14 +8,13 @@
 
 - Tablas cuidadas y bloques de código con botón para copiar.
 - Índice lateral para saltar a cada título, al leer y al editar.
-- Edición en el mismo programa, con un clic.
+- Edición en el mismo programa, con caracteres no imprimibles a la vista.
 - Tema claro y oscuro.
 - Probado en Fedora y TUXEDO OS, con KDE. Licencia [MIT](LICENSE).
 
 ## Instalación
 
-Para Fedora y distribuciones basadas en Ubuntu, con `git` instalado. Las
-dependencias están en [Requisitos](#requisitos):
+Fedora y distribuciones basadas en Ubuntu, con `git`:
 
 ```bash
 git clone https://github.com/Zarrapo/visormd.git
@@ -23,36 +22,21 @@ cd visormd
 ./instalar.sh
 ```
 
-Se instala en la carpeta del usuario. Si faltan bibliotecas, pregunta si
-instalarlas con `sudo` (por defecto, sí). El instalador pregunta si los
-`.md` deben abrirse con VisorMD (por defecto, sí):
+Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 
-| Orden | Asociación de los `.md` |
-| --- | --- |
-| `./instalar.sh` | Pregunta. Sin terminal donde responder, no la cambia |
-| `./instalar.sh --asociar` | La establece sin preguntar |
-| `./instalar.sh --no-asociar` | No la cambia |
+## Funciones
 
-Al desinstalar, los `.md` vuelven a la aplicación anterior.
-
-Si tras asociar el doble clic sigue abriendo KWrite, suele deberse a que
-`~/.config/mimeapps.list` fija KWrite para `text/plain` o
-`application/octet-stream` en `[Default Applications]`. El instalador no cambia
-esas preferencias.
-
-Para actualizar, ver [Actualizar](INSTALAR.md#actualizar). Para desinstalar:
-
-```bash
-~/.local/share/visormd/instalar.sh --desinstalar
-```
-
-Con `--desinstalar --todo` se borran también las preferencias.
-
-## Uso
-
-```bash
-visormd documento.md
-```
+- **Modos:** vista y código. Un documento vacío, o la aplicación abierta sin
+  documento, empiezan en código; los demás, en el último modo elegido.
+- **Índice:** salta a cada título en ambos modos y distingue los niveles por color.
+- **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
+  seleccionar y copiar la dirección de un enlace.
+- **Código:** caracteres no imprimibles, con `↵` en los saltos de línea de Markdown.
+- **Guardado:** punto en el botón de guardar mientras hay cambios pendientes y
+  confirmación antes de sobrescribir un fichero modificado por otro programa.
+- **Preferencias recordadas:** tema (por defecto, el del sistema), índice y su ancho,
+  modo y caracteres no imprimibles.
+- **Dolphin:** «Archivo Markdown…» en el menú «Crear nuevo».
 
 | Acción | Atajo |
 | --- | --- |
@@ -60,52 +44,52 @@ visormd documento.md
 | Guardar | `Ctrl+S` |
 | Alternar vista y código | `Ctrl+E` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
-| Caracteres no imprimibles, en código | `Ctrl+F10` |
-
-Las imágenes `http` y `https` del documento se cargan al abrirlo, de modo que su servidor
-sabe que se ha consultado.
-
-Cada bloque de código tiene un icono para copiarlo. Arriba a la derecha se puede
-copiar la selección o todo el documento, y pegar texto.
-
-El último botón de la barra alterna entre tema claro y oscuro. Por defecto se usa
-el del sistema; si se elige el otro, se recuerda hasta volver a pulsarlo.
-
-VisorMD se abre como se cerró: con o sin índice, con el ancho que se le haya dado
-arrastrando su borde, y en vista o en código. Un documento vacío, o la aplicación
-abierta sin documento, empiezan en código.
-
-## Requisitos
-
-Python 3.11 o posterior, `markdown` y PySide6 o PyQt6 (con QtWebEngine y QtSvg).
+| Caracteres no imprimibles | `Ctrl+F10` |
 
 ```bash
-sudo dnf install python3-pyside6 python3-markdown
+visormd documento.md
 ```
 
-```bash
-sudo apt install python3-markdown python3-pyside6.qtsvg python3-pyside6.qtwebenginewidgets
-```
+## Arquitectura
 
-Si `apt` no puede instalar PySide6 porque no encaja con el Qt del sistema:
+Python 3.11 o posterior, con Qt 6 mediante PySide6 o, donde este no es compatible
+con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
+`python-markdown`.
 
-```bash
-sudo apt install python3-markdown python3-pyqt6 python3-pyqt6.qtsvg python3-pyqt6.qtwebengine
-```
-
-## Estructura
-
-| Ruta | Contenido |
+| Componente | Función |
 | --- | --- |
-| `src/visormd/` | La aplicación: arranque, ventana, conversor, iconos y temas claro y oscuro |
-| `datos/visormd.desktop` | Plantilla de la entrada del menú |
-| `recursos/iconos/` | Icono de la aplicación |
-| `instalar.sh` | Instalación y desinstalación |
+| `src/visormd/__main__.py` | Arranque |
+| `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
+| `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
+| `src/visormd/editor.py` | Editor y marca de salto de línea |
+| `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
+| `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |
+| `instalar.sh`, `datos/` | Instalación, entrada de menú y plantilla de Dolphin |
 | `tests/` | Pruebas |
 
-## Pruebas
+## Criterios de diseño
 
-Sin instalar, la aplicación se ejecuta con `python3 src/visormd documento.md`.
+- El documento no ejecuta código: la política de contenido solo admite estilos e
+  imágenes, y la vista no navega fuera del propio documento.
+- Los enlaces web y de correo se abren en el programa del sistema; los enlaces a
+  otros `.md`, en VisorMD.
+- Las imágenes `http` y `https` se cargan al abrir el documento, por lo que su
+  servidor registra la consulta.
+- El arranque define de antemano las variables de entorno que el motor web añadiría
+  con sus hilos en marcha, causa de cierres ocasionales.
+
+## Limitaciones
+
+- Dialecto de `python-markdown` (tablas, bloques de código, listas estrictas e
+  índice), no CommonMark ni GitHub: sin tachado, listas de tareas ni salto con
+  barra invertida.
+- Solo ficheros UTF-8.
+- El índice se actualiza al abrir el documento y al pasar a la vista.
+
+## Desarrollo
+
+La aplicación se ejecuta sin instalar con `python3 src/visormd documento.md`. La
+variable `VISORMD_QT=pyqt6` fuerza PyQt6.
 
 ```bash
 python3 -m unittest discover -s tests
