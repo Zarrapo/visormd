@@ -27,7 +27,8 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 ## Funciones
 
 - **Modos:** vista y código. Un documento vacío, o la aplicación abierta sin
-  documento, empiezan en código; los demás, en el último modo elegido.
+  documento, empiezan en código; los demás, en el último modo elegido. Al cambiar
+  se mantiene el sitio, con precisión de sección.
 - **Índice:** salta a cada título en ambos modos y distingue los niveles por color.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
   seleccionar y copiar la dirección de un enlace.
@@ -62,6 +63,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
 | `src/visormd/editor.py` | Editor y marca de salto de línea |
+| `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |
 | `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |
 | `instalar.sh`, `datos/` | Instalación, entrada de menú y plantilla de Dolphin |

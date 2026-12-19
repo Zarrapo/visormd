@@ -7,6 +7,7 @@ from pathlib import Path
 from .conversor import convertir, lineas_titulos
 from .editor import Editor
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
+from .posicion import MEDIR, interpolar, puntos
 from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
                  QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
                  QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTextOption, QTimer, QToolBar,
@@ -63,6 +64,13 @@ class Ventana(QMainWindow):
         self.titulos = []  # (ancla, elemento) en el orden del documento
         self.indice.itemClicked.connect(lambda item, _: self.ir_a(item.data(0, Qt.ItemDataRole.UserRole)))
 
+        # Para que los dos modos se sigan: lo que se dejó en cada uno al salir de él
+        self.mostrado = None  # texto que tiene cargado la vista
+        self.destino = None  # (línea, fracción de ventana) pendiente de que cargue la vista
+        self.editor_dejado = (0, 0)  # cursor y desplazamiento
+        self.vista_dejada = 0  # desplazamiento
+        self.sin_seguir = False
+
         self.vista = QWebEngineView()
         self.vista.setPage(Pagina(self))
         # Menú propio: el del motor web trae órdenes de navegador (atrás, recargar)
@@ -70,6 +78,7 @@ class Ventana(QMainWindow):
         self.vista.customContextMenuRequested.connect(self.abrir_menu)
         self.vista.page().scrollPositionChanged.connect(self.seguir)
         self.vista.loadFinished.connect(self.seguir)
+        self.vista.loadFinished.connect(lambda *_: self.situar_vista())
         self.editor = Editor(objectName="editor")
         fuente = QFont("JetBrains Mono", 11)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
@@ -282,7 +291,9 @@ class Ventana(QMainWindow):
         if not QGuiApplication.clipboard().text():
             return
         if not self.modo.isChecked():
+            self.sin_seguir = True  # se pega al final, no donde se estaba leyendo
             self.modo.trigger()
+            self.sin_seguir = False
             self.editor.moveCursor(QTextCursor.MoveOperation.End)
         self.editor.paste()
         self.editor.ensureCursorVisible()
@@ -307,7 +318,9 @@ class Ventana(QMainWindow):
         accion.setToolTip(ayuda + (" · hay cambios sin guardar" if pendiente else ""))
 
     def mostrar(self):
-        documento, titulos, self.bloques = convertir(self.editor.toPlainText(), self.oscuro)
+        self.mostrado = self.editor.toPlainText()
+        self.vista_dejada = 0
+        documento, titulos, self.bloques = convertir(self.mostrado, self.oscuro)
         self.vista.setHtml(documento, QUrl.fromLocalFile(str(self.carpeta()) + "/"))
         self.indice.clear()
         self.titulos = []
@@ -352,9 +365,67 @@ class Ventana(QMainWindow):
         if self.modo.isChecked():
             self.paginas.setCurrentWidget(self.editor)
             self.editor.setFocus()
-        else:
+            self.editor_dejado = self.estado_editor()
+            if not self.sin_seguir:
+                self.vista.page().runJavaScript(MEDIR, 0, self.situar_editor)
+            return
+        texto = self.editor.toPlainText()
+        movido = texto != self.mostrado or self.estado_editor() != self.editor_dejado
+        self.destino = self.posicion_editor() if movido else None
+        self.paginas.setCurrentWidget(self.vista)
+        if texto != self.mostrado:
             self.mostrar()
-            self.paginas.setCurrentWidget(self.vista)
+        else:
+            self.situar_vista()  # sin recargar: la vista conserva su sitio
+
+    def estado_editor(self):
+        return self.editor.textCursor().position(), self.editor.verticalScrollBar().value()
+
+    def posicion_editor(self):
+        """Línea de referencia y a qué altura de la ventana está: la del cursor si se ve."""
+        alto = max(self.editor.viewport().height(), 1)
+        cursor = self.editor.cursorRect()
+        if 0 <= cursor.top() < alto:
+            return self.editor.textCursor().blockNumber(), cursor.top() / alto
+        return self.editor.cursorForPosition(cursor.topLeft() * 0).blockNumber(), 0
+
+    def situar_vista(self):
+        destino, self.destino = self.destino, None
+        if destino is None:
+            return
+        linea, fraccion = destino
+        texto = self.mostrado
+
+        def colocar(medidas):
+            if not medidas:
+                return
+            _, ventana, alto, titulos = json.loads(medidas)
+            lineas, alturas = puntos(lineas_titulos(texto), texto.count("\n") + 1, titulos, alto)
+            y = max(interpolar(linea, lineas, alturas) - fraccion * ventana, 0)
+            self.vista.page().runJavaScript(f"window.scrollTo(0, {y}); scrollY", 0, self.anotar_vista)
+
+        self.vista.page().runJavaScript(MEDIR, 0, colocar)
+
+    def anotar_vista(self, y):
+        self.vista_dejada = y or 0
+
+    def situar_editor(self, medidas):
+        """Lleva el editor a lo que se estaba leyendo, si la vista se ha desplazado."""
+        if not medidas or not self.modo.isChecked():
+            return
+        y, _, alto, titulos = json.loads(medidas)
+        if abs(y - self.vista_dejada) < 2:
+            return  # sin moverse: el cursor sigue donde estaba
+        self.vista_dejada = y
+        texto = self.editor.toPlainText()
+        lineas, alturas = puntos(lineas_titulos(texto), texto.count("\n") + 1, titulos, alto)
+        bloque = self.editor.document().findBlockByNumber(
+            min(round(interpolar(y, alturas, lineas)), self.editor.blockCount() - 1))
+        cursor = self.editor.textCursor()
+        cursor.setPosition(bloque.position())
+        self.editor.setTextCursor(cursor)
+        self.editor.verticalScrollBar().setValue(bloque.firstLineNumber())
+        self.editor_dejado = self.estado_editor()
 
     def ir_a(self, ancla):
         if self.modo.isChecked():
@@ -420,6 +491,8 @@ class Ventana(QMainWindow):
         self.salto = "\r\n" if b"\r\n" in datos else "\n"
         self.editor.setPlainText(texto.replace("\r\n", "\n"))
         self.editor.document().setModified(False)
+        self.editor_dejado = self.estado_editor()
+        self.destino = None
         # Un documento vacío se abre para escribir; los demás, en el modo recordado
         self.fijar_modo(self.codigo_preferido or not texto.strip())
         self.mostrar()

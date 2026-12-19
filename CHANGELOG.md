@@ -4,6 +4,8 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- Al cambiar de modo se mantiene el sitio: la vista va adonde está el cursor y el
+  editor, a lo que se estaba leyendo.
 - En modo código, botón para ver espacios, tabuladores y finales de línea. Los saltos
   de línea de Markdown (dos espacios al final) se marcan con ↵.
 - Un documento vacío, y la aplicación abierta sin documento, empiezan en modo código.

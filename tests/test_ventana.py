@@ -19,6 +19,13 @@ app = QApplication.instance() or QApplication(sys.argv[:1])  # el motor web exig
 TEXTO = "# Título\r\n\r\nTexto\r\n"
 
 
+def esperar(segundos):
+    fin = time.monotonic() + segundos
+    while time.monotonic() < fin:
+        app.processEvents()
+        time.sleep(0.01)
+
+
 class Pruebas(unittest.TestCase):
     def setUp(self):
         self.carpeta = tempfile.TemporaryDirectory()
@@ -168,6 +175,42 @@ class Pruebas(unittest.TestCase):
         self.assertFalse(v.editor.document().isModified())
         self.assertEqual(v.editor.toPlainText(), "# Título\n\nTexto\n")
         v.marcas.trigger()
+
+    def test_al_cambiar_de_modo_se_mantiene_el_sitio(self):
+        secciones = "".join(f"## Parte {i}\n\n" + "texto\n\n" * 20 for i in range(6))
+        self.doc.write_text(secciones, encoding="utf-8")
+        v = self.nueva()
+        v.resize(900, 500)
+        v.poner_modo(False)
+        esperar(0.8)
+
+        def vista():
+            r = []
+            v.vista.page().runJavaScript("scrollY", 0, r.append)
+            esperar(0.3)
+            return r[-1]
+
+        v.poner_modo(True)
+        esperar(0.4)
+        self.assertEqual(v.editor.textCursor().blockNumber(), 0)  # nada se ha movido
+        v.ir_a("parte-4")
+        linea = v.editor.textCursor().blockNumber()
+        v.poner_modo(False)
+        esperar(0.8)
+        y = vista()
+        self.assertGreater(y, 1000)
+        v.poner_modo(True)  # sin desplazarse, el cursor no se mueve
+        esperar(0.4)
+        self.assertEqual(v.editor.textCursor().blockNumber(), linea)
+        v.poner_modo(False)
+        esperar(0.4)
+        self.assertAlmostEqual(vista(), y, delta=2)
+        v.vista.page().runJavaScript("document.getElementById('parte-2').scrollIntoView()")
+        esperar(0.4)
+        v.poner_modo(True)
+        esperar(0.4)
+        self.assertAlmostEqual(v.editor.textCursor().blockNumber(), 2 * 42, delta=2)
+        v.poner_modo(False)  # no dejar recordado el modo código a las demás pruebas
 
 if __name__ == "__main__":
     unittest.main()
