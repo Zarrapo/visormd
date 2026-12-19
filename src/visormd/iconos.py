@@ -21,6 +21,7 @@ TRAZOS = {
     "luna": '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
     "marcas": '<path d="M13 4v16M17.5 4v16M19.5 4H9.5a4.5 4.5 0 0 0 0 9H13"/>',
     "numeros": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M5.5 7.5h1M5.5 12h1M5.5 16.5h1M12 8h6M12 12h6M12 16h4"/>',
+    "automatico": '<circle cx="12" cy="12" r="9"/><path d="M8.5 16L12 7.5 15.5 16M9.8 13h4.4"/>',
     "hecho": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 }
 

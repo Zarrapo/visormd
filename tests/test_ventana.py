@@ -164,7 +164,7 @@ class Pruebas(unittest.TestCase):
         v = self.nueva()
         v.poner_modo(False)
         self.assertFalse(v.accion_marcas.isVisible())
-        selector = v.findChild(QWidget, "segmento")
+        selector = v.findChildren(QWidget, "segmento")[-1]  # el primero es el de guardar
         antes = selector.x()
         v.poner_modo(True)
         app.processEvents()
@@ -225,6 +225,24 @@ class Pruebas(unittest.TestCase):
         otra.numeros.trigger()
         otra.poner_modo(False)
         otra.close()
+
+    def test_guardado_automatico_desactivado_por_defecto_y_sin_pisar_cambios_ajenos(self):
+        v = self.nueva()
+        self.assertFalse(v.automatico.isChecked())
+        v.editor.insertPlainText("A")
+        v.guardar_solo()
+        self.assertTrue(v.editor.document().isModified())
+        v.boton_automatico.click()
+        self.assertTrue(v.automatico.isChecked() and v.boton_automatico.isChecked())
+        esperar(2.5)
+        self.assertFalse(v.editor.document().isModified())
+        self.assertTrue(self.doc.read_text(encoding="utf-8").startswith("A"))
+        self.doc.write_text("ajeno", encoding="utf-8")
+        os.utime(self.doc, ns=(1, 1))
+        v.editor.insertPlainText("B")
+        v.guardar_solo()
+        self.assertEqual(self.doc.read_text(encoding="utf-8"), "ajeno")
+        v.automatico.trigger()
 
 if __name__ == "__main__":
     unittest.main()

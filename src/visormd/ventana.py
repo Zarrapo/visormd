@@ -8,7 +8,7 @@ from .conversor import convertir, lineas_titulos
 from .editor import Editor
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .posicion import MEDIR, interpolar, puntos
-from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
+from .qt import (QAction, QApplication, QEvent, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
                  QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
                  QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTextOption, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
@@ -17,6 +17,7 @@ from .tema import colores, css, estilo
 
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
+PAUSA_GUARDADO = 2000  # milisegundos sin escribir antes del guardado automático
 ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
 
 
@@ -106,7 +107,33 @@ class Ventana(QMainWindow):
                                  lambda: self.indice.setVisible(self.indice.isHidden()))
         ver_indice.setToolTip("Mostrar u ocultar el índice (Ctrl+I)")
         self.accion(barra, "Abrir", "abrir", QKeySequence.StandardKey.Open, self.elegir)
-        self.accion(barra, "Guardar", "guardar", QKeySequence.StandardKey.Save, self.guardar)
+        # Guardar y guardado automático, agrupados como el selector de modo
+        guardar = QAction(icono("guardar"), "Guardar", self)
+        guardar.setShortcut(QKeySequence(QKeySequence.StandardKey.Save))
+        guardar.triggered.connect(lambda _=False: self.guardar())
+        self.addAction(guardar)
+        self.botones["guardar"] = guardar
+        boton_guardar = QToolButton()
+        boton_guardar.setIconSize(QSize(20, 20))
+        boton_guardar.setDefaultAction(guardar)
+        self.automatico = QAction("Guardado automático", self, checkable=True)
+        self.boton_automatico = self.boton("automatico", "", lambda: self.automatico.trigger())
+        self.boton_automatico.setCheckable(True)
+        self.botones["automatico"] = self.boton_automatico
+        grupo = QWidget(objectName="segmento")
+        grupo.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        par = QHBoxLayout(grupo)
+        par.setContentsMargins(2, 2, 2, 2)
+        par.setSpacing(2)
+        par.addWidget(boton_guardar)
+        par.addWidget(self.boton_automatico)
+        barra.addWidget(grupo)
+        self.automatico.toggled.connect(self.boton_automatico.setChecked)
+        self.automatico.triggered.connect(lambda *_: self.boton_automatico.setChecked(self.automatico.isChecked()))
+        self.pausa = QTimer(self, singleShot=True, interval=PAUSA_GUARDADO)
+        self.pausa.timeout.connect(self.guardar_solo)
+        self.editor.textChanged.connect(self.pausa.start)
+        self.automatico.toggled.connect(lambda *_: (self.pausa.start(), self.avisar_cambios()))
         hueco = QWidget()
         hueco.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         barra.addWidget(hueco)
@@ -176,6 +203,7 @@ class Ventana(QMainWindow):
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
         self.marcas.setChecked(self.preferencias.value("marcas", False, type=bool))
         self.numeros.setChecked(self.preferencias.value("numeros", False, type=bool))
+        self.automatico.setChecked(self.preferencias.value("automatico", False, type=bool))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
 
@@ -327,7 +355,15 @@ class Ventana(QMainWindow):
         pendiente = self.editor.document().isModified()
         accion.setIcon(icono("guardar", self.oscuro, pendiente))
         ayuda = f"Guardar ({accion.shortcut().toString()})"
-        accion.setToolTip(ayuda + (" · hay cambios sin guardar" if pendiente else ""))
+        if pendiente:
+            ayuda += " · hay cambios sin guardar"
+            if self.cambiado_en_disco():
+                ayuda += "; el fichero ha cambiado en el disco"
+        accion.setToolTip(ayuda)
+        boton = getattr(self, "boton_automatico", None)
+        if boton:
+            estado = "activado" if self.automatico.isChecked() else "desactivado"
+            boton.setToolTip(f"Guardado automático {estado}")
 
     def mostrar(self):
         self.mostrado = self.editor.toPlainText()
@@ -474,6 +510,7 @@ class Ventana(QMainWindow):
 
     def descartar_cambios(self):
         """True si se puede abandonar el texto actual."""
+        self.guardar_solo()
         if not self.editor.document().isModified():
             return True
         botones = QMessageBox.StandardButton
@@ -523,15 +560,42 @@ class Ventana(QMainWindow):
             r = QMessageBox.question(self, "VisorMD", "El fichero ha cambiado en el disco. ¿Sobrescribirlo?")
             if r != QMessageBox.StandardButton.Yes:
                 return False
+        error = self.escribir()
+        if error:
+            QMessageBox.warning(self, "VisorMD", f"No se ha podido guardar:\n{error}")
+        return not error
+
+    def cambiado_en_disco(self):
+        """True si otro programa ha modificado, borrado o creado el fichero."""
+        if not self.ruta:
+            return False
+        actual = self.ruta.stat().st_mtime_ns if self.ruta.exists() else None
+        return actual != self.mtime
+
+    def guardar_solo(self):
+        """Guardado automático: sin preguntas, y nunca encima de cambios ajenos."""
+        if not (self.automatico.isChecked() and self.ruta and self.editor.document().isModified()):
+            return
+        if self.cambiado_en_disco():
+            self.avisar_cambios()
+        else:
+            self.escribir()  # si falla, el punto sigue en el botón
+
+    def changeEvent(self, evento):
+        super().changeEvent(evento)
+        if evento.type() == QEvent.Type.ActivationChange and not self.isActiveWindow() and hasattr(self, "automatico"):
+            self.guardar_solo()
+
+    def escribir(self):
+        """Escribe el documento en su fichero. Devuelve el error, o nada."""
         fichero = QSaveFile(str(self.ruta))
         datos = self.editor.toPlainText().replace("\n", self.salto).encode("utf-8")
         if not (fichero.open(QIODevice.OpenModeFlag.WriteOnly) and fichero.write(datos) == len(datos)
                 and fichero.commit()):
-            QMessageBox.warning(self, "VisorMD", f"No se ha podido guardar:\n{fichero.errorString()}")
-            return False
+            return fichero.errorString() or "error de escritura"
         self.mtime = self.ruta.stat().st_mtime_ns
         self.editor.document().setModified(False)
-        return True
+        return ""
 
     def closeEvent(self, evento):
         if self.descartar_cambios():
@@ -539,6 +603,7 @@ class Ventana(QMainWindow):
             self.preferencias.setValue("codigo", self.codigo_preferido)
             self.preferencias.setValue("marcas", self.marcas.isChecked())
             self.preferencias.setValue("numeros", self.numeros.isChecked())
+            self.preferencias.setValue("automatico", self.automatico.isChecked())
             self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()
         else:
