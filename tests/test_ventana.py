@@ -244,5 +244,32 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(self.doc.read_text(encoding="utf-8"), "ajeno")
         v.automatico.trigger()
 
+    def test_cambios_en_el_disco_recargan_o_avisan(self):
+        v = self.nueva()
+
+        def otro_programa(texto, marca):
+            self.doc.write_text(texto, encoding="utf-8")
+            os.utime(self.doc, ns=(marca, marca))
+
+        otro_programa("# Nuevo\n", 1)
+        esperar(2)  # sin cambios propios: se recarga solo
+        self.assertEqual(v.editor.toPlainText(), "# Nuevo\n")
+        self.assertFalse(v.aviso.isVisible())
+        v.editor.insertPlainText("mío ")
+        otro_programa("ajeno\n", 2)
+        v.revisar_disco()
+        self.assertTrue(v.aviso.isVisible())
+        self.assertIn("mío", v.editor.toPlainText())
+        v.aviso.mantener.click()
+        self.assertFalse(v.aviso.isVisible())
+        self.assertTrue(v.guardar())  # ya no pregunta
+        self.assertIn("mío", self.doc.read_text(encoding="utf-8"))
+        v.editor.insertPlainText("x")
+        otro_programa("ajeno otra vez\n", 3)
+        v.revisar_disco()
+        v.aviso.recargar.click()
+        self.assertEqual(v.editor.toPlainText(), "ajeno otra vez\n")
+        self.assertFalse(v.editor.document().isModified())
+
 if __name__ == "__main__":
     unittest.main()

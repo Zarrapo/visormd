@@ -4,6 +4,8 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- Se detectan los cambios hechos por otro programa: recarga, o aviso si hay algo sin
+  guardar.
 - Guardado automático opcional, con un botón junto al de guardar.
 - Números de línea opcionales en modo código.
 - Al cambiar de modo se mantiene el sitio: la vista va adonde está el cursor y el

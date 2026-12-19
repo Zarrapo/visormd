@@ -38,6 +38,9 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   confirmación antes de sobrescribir un fichero modificado por otro programa.
   Guardado automático opcional (botón `A`, junto al de guardar): tras dos segundos sin
   escribir y al cambiar de ventana, nunca sobre cambios ajenos.
+- **Cambios en el disco:** sin nada pendiente, el documento se recarga solo en el
+  mismo sitio; con cambios sin guardar, una franja permite recargar o conservar los
+  cambios.
 - **Preferencias recordadas:** tema (por defecto, el del sistema), índice y su ancho,
   modo, caracteres no imprimibles, números de línea y guardado automático.
 - **Dolphin:** «Archivo Markdown…» en el menú «Crear nuevo».
@@ -67,6 +70,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
 | `src/visormd/editor.py` | Editor, números de línea y marca de salto |
+| `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |
 | `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |

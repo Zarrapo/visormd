@@ -43,6 +43,9 @@ QTreeWidget#indice::item:hover { background: $item_hover; }
 QTreeWidget#indice::item:selected { background: $item_marcado; color: $item_texto; }
 QTreeWidget#indice::branch, QTreeWidget#indice::branch:selected, QTreeWidget#indice::branch:hover { background: $fondo; border-image: none; image: none; }
 QSplitter#division::handle { background: $asa; width: 1px; }
+QFrame#aviso { background: $segmento; border: 0; border-bottom: 1px solid $linea; }
+QFrame#aviso QLabel { color: $texto; }
+QFrame#aviso QPushButton { background: $boton_marcado; color: $texto; border: 0; border-radius: 6px; padding: 5px 12px; }
 QPlainTextEdit#editor { selection-background-color: $seleccion; }
 /* La barra del editor, igual que la de la vista previa (que dibuja el motor web) */
 QPlainTextEdit#editor QScrollBar:vertical { width: 15px; margin: 18px 0; border: 0; background: $barra_fondo; }

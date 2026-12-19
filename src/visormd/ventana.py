@@ -4,13 +4,14 @@ import html
 import json
 from pathlib import Path
 
+from .aviso import Aviso
 from .conversor import convertir, lineas_titulos
 from .editor import Editor
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .posicion import MEDIR, interpolar, puntos
 from .qt import (QAction, QApplication, QEvent, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
                  QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
-                 QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTextOption, QTimer, QToolBar,
+                 QSize, QSizePolicy, QVBoxLayout, QSplitter, QStackedWidget, Qt, QTextCursor, QTextOption, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
                  QWebEngineView, QWidget)
 from .tema import colores, css, estilo
@@ -18,6 +19,7 @@ from .tema import colores, css, estilo
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
 PAUSA_GUARDADO = 2000  # milisegundos sin escribir antes del guardado automático
+REVISION_DISCO = 1500  # milisegundos entre comprobaciones del fichero abierto
 ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
 
 
@@ -71,6 +73,7 @@ class Ventana(QMainWindow):
         self.editor_dejado = (0, 0)  # cursor y desplazamiento
         self.vista_dejada = 0  # desplazamiento
         self.sin_seguir = False
+        self.altura_pendiente = None  # altura a recuperar en la vista tras recargar
 
         self.vista = QWebEngineView()
         self.vista.setPage(Pagina(self))
@@ -95,7 +98,14 @@ class Ventana(QMainWindow):
 
         self.division = QSplitter(objectName="division")
         self.division.addWidget(self.indice)
-        self.division.addWidget(self.paginas)
+        self.aviso = Aviso(self.recargar, self.mantener)
+        documento = QWidget()
+        columna = QVBoxLayout(documento)
+        columna.setContentsMargins(0, 0, 0, 0)
+        columna.setSpacing(0)
+        columna.addWidget(self.aviso)
+        columna.addWidget(self.paginas)
+        self.division.addWidget(documento)
         self.division.setStretchFactor(1, 1)
         self.division.splitterMoved.connect(lambda *_: self.anotar_ancho())
         self.setCentralWidget(self.division)
@@ -206,6 +216,7 @@ class Ventana(QMainWindow):
         self.automatico.setChecked(self.preferencias.value("automatico", False, type=bool))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
+        QTimer(self, interval=REVISION_DISCO, timeout=self.revisar_disco).start()
 
     def tema_sistema(self):
         """True si el sistema usa tema oscuro, o si no lo dice."""
@@ -438,6 +449,9 @@ class Ventana(QMainWindow):
         return self.editor.cursorForPosition(cursor.topLeft() * 0).blockNumber(), 0
 
     def situar_vista(self):
+        altura, self.altura_pendiente = self.altura_pendiente, None
+        if altura is not None:
+            self.vista.page().runJavaScript(f"window.scrollTo(0, {altura}); scrollY", 0, self.anotar_vista)
         destino, self.destino = self.destino, None
         if destino is None:
             return
@@ -542,6 +556,7 @@ class Ventana(QMainWindow):
         self.editor.document().setModified(False)
         self.editor_dejado = self.estado_editor()
         self.destino = None
+        self.aviso.hide()
         # Un documento vacío se abre para escribir; los demás, en el modo recordado
         self.fijar_modo(self.codigo_preferido or not texto.strip())
         self.mostrar()
@@ -583,8 +598,59 @@ class Ventana(QMainWindow):
 
     def changeEvent(self, evento):
         super().changeEvent(evento)
-        if evento.type() == QEvent.Type.ActivationChange and not self.isActiveWindow() and hasattr(self, "automatico"):
-            self.guardar_solo()
+        if evento.type() == QEvent.Type.ActivationChange and hasattr(self, "automatico"):
+            if self.isActiveWindow():
+                self.revisar_disco()  # al volver a la ventana se revisa sin esperar
+            else:
+                self.guardar_solo()
+
+    def revisar_disco(self):
+        """Si otro programa ha cambiado el fichero: recarga, o avisa si hay algo sin guardar."""
+        if not self.cambiado_en_disco():
+            self.aviso.hide()
+        elif not self.ruta.exists():
+            self.aviso.mostrar(existe=False)
+        elif not self.editor.document().isModified():
+            self.recargar()
+        else:
+            self.aviso.mostrar(existe=True)
+        self.avisar_cambios()
+
+    def recargar(self):
+        """Vuelve a leer el fichero, sin mover el sitio en el que se está."""
+        try:
+            mtime = self.ruta.stat().st_mtime_ns
+            datos = self.ruta.read_bytes()
+            texto = datos.decode("utf-8").replace("\r\n", "\n")
+        except (OSError, UnicodeDecodeError):
+            self.aviso.mostrar(existe=self.ruta.exists())  # quizá a medio escribir
+            return
+        self.mtime = mtime
+        self.salto = "\r\n" if b"\r\n" in datos else "\n"
+        self.aviso.hide()
+        if texto == self.editor.toPlainText():
+            self.editor.document().setModified(False)
+            return
+        posicion, desplazado = self.estado_editor()
+        altura = self.vista.page().scrollPosition().y()
+        self.editor.setPlainText(texto)
+        self.editor.document().setModified(False)
+        cursor = self.editor.textCursor()
+        cursor.setPosition(min(posicion, len(self.editor.toPlainText())))
+        self.editor.setTextCursor(cursor)
+        self.editor.verticalScrollBar().setValue(desplazado)
+        self.editor_dejado = self.estado_editor()
+        self.destino = None
+        self.altura_pendiente = altura
+        self.mostrar()
+
+    def mantener(self):
+        """Se queda lo escrito aquí: deja de considerarse ajeno lo que hay en el disco."""
+        self.mtime = self.ruta.stat().st_mtime_ns if self.ruta.exists() else None
+        self.editor.document().setModified(True)
+        self.aviso.hide()
+        self.avisar_cambios()
+        self.pausa.start()
 
     def escribir(self):
         """Escribe el documento en su fichero. Devuelve el error, o nada."""
@@ -595,6 +661,7 @@ class Ventana(QMainWindow):
             return fichero.errorString() or "error de escritura"
         self.mtime = self.ruta.stat().st_mtime_ns
         self.editor.document().setModified(False)
+        self.aviso.hide()
         return ""
 
     def closeEvent(self, evento):
