@@ -57,6 +57,7 @@ class Ventana(QMainWindow):
 
         self.indice = QTreeWidget(headerHidden=True, indentation=22, rootIsDecorated=False,
                                   itemsExpandable=False)
+        self.indice.setObjectName("indice")
         self.titulos = []  # (ancla, elemento) en el orden del documento
         self.indice.itemClicked.connect(lambda item, _: self.ir_a(item.data(0, Qt.ItemDataRole.UserRole)))
 
@@ -65,7 +66,7 @@ class Ventana(QMainWindow):
         self.vista.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
         self.vista.page().scrollPositionChanged.connect(self.seguir)
         self.vista.loadFinished.connect(self.seguir)
-        self.editor = QPlainTextEdit()
+        self.editor = QPlainTextEdit(objectName="editor")
         fuente = QFont("JetBrains Mono", 11)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
         self.editor.setFont(fuente)
@@ -78,14 +79,14 @@ class Ventana(QMainWindow):
         self.paginas.addWidget(self.vista)
         self.paginas.addWidget(self.editor)
 
-        self.division = QSplitter()
+        self.division = QSplitter(objectName="division")
         self.division.addWidget(self.indice)
         self.division.addWidget(self.paginas)
         self.division.setStretchFactor(1, 1)
         self.division.splitterMoved.connect(lambda *_: self.anotar_ancho())
         self.setCentralWidget(self.division)
 
-        barra = QToolBar(movable=False)
+        barra = QToolBar(movable=False, objectName="barra")
         barra.setIconSize(QSize(20, 20))
         self.addToolBar(barra)
         ver_indice = self.accion(barra, "Índice", "indice", "Ctrl+I",

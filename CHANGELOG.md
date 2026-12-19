@@ -15,6 +15,7 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Correcciones
 
+- Los diálogos de abrir y guardar ya no toman los estilos de VisorMD.
 - Seguridad: un `.md` preparado podía llevar la vista a otra página y ejecutar
   código en ella. Ahora la vista solo carga el propio documento.
 - Menos margen sobre los títulos al saltar desde el índice.

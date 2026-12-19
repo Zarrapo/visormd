@@ -31,29 +31,29 @@ CLARO = {
 
 # Barra, índice y editor
 _ESTILO = Template("""
-QMainWindow, QToolBar, QTreeWidget, QPlainTextEdit { background: $fondo; color: $texto; border: 0; }
-QToolBar { border-bottom: 1px solid $linea; padding: 4px; spacing: 4px; }
-QToolButton { color: $texto; border: 0; border-radius: 6px; padding: 5px 9px; }
-QToolButton:hover { background: $boton_hover; }
-QToolButton:checked { background: $boton_marcado; }
+QMainWindow, QToolBar#barra, QTreeWidget#indice, QPlainTextEdit#editor { background: $fondo; color: $texto; border: 0; }
+QToolBar#barra { border-bottom: 1px solid $linea; padding: 4px; spacing: 4px; }
+QToolBar#barra QToolButton { color: $texto; border: 0; border-radius: 6px; padding: 5px 9px; }
+QToolBar#barra QToolButton:hover { background: $boton_hover; }
+QToolBar#barra QToolButton:checked { background: $boton_marcado; }
 QWidget#segmento { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
-QTreeWidget { padding: 24px 8px 8px 8px; outline: 0; show-decoration-selected: 0; }
-QTreeWidget::item { padding: 5px 8px; border: 0; border-radius: 6px; }
-QTreeWidget::item:hover { background: $item_hover; }
-QTreeWidget::item:selected { background: $item_marcado; color: $item_texto; }
-QTreeView::branch, QTreeView::branch:selected, QTreeView::branch:hover { background: $fondo; border-image: none; image: none; }
-QSplitter::handle { background: $asa; width: 1px; }
-QPlainTextEdit { selection-background-color: $seleccion; }
+QTreeWidget#indice { padding: 24px 8px 8px 8px; outline: 0; show-decoration-selected: 0; }
+QTreeWidget#indice::item { padding: 5px 8px; border: 0; border-radius: 6px; }
+QTreeWidget#indice::item:hover { background: $item_hover; }
+QTreeWidget#indice::item:selected { background: $item_marcado; color: $item_texto; }
+QTreeWidget#indice::branch, QTreeWidget#indice::branch:selected, QTreeWidget#indice::branch:hover { background: $fondo; border-image: none; image: none; }
+QSplitter#division::handle { background: $asa; width: 1px; }
+QPlainTextEdit#editor { selection-background-color: $seleccion; }
 /* La barra del editor, igual que la de la vista previa (que dibuja el motor web) */
-QPlainTextEdit QScrollBar:vertical { width: 15px; margin: 18px 0; border: 0; background: $barra_fondo; }
-QPlainTextEdit QScrollBar::handle:vertical { min-height: 24px; margin: 0 3px; border-radius: 4px; background: $barra; }
-QPlainTextEdit QScrollBar::sub-line:vertical, QPlainTextEdit QScrollBar::add-line:vertical {
+QPlainTextEdit#editor QScrollBar:vertical { width: 15px; margin: 18px 0; border: 0; background: $barra_fondo; }
+QPlainTextEdit#editor QScrollBar::handle:vertical { min-height: 24px; margin: 0 3px; border-radius: 4px; background: $barra; }
+QPlainTextEdit#editor QScrollBar::sub-line:vertical, QPlainTextEdit#editor QScrollBar::add-line:vertical {
     height: 18px; border: 0; background: $barra_fondo; subcontrol-origin: margin; }
-QPlainTextEdit QScrollBar::sub-line:vertical { subcontrol-position: top; }
-QPlainTextEdit QScrollBar::add-line:vertical { subcontrol-position: bottom; }
-QPlainTextEdit QScrollBar::up-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-arriba-$tema.svg"); }
-QPlainTextEdit QScrollBar::down-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-abajo-$tema.svg"); }
-QPlainTextEdit QScrollBar::add-page:vertical, QPlainTextEdit QScrollBar::sub-page:vertical { background: none; }
+QPlainTextEdit#editor QScrollBar::sub-line:vertical { subcontrol-position: top; }
+QPlainTextEdit#editor QScrollBar::add-line:vertical { subcontrol-position: bottom; }
+QPlainTextEdit#editor QScrollBar::up-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-arriba-$tema.svg"); }
+QPlainTextEdit#editor QScrollBar::down-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-abajo-$tema.svg"); }
+QPlainTextEdit#editor QScrollBar::add-page:vertical, QPlainTextEdit#editor QScrollBar::sub-page:vertical { background: none; }
 """)
 
 # Documento
