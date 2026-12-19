@@ -5,10 +5,11 @@ import json
 from pathlib import Path
 
 from .conversor import convertir, lineas_titulos
+from .editor import Editor
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
                  QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
-                 QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTimer, QToolBar,
+                 QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTextOption, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
                  QWebEngineView, QWidget)
 from .tema import colores, css, estilo
@@ -69,7 +70,7 @@ class Ventana(QMainWindow):
         self.vista.customContextMenuRequested.connect(self.abrir_menu)
         self.vista.page().scrollPositionChanged.connect(self.seguir)
         self.vista.loadFinished.connect(self.seguir)
-        self.editor = QPlainTextEdit(objectName="editor")
+        self.editor = Editor(objectName="editor")
         fuente = QFont("JetBrains Mono", 11)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
         self.editor.setFont(fuente)
@@ -122,7 +123,21 @@ class Ventana(QMainWindow):
                                        codigo.setChecked(self.modo.isChecked()))
         self.modo.toggled.connect(self.sincronizar)
         self.sincronizar()
-        barra.addWidget(segmento)
+        accion_segmento = barra.addWidget(segmento)
+
+        # Caracteres no imprimibles: solo tiene sentido en modo código
+        boton = self.boton("marcas", "Caracteres no imprimibles (Ctrl+F10)", lambda: self.marcas.trigger())
+        boton.setCheckable(True)
+        self.marcas = QAction("Caracteres no imprimibles", self, checkable=True)
+        self.marcas.setShortcut(QKeySequence("Ctrl+F10"))
+        self.marcas.toggled.connect(self.ver_marcas)
+        self.marcas.toggled.connect(boton.setChecked)
+        self.marcas.triggered.connect(lambda *_: boton.setChecked(self.marcas.isChecked()))
+        self.addAction(self.marcas)
+        # Va delante del selector: así, al aparecer, no desplaza a los demás botones
+        self.accion_marcas = barra.insertWidget(accion_segmento, boton)
+        self.modo.toggled.connect(self.accion_marcas.setVisible)
+        self.modo.toggled.connect(self.marcas.setEnabled)
 
         self.boton_copiar = self.boton("copiar", "Copiar la selección o todo el documento", self.copiar_todo)
         barra.addWidget(self.boton_copiar)
@@ -140,6 +155,7 @@ class Ventana(QMainWindow):
         self.ancho_indice = self.preferencias.value("ancho_indice", ANCHO_INDICE, type=int)
         self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
+        self.marcas.setChecked(self.preferencias.value("marcas", False, type=bool))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
 
@@ -162,6 +178,7 @@ class Ventana(QMainWindow):
 
     def aplicar_tema(self, oscuro):
         self.oscuro = oscuro
+        self.editor.oscuro = oscuro
         QApplication.instance().setStyleSheet(estilo(oscuro))
         pagina = self.vista.page()
         pagina.setBackgroundColor(QColor(colores(oscuro)["fondo"]))
@@ -202,6 +219,18 @@ class Ventana(QMainWindow):
             self.botones[nombre] = boton
         boton.clicked.connect(lambda _=False: funcion())
         return boton
+
+    def ver_marcas(self, ver):
+        """Muestra espacios, tabuladores y finales de línea, sin tocar el documento."""
+        documento = self.editor.document()
+        cambiado = documento.isModified()
+        opcion = documento.defaultTextOption()
+        marcas = QTextOption.Flag.ShowTabsAndSpaces | QTextOption.Flag.ShowLineAndParagraphSeparators
+        opcion.setFlags(opcion.flags() | marcas if ver else opcion.flags() & ~marcas)
+        documento.setDefaultTextOption(opcion)
+        documento.setModified(cambiado)
+        self.editor.marcas = ver
+        self.editor.viewport().update()
 
     def elegir_modo(self):
         """Cambio de modo hecho por el usuario: es el que se recuerda."""
@@ -423,6 +452,7 @@ class Ventana(QMainWindow):
         if self.descartar_cambios():
             self.preferencias.setValue("indice", not self.indice.isHidden())
             self.preferencias.setValue("codigo", self.codigo_preferido)
+            self.preferencias.setValue("marcas", self.marcas.isChecked())
             self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()
         else:

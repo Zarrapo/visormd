@@ -4,6 +4,8 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- En modo código, botón para ver espacios, tabuladores y finales de línea. Los saltos
+  de línea de Markdown (dos espacios al final) se marcan con ↵.
 - Un documento vacío, y la aplicación abierta sin documento, empiezan en modo código.
 - El instalador añade «Archivo Markdown…» al menú «Crear nuevo» de Dolphin.
 - El botón de guardar lleva un punto ámbar mientras haya cambios sin guardar.

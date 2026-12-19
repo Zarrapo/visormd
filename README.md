@@ -60,6 +60,7 @@ visormd documento.md
 | Guardar | `Ctrl+S` |
 | Alternar vista y código | `Ctrl+E` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
+| Caracteres no imprimibles, en código | `Ctrl+F10` |
 
 Las imágenes `http` y `https` del documento se cargan al abrirlo, de modo que su servidor
 sabe que se ha consultado.

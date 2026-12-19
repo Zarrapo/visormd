@@ -1,7 +1,7 @@
 import unittest
 
 import comun  # noqa: F401  (añade src a la ruta)
-from visormd.conversor import convertir
+from visormd.conversor import convertir, lineas_con_salto
 
 
 class Conversor(unittest.TestCase):
@@ -20,6 +20,12 @@ class Conversor(unittest.TestCase):
     def test_el_documento_no_puede_ejecutar_codigo(self):
         documento, _, _ = convertir("<script>alert(1)</script>")
         self.assertIn("default-src 'none'", documento)
+
+
+class Saltos(unittest.TestCase):
+    def test_solo_marca_los_dos_espacios_que_cortan_la_linea(self):
+        texto = "uno  \ndos\ntres  \n\n```\nx  \ny\n```\n\n    codigo  \n    mas\n# T  \nfin  "
+        self.assertEqual(lineas_con_salto(texto), {0})
 
 
 if __name__ == "__main__":

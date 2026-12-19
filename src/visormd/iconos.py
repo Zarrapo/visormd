@@ -19,6 +19,7 @@ TRAZOS = {
     "pegar": '<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
     "sol": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
     "luna": '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+    "marcas": '<path d="M13 4v16M17.5 4v16M19.5 4H9.5a4.5 4.5 0 0 0 0 9H13"/>',
     "hecho": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 }
 

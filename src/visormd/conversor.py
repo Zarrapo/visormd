@@ -38,6 +38,30 @@ def lineas_titulos(texto):
     return lineas
 
 
+def lineas_con_salto(texto):
+    """Números de línea (desde 0) que Markdown corta por acabar en dos espacios."""
+    lineas = texto.split("\n")
+    con_salto, valla, sangrado, anterior_vacia = set(), None, False, True
+    for n, linea in enumerate(lineas):
+        vacia = not linea.strip()
+        if valla:
+            if linea.rstrip() == valla:
+                valla = None
+            anterior_vacia = False
+            continue
+        abre = re.match(r"(`{3,}|~{3,})", linea)
+        if abre:
+            valla = abre.group(1)
+            continue
+        # Bloque de código por sangría: empieza tras una línea en blanco
+        sangrado = linea.startswith(("    ", "\t")) and (sangrado or anterior_vacia) or sangrado and vacia
+        anterior_vacia = vacia
+        sigue = n + 1 < len(lineas) and lineas[n + 1].strip()
+        if linea.endswith("  ") and not vacia and sigue and not sangrado and not linea.startswith("#"):
+            con_salto.add(n)
+    return con_salto
+
+
 def convertir(texto, oscuro=True):
     """Devuelve (documento HTML, índice de títulos, contenido de cada caja de código)."""
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"])
