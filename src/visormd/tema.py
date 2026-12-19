@@ -1,53 +1,88 @@
-"""Colores y estilos de la aplicación y del documento."""
+"""Colores y estilos de la aplicación y del documento, en claro y en oscuro."""
 
-FONDO = "#1a1b1d"
+from string import Template
 
-# Tema oscuro de la barra, el índice y el editor
-ESTILO = """
-QMainWindow, QToolBar, QTreeWidget, QPlainTextEdit { background: #1a1b1d; color: #ececec; border: 0; }
-QToolBar { border-bottom: 1px solid #34363a; padding: 4px; spacing: 4px; }
-QToolButton { color: #ececec; border: 0; border-radius: 6px; padding: 5px 9px; }
-QToolButton:hover { background: #2a2b2e; }
-QToolButton:checked { background: #4a4b4f; }
-QWidget#segmento { background: #232427; border: 1px solid #2f3135; border-radius: 8px; }
+OSCURO = {
+    "fondo": "#1a1b1d", "texto": "#ececec", "linea": "#34363a",
+    "boton_hover": "#2a2b2e", "boton_marcado": "#4a4b4f", "segmento": "#232427",
+    "borde": "#2f3135", "item_hover": "#242528", "item_marcado": "#26303d",
+    "item_texto": "#ffffff", "asa": "#2b2d30", "seleccion": "#33567a",
+    "enlace": "#7ab4f5", "cita_linea": "#44474c", "cita": "#b9bbbf",
+    "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
+    "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
+    "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark",
+}
+
+CLARO = {
+    "fondo": "#ffffff", "texto": "#1f2023", "linea": "#dfe0e4",
+    "boton_hover": "#eeeff1", "boton_marcado": "#dddee2", "segmento": "#f4f4f6",
+    "borde": "#dcdde1", "item_hover": "#f0f1f3", "item_marcado": "#dce8f8",
+    "item_texto": "#10233d", "asa": "#e4e5e8", "seleccion": "#b8d4f5",
+    "enlace": "#1a63c4", "cita_linea": "#c9cbd0", "cita": "#55585e",
+    "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
+    "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
+    "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light",
+}
+
+# Barra, índice y editor
+_ESTILO = Template("""
+QMainWindow, QToolBar, QTreeWidget, QPlainTextEdit { background: $fondo; color: $texto; border: 0; }
+QToolBar { border-bottom: 1px solid $linea; padding: 4px; spacing: 4px; }
+QToolButton { color: $texto; border: 0; border-radius: 6px; padding: 5px 9px; }
+QToolButton:hover { background: $boton_hover; }
+QToolButton:checked { background: $boton_marcado; }
+QWidget#segmento { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
 QTreeWidget { padding: 24px 8px 8px 8px; outline: 0; show-decoration-selected: 0; }
 QTreeWidget::item { padding: 5px 8px; border: 0; border-radius: 6px; }
-QTreeWidget::item:hover { background: #242528; }
-QTreeWidget::item:selected { background: #26303d; color: #ffffff; }
-QTreeView::branch, QTreeView::branch:selected, QTreeView::branch:hover { background: #1a1b1d; border-image: none; image: none; }
-QSplitter::handle { background: #2b2d30; width: 1px; }
-QPlainTextEdit { padding: 16px; selection-background-color: #33567a; }
-"""
+QTreeWidget::item:hover { background: $item_hover; }
+QTreeWidget::item:selected { background: $item_marcado; color: $item_texto; }
+QTreeView::branch, QTreeView::branch:selected, QTreeView::branch:hover { background: $fondo; border-image: none; image: none; }
+QSplitter::handle { background: $asa; width: 1px; }
+QPlainTextEdit { padding: 16px; selection-background-color: $seleccion; }
+""")
 
-CSS = """
-html { background: #1a1b1d; color-scheme: dark; }
-body { max-width: 760px; margin: 0 auto; padding: 32px 40px 80px; color: #ececec;
+# Documento
+_CSS = Template("""
+html { background: $fondo; color-scheme: $esquema; }
+body { max-width: 760px; margin: 0 auto; padding: 32px 40px 80px; color: $texto;
        font: 15px/1.6 "Noto Sans", "Inter", sans-serif; overflow-wrap: break-word; }
 h1, h2, h3, h4 { line-height: 1.3; margin: 1.6em 0 .5em; font-weight: 600; }
 h1 { font-size: 26px; } h2 { font-size: 21px; } h3 { font-size: 17px; } h4 { font-size: 15px; }
 body > :first-child { margin-top: 0; }
 h1, h2, h3, h4, h5, h6 { scroll-margin-top: 16px; }
-a { color: #7ab4f5; text-decoration: none; } a:hover { text-decoration: underline; }
-hr { border: 0; border-top: 1px solid #34363a; margin: 36px 6px; }
+a { color: $enlace; text-decoration: none; } a:hover { text-decoration: underline; }
+hr { border: 0; border-top: 1px solid $linea; margin: 36px 6px; }
 img { max-width: 100%; }
-blockquote { margin: 1em 0; padding: 0 16px; border-left: 3px solid #44474c; color: #b9bbbf; }
+blockquote { margin: 1em 0; padding: 0 16px; border-left: 3px solid $cita_linea; color: $cita; }
 code { font-family: "JetBrains Mono", "Hack", "Noto Sans Mono", monospace; font-size: .88em;
-       background: #2a2b2e; border-radius: 4px; padding: 2px 4px; }
+       background: $codigo; border-radius: 4px; padding: 2px 4px; }
 
 /* Tablas: caja redondeada, cabecera destacada y líneas finas entre filas */
-.tabla { margin: 1em 0; border: 1px solid #2f3135; border-radius: 10px; overflow-x: auto; }
+.tabla { margin: 1em 0; border: 1px solid $borde; border-radius: 10px; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; padding: 7px 12px; }
-th { background: #242528; font-weight: 600; font-size: 14px; }
-td { font-size: 14px; border-top: 1px solid #2b2d30; }
-tbody tr:hover { background: #202124; }
+th { background: $cabecera; font-weight: 600; font-size: 14px; }
+td { font-size: 14px; border-top: 1px solid $fila; }
+tbody tr:hover { background: $fila_hover; }
 
 /* Caja de código con botón de copiar */
-.caja { position: relative; margin: 1em 0; background: #222326; border: 1px solid #2f3135;
+.caja { position: relative; margin: 1em 0; background: $caja; border: 1px solid $borde;
         border-radius: 10px; }
 .caja pre { margin: 0; padding: 14px 52px 14px 16px; overflow-x: auto; line-height: 1.55; }
 .caja pre code { background: none; padding: 0; font-size: 13px; }
-.copiar { position: absolute; top: 8px; right: 8px; display: flex; padding: 6px; color: #a9abb0;
-          background: #222326; border-radius: 6px; }
-.copiar:hover { color: #fff; background: #34363a; }
-"""
+.copiar { position: absolute; top: 8px; right: 8px; display: flex; padding: 6px; color: $copiar;
+          background: $caja; border-radius: 6px; }
+.copiar:hover { color: $copiar_texto; background: $copiar_hover; }
+""")
+
+
+def colores(oscuro):
+    return OSCURO if oscuro else CLARO
+
+
+def estilo(oscuro):
+    return _ESTILO.substitute(colores(oscuro))
+
+
+def css(oscuro):
+    return _CSS.substitute(colores(oscuro))

@@ -30,7 +30,7 @@ Si tras asociar el doble clic sigue abriendo KWrite, suele deberse a que
 `application/octet-stream` en `[Default Applications]`. El instalador no cambia
 esas preferencias.
 
-Para actualizar: `git pull` y `./instalar.sh`. Para desinstalar:
+Para actualizar, ver [Actualizar](INSTALAR.md#actualizar). Para desinstalar:
 
 ```bash
 ~/.local/share/visormd/instalar.sh --desinstalar
@@ -54,7 +54,11 @@ visormd documento.md
 Cada bloque de código tiene un icono para copiarlo. Arriba a la derecha se puede
 copiar la selección o todo el documento, y pegar texto.
 
-VisorMD se abre como se cerró: con o sin índice, y en vista o en código.
+El último botón de la barra alterna entre tema claro y oscuro. Por defecto se usa
+el del sistema; si se elige el otro, se recuerda hasta volver a pulsarlo.
+
+VisorMD se abre como se cerró: con o sin índice, con el ancho que se le haya dado
+arrastrando su borde, y en vista o en código.
 
 ## Requisitos
 
@@ -78,7 +82,7 @@ sudo apt install python3-markdown python3-pyqt6 python3-pyqt6.qtsvg python3-pyqt
 
 | Ruta | Contenido |
 | --- | --- |
-| `src/visormd/` | La aplicación: arranque, ventana, conversor, iconos y tema |
+| `src/visormd/` | La aplicación: arranque, ventana, conversor, iconos y temas claro y oscuro |
 | `datos/visormd.desktop` | Plantilla de la entrada del menú |
 | `recursos/iconos/` | Icono de la aplicación |
 | `instalar.sh` | Instalación y desinstalación |

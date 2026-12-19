@@ -75,6 +75,18 @@ class Pruebas(unittest.TestCase):
         app.processEvents()
         self.assertEqual(v.division.sizes()[0], 280)
 
+    def test_alterna_y_recuerda_el_tema(self):
+        v = self.nueva()
+        sistema = v.tema_sistema()
+        v.boton_tema.click()
+        self.assertEqual(v.oscuro, not sistema)
+        v.close()
+        v = self.nueva()
+        self.assertEqual(v.oscuro, not sistema)  # se recuerda
+        v.boton_tema.click()  # de vuelta al del sistema: se deja de guardar
+        self.assertEqual(v.oscuro, sistema)
+        self.assertFalse(v.preferencias.contains("tema"))
+
 
 if __name__ == "__main__":
     unittest.main()

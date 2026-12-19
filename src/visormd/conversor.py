@@ -6,10 +6,10 @@ import re
 import markdown
 
 from .iconos import ICONO_COPIAR
-from .tema import CSS
+from .tema import css
 
 
-def convertir(texto):
+def convertir(texto, oscuro=True):
     """Devuelve (documento HTML, índice de títulos, contenido de cada caja de código)."""
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"])
     cuerpo = md.convert(texto)
@@ -26,5 +26,5 @@ def convertir(texto):
     documento = ('<!DOCTYPE html><html><head><meta charset="utf-8">'
                  '<meta http-equiv="Content-Security-Policy" '
                  "content=\"default-src 'none'; img-src file: data:; style-src 'unsafe-inline'\">"
-                 f"<style>{CSS}</style></head><body>{cuerpo}</body></html>")
+                 f"<style>{css(oscuro)}</style></head><body>{cuerpo}</body></html>")
     return documento, md.toc_tokens, bloques

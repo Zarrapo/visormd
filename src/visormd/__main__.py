@@ -8,7 +8,6 @@ if not __package__:  # ejecutado como «python3 src/visormd»
 
 from visormd.qt import QApplication, QIcon
 
-from visormd.tema import ESTILO
 from visormd.ventana import Ventana
 
 
@@ -16,7 +15,6 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName("VisorMD")
     app.setDesktopFileName("visormd")
-    app.setStyleSheet(ESTILO)
     app.setWindowIcon(QIcon.fromTheme("markdown"))
     ventana = Ventana()
     ventana.show()

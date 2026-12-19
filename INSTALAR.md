@@ -41,7 +41,8 @@ cd visormd
 El instalador hace dos preguntas; pulsa Intro para aceptar:
 
 - `¿Instalarlas ahora? [S/n]`, solo si faltan bibliotecas. Usa `sudo`, que pide
-  tu contraseña, y después `dnf` o `apt` piden su propia confirmación.
+  tu contraseña, y después `dnf` o `apt` piden su propia confirmación; ahí
+  escribe `s` o `y`, porque en `dnf` pulsar Intro significa no.
 - `¿Abrir los .md con VisorMD? [S/n]`.
 
 ## 4. Comprobar
@@ -50,6 +51,7 @@ El instalador hace dos preguntas; pulsa Intro para aceptar:
 - [ ] Se abre desde el menú.
 - [ ] El doble clic en un `.md` lo abre. Prueba con el `README.md` de la carpeta descargada.
 - [ ] Las tablas y las cajas de código se ven bien, y el icono de copiar funciona.
+- [ ] El último botón de la barra cambia entre tema claro y oscuro.
 
 ## Si algo falla
 
@@ -79,15 +81,29 @@ cp ~/.config/mimeapps.list ~/.config/mimeapps.list.bak
 
 ## Actualizar
 
-Desde la carpeta `visormd` que descargaste:
+Cierra VisorMD y abre un terminal. Entra en la carpeta `visormd` que
+descargaste; por ejemplo, si está en `Descargas`:
+
+```bash
+cd ~/Descargas/visormd
+```
+
+Descarga los cambios:
 
 ```bash
 git pull
 ```
 
+Instálalos:
+
 ```bash
 ./instalar.sh
 ```
+
+Se conservan tus preferencias y la asociación de los `.md`. Al abrir VisorMD ya
+es la versión nueva.
+
+Si borraste la carpeta, repite los pasos 2 y 3.
 
 ## Desinstalar
 

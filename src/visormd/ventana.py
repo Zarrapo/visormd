@@ -1,15 +1,16 @@
 """Ventana principal: barra, árbol, vista, editor y preferencias."""
 
 import html
+import json
 from pathlib import Path
 
 from .conversor import convertir
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
-from .qt import (QAction, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout,
+from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout,
                  QIODevice, QKeySequence, QMainWindow, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
                  QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineView, QWidget)
-from .tema import FONDO
+from .tema import colores, css, estilo
 
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
@@ -19,7 +20,6 @@ class Pagina(QWebEnginePage):
     def __init__(self, ventana):
         super().__init__(ventana)
         self.ventana = ventana
-        self.setBackgroundColor(QColor(FONDO))
 
     def acceptNavigationRequest(self, url, tipo, principal):
         if tipo != QWebEnginePage.NavigationType.NavigationTypeLinkClicked:
@@ -44,6 +44,9 @@ class Ventana(QMainWindow):
         self.mtime = None
         self.salto = "\n"
         self.bloques = []
+        self.botones = {}  # nombre del icono -> acción o botón que lo lleva
+        self.preferencias = QSettings("VisorMD", "VisorMD")
+        self.oscuro = self.tema_elegido()
 
         self.indice = QTreeWidget(headerHidden=True, indentation=22, rootIsDecorated=False,
                                   itemsExpandable=False)
@@ -108,17 +111,52 @@ class Ventana(QMainWindow):
         self.boton_copiar = self.boton("copiar", "Copiar la selección o todo el documento", self.copiar_todo)
         barra.addWidget(self.boton_copiar)
         barra.addWidget(self.boton("pegar", "Pegar", self.pegar))
+        self.boton_tema = self.boton("sol", "", self.alternar_tema)
+        barra.addWidget(self.boton_tema)
+        self.aplicar_tema(self.oscuro)
+        QGuiApplication.styleHints().colorSchemeChanged.connect(
+            lambda *_: self.aplicar_tema(self.tema_elegido()))
 
         self.resize(1080, 820)
         self.mostrar()
 
         # Se abre como se cerró la última vez
-        self.preferencias = QSettings("VisorMD", "VisorMD")
         self.ancho_indice = self.preferencias.value("ancho_indice", ANCHO_INDICE, type=int)
         self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
         if self.preferencias.value("codigo", False, type=bool):
             self.modo.trigger()
+
+    def tema_sistema(self):
+        """True si el sistema usa tema oscuro, o si no lo dice."""
+        return QGuiApplication.styleHints().colorScheme() != Qt.ColorScheme.Light
+
+    def tema_elegido(self):
+        """El guardado por el usuario; si no ha guardado ninguno, el del sistema."""
+        tema = self.preferencias.value("tema", "")
+        return tema == "oscuro" if tema else self.tema_sistema()
+
+    def alternar_tema(self):
+        oscuro = not self.oscuro
+        if oscuro == self.tema_sistema():
+            self.preferencias.remove("tema")  # vuelve a seguir al sistema
+        else:
+            self.preferencias.setValue("tema", "oscuro" if oscuro else "claro")
+        self.aplicar_tema(oscuro)
+
+    def aplicar_tema(self, oscuro):
+        self.oscuro = oscuro
+        QApplication.instance().setStyleSheet(estilo(oscuro))
+        pagina = self.vista.page()
+        pagina.setBackgroundColor(QColor(colores(oscuro)["fondo"]))
+        # Se cambia solo la hoja de estilos, para no perder la posición de lectura
+        pagina.runJavaScript(f"var s = document.querySelector('style'); if (s) s.textContent = {json.dumps(css(oscuro))}")
+        for nombre, boton in self.botones.items():
+            boton.setIcon(icono(nombre, oscuro))
+        self.boton_tema.setIcon(icono("sol" if oscuro else "luna", oscuro))
+        self.boton_tema.setToolTip("Cambiar a tema claro" if oscuro else "Cambiar a tema oscuro")
+        for _, item in self.titulos:
+            item.setForeground(0, QColor(colores(oscuro)["item_texto"]))
 
     def anotar_ancho(self):
         # Al arrastrar; con el árbol plegado (ancho 0) se conserva el anterior
@@ -130,6 +168,7 @@ class Ventana(QMainWindow):
         accion.setToolTip(f"{texto} ({accion.shortcut().toString()})")
         accion.triggered.connect(lambda _=False: funcion())
         barra.addAction(accion)
+        self.botones[nombre] = accion
         return accion
 
     def boton(self, nombre, ayuda, funcion):
@@ -137,6 +176,8 @@ class Ventana(QMainWindow):
         boton.setIcon(icono(nombre))
         boton.setIconSize(QSize(20, 20))
         boton.setToolTip(ayuda)
+        if ayuda:  # el del tema elige su icono en aplicar_tema
+            self.botones[nombre] = boton
         boton.clicked.connect(lambda _=False: funcion())
         return boton
 
@@ -151,8 +192,8 @@ class Ventana(QMainWindow):
         else:
             texto = self.vista.page().selectedText()
         QGuiApplication.clipboard().setText(texto or self.editor.toPlainText())
-        self.boton_copiar.setIcon(icono("hecho"))
-        QTimer.singleShot(1200, lambda: self.boton_copiar.setIcon(icono("copiar")))
+        self.boton_copiar.setIcon(icono("hecho", self.oscuro))
+        QTimer.singleShot(1200, lambda: self.boton_copiar.setIcon(icono("copiar", self.oscuro)))
 
     def pegar(self):
         """En código pega en el cursor; desde la vista, pasa a código y pega al final."""
@@ -173,7 +214,7 @@ class Ventana(QMainWindow):
         self.setWindowTitle(f"{nombre}{marca} — VisorMD")
 
     def mostrar(self):
-        documento, titulos, self.bloques = convertir(self.editor.toPlainText())
+        documento, titulos, self.bloques = convertir(self.editor.toPlainText(), self.oscuro)
         self.vista.setHtml(documento, QUrl.fromLocalFile(str(self.carpeta()) + "/"))
         self.indice.clear()
         self.titulos = []
@@ -196,7 +237,7 @@ class Ventana(QMainWindow):
                     fuente.setPointSizeF(base * 0.88)
                     fuente.setItalic(True)
                 item.setFont(0, fuente)
-                item.setForeground(0, QColor("#ffffff"))
+                item.setForeground(0, QColor(colores(self.oscuro)["item_texto"]))
                 self.titulos.append((t["id"], item))
                 anadir(item, t["children"])
 
