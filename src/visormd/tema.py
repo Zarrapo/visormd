@@ -26,7 +26,7 @@ body { max-width: 760px; margin: 0 auto; padding: 32px 40px 80px; color: #ececec
 h1, h2, h3, h4 { line-height: 1.3; margin: 1.6em 0 .5em; font-weight: 600; }
 h1 { font-size: 26px; } h2 { font-size: 21px; } h3 { font-size: 17px; } h4 { font-size: 15px; }
 body > :first-child { margin-top: 0; }
-h1, h2, h3, h4, h5, h6 { scroll-margin-top: 36px; }
+h1, h2, h3, h4, h5, h6 { scroll-margin-top: 16px; }
 a { color: #7ab4f5; text-decoration: none; } a:hover { text-decoration: underline; }
 hr { border: 0; border-top: 1px solid #34363a; margin: 36px 6px; }
 img { max-width: 100%; }
