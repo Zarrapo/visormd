@@ -7,6 +7,7 @@ name = "visormd"
 version = "1.0.0"
 description = "Visor y editor mínimo de Markdown"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
 dependencies = ["PySide6", "markdown"]
 

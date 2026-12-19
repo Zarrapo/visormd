@@ -37,3 +37,7 @@ Python 3 con `PySide6` (incluido QtWebEngine) y `markdown`.
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## Licencia
+
+[MIT](LICENSE).
