@@ -245,8 +245,8 @@ class Ventana(QMainWindow):
                 item.setData(0, ROL_NIVEL, nivel)
                 item.setToolTip(0, item.text(0))
                 fuente = self.indice.font()
-                base = fuente.pointSizeF() + 0.75
-                escala = 1.08 if not self.titulos else (1, 0.92, 0.88)[min(nivel, 2)]  # 1.08: título del documento
+                base = fuente.pointSizeF() + 1.5
+                escala = 1.08 if not self.titulos else (1, 1, 0.95)[min(nivel, 2)]  # 1.08: título del documento
                 fuente.setPointSizeF(base * escala)
                 if not nivel:
                     fuente.setWeight(QFont.Weight.DemiBold)
