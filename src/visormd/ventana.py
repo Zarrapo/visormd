@@ -71,8 +71,8 @@ class Ventana(QMainWindow):
         fuente.setStyleHint(QFont.StyleHint.Monospace)
         self.editor.setFont(fuente)
         # Aire sobre la línea de arriba, casi como el que deja la vista sobre un título
-        self.editor.setViewportMargins(0, 12, 0, 0)
-        self.editor.document().setDocumentMargin(16)
+        self.editor.setViewportMargins(6, 12, 6, 0)
+        self.editor.document().setDocumentMargin(10)
         self.editor.document().setModified(False)  # el margen cuenta como cambio
         self.editor.document().clearUndoRedoStacks()
         self.editor.modificationChanged.connect(self.titulo)
