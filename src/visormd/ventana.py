@@ -169,6 +169,7 @@ class Ventana(QMainWindow):
         pagina.runJavaScript(f"var s = document.querySelector('style'); if (s) s.textContent = {json.dumps(css(oscuro))}")
         for nombre, boton in self.botones.items():
             boton.setIcon(icono(nombre, oscuro))
+        self.avisar_cambios()
         self.boton_tema.setIcon(icono("sol" if oscuro else "luna", oscuro))
         self.boton_tema.setToolTip("Cambiar a tema claro" if oscuro else "Cambiar a tema oscuro")
         for _, item in self.titulos:
@@ -251,6 +252,17 @@ class Ventana(QMainWindow):
         nombre = self.ruta.name if self.ruta else "Sin documento"
         marca = " •" if self.editor.document().isModified() else ""
         self.setWindowTitle(f"{nombre}{marca} — VisorMD")
+        self.avisar_cambios()
+
+    def avisar_cambios(self):
+        """Marca el botón de guardar mientras haya cambios sin guardar."""
+        accion = self.botones.get("guardar")
+        if not accion:
+            return
+        pendiente = self.editor.document().isModified()
+        accion.setIcon(icono("guardar", self.oscuro, pendiente))
+        ayuda = f"Guardar ({accion.shortcut().toString()})"
+        accion.setToolTip(ayuda + (" · hay cambios sin guardar" if pendiente else ""))
 
     def mostrar(self):
         documento, titulos, self.bloques = convertir(self.editor.toPlainText(), self.oscuro)

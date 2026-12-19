@@ -131,5 +131,14 @@ class Pruebas(unittest.TestCase):
         menu.actions()[2].trigger()
         self.assertEqual(app.clipboard().text(), "https://example.com/a")
 
+    def test_el_boton_de_guardar_avisa_de_los_cambios_pendientes(self):
+        v = self.nueva()
+        boton = v.botones["guardar"]
+        self.assertNotIn("sin guardar", boton.toolTip())
+        v.editor.insertPlainText("más ")
+        self.assertIn("sin guardar", boton.toolTip())
+        v.guardar()
+        self.assertNotIn("sin guardar", boton.toolTip())
+
 if __name__ == "__main__":
     unittest.main()

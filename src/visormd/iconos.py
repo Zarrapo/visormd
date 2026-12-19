@@ -1,6 +1,6 @@
 """Dibujos de los botones."""
 
-from .qt import QByteArray, QIcon, QPainter, QPixmap, QSvgRenderer, Qt
+from .qt import QByteArray, QColor, QIcon, QPainter, QPixmap, QSvgRenderer, Qt
 
 ICONO_COPIAR = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/>'
@@ -23,7 +23,8 @@ TRAZOS = {
 }
 
 
-def icono(nombre, oscuro=True):
+def icono(nombre, oscuro=True, aviso=False):
+    """Icono de la barra; con «aviso», lleva un punto ámbar en la esquina."""
     color = "#3fa45b" if nombre == "hecho" else "#e2e3e6" if oscuro else "#3c3e43"
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" '
            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{TRAZOS[nombre]}</svg>')
@@ -31,5 +32,15 @@ def icono(nombre, oscuro=True):
     imagen.fill(Qt.GlobalColor.transparent)
     pintor = QPainter(imagen)
     QSvgRenderer(QByteArray(svg.encode())).render(pintor)
+    if aviso:
+        pintor.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pintor.setPen(Qt.PenStyle.NoPen)
+        # Primero se borra alrededor, para que el punto no toque el dibujo
+        pintor.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+        pintor.setBrush(QColor("black"))
+        pintor.drawEllipse(26, -2, 24, 24)
+        pintor.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+        pintor.setBrush(QColor("#d9a04a" if oscuro else "#b4761f"))
+        pintor.drawEllipse(30, 2, 16, 16)
     pintor.end()
     return QIcon(imagen)

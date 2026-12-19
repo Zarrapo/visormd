@@ -4,6 +4,7 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- El botón de guardar lleva un punto ámbar mientras haya cambios sin guardar.
 - Menú contextual en la vista: copiar, seleccionar todo y copiar la dirección de un
   enlace.
 - Los niveles de título se distinguen por color, en el índice y en la vista.
