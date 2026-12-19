@@ -121,5 +121,15 @@ class Pruebas(unittest.TestCase):
             self.assertTrue(v.modo.isChecked())
             self.assertIs(v.paginas.currentWidget(), v.editor)
 
+    def test_el_menu_de_la_vista_ofrece_la_direccion_solo_sobre_un_enlace(self):
+        v = self.nueva()
+        textos = lambda url: [a.text() for a in v.menu_vista(url).actions()]
+        base = ["Copiar", "Seleccionar todo"]
+        self.assertEqual(textos(QUrl()), base)
+        self.assertEqual(textos(QUrl("copiar:0")), base)
+        menu = v.menu_vista(QUrl("https://example.com/a"))
+        menu.actions()[2].trigger()
+        self.assertEqual(app.clipboard().text(), "https://example.com/a")
+
 if __name__ == "__main__":
     unittest.main()

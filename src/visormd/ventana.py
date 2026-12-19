@@ -6,8 +6,8 @@ from pathlib import Path
 
 from .conversor import convertir, lineas_titulos
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
-from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout,
-                 QIODevice, QKeySequence, QMainWindow, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
+from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
+                 QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
                  QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
                  QWebEngineView, QWidget)
@@ -64,7 +64,9 @@ class Ventana(QMainWindow):
 
         self.vista = QWebEngineView()
         self.vista.setPage(Pagina(self))
-        self.vista.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
+        # Menú propio: el del motor web trae órdenes de navegador (atrás, recargar)
+        self.vista.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.vista.customContextMenuRequested.connect(self.abrir_menu)
         self.vista.page().scrollPositionChanged.connect(self.seguir)
         self.vista.loadFinished.connect(self.seguir)
         self.editor = QPlainTextEdit(objectName="editor")
@@ -204,6 +206,24 @@ class Ventana(QMainWindow):
         if self.modo.isChecked() != codigo:
             self.modo.trigger()
         self.sincronizar()
+
+    def menu_vista(self, enlace=QUrl()):
+        pagina = self.vista.page()
+        menu = QMenu(self)
+        dibujo = QIcon.fromTheme  # los iconos del sistema, como en cualquier otro menú
+        copiar = menu.addAction(dibujo("edit-copy"), "Copiar", lambda: pagina.triggerAction(QWebEnginePage.WebAction.Copy))
+        copiar.setEnabled(bool(pagina.selectedText()))
+        menu.addAction(dibujo("edit-select-all"), "Seleccionar todo", lambda: pagina.triggerAction(QWebEnginePage.WebAction.SelectAll))
+        if enlace.isValid() and enlace.scheme() != "copiar":  # «copiar:» es el botón de las cajas
+            direccion = enlace.toLocalFile() if enlace.isLocalFile() else enlace.toString()
+            menu.addAction(dibujo("insert-link"), "Copiar dirección", lambda: QGuiApplication.clipboard().setText(direccion))
+        return menu
+
+    def abrir_menu(self, punto):
+        peticion = self.vista.lastContextMenuRequest()
+        menu = self.menu_vista(peticion.linkUrl() if peticion else QUrl())
+        menu.exec(self.vista.mapToGlobal(punto))
+        menu.deleteLater()
 
     def copiar_todo(self):
         if self.modo.isChecked():
