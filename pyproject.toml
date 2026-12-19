@@ -13,3 +13,6 @@ dependencies = ["PySide6", "markdown"]
 
 [project.gui-scripts]
 visormd = "visormd.__main__:main"
+
+[tool.setuptools.package-data]
+visormd = ["*.svg"]

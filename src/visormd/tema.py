@@ -1,6 +1,9 @@
 """Colores y estilos de la aplicación y del documento, en claro y en oscuro."""
 
+from pathlib import Path
 from string import Template
+
+FLECHAS = Path(__file__).resolve().parent.as_posix()
 
 OSCURO = {
     "fondo": "#1a1b1d", "texto": "#ececec", "linea": "#34363a",
@@ -10,7 +13,8 @@ OSCURO = {
     "enlace": "#7ab4f5", "cita_linea": "#44474c", "cita": "#b9bbbf",
     "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
     "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
-    "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark",
+    "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark", "barra": "#9f9f9f", "barra_fondo": "#2c2c2c",
+    "tema": "oscuro",
 }
 
 CLARO = {
@@ -21,7 +25,8 @@ CLARO = {
     "enlace": "#1a63c4", "cita_linea": "#c9cbd0", "cita": "#55585e",
     "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
     "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
-    "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light",
+    "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light", "barra": "#8b8b8b", "barra_fondo": "#fcfcfc",
+    "tema": "claro",
 }
 
 # Barra, índice y editor
@@ -38,7 +43,17 @@ QTreeWidget::item:hover { background: $item_hover; }
 QTreeWidget::item:selected { background: $item_marcado; color: $item_texto; }
 QTreeView::branch, QTreeView::branch:selected, QTreeView::branch:hover { background: $fondo; border-image: none; image: none; }
 QSplitter::handle { background: $asa; width: 1px; }
-QPlainTextEdit { padding: 16px; selection-background-color: $seleccion; }
+QPlainTextEdit { selection-background-color: $seleccion; }
+/* La barra del editor, igual que la de la vista previa (que dibuja el motor web) */
+QPlainTextEdit QScrollBar:vertical { width: 15px; margin: 18px 0; border: 0; background: $barra_fondo; }
+QPlainTextEdit QScrollBar::handle:vertical { min-height: 24px; margin: 0 3px; border-radius: 4px; background: $barra; }
+QPlainTextEdit QScrollBar::sub-line:vertical, QPlainTextEdit QScrollBar::add-line:vertical {
+    height: 18px; border: 0; background: $barra_fondo; subcontrol-origin: margin; }
+QPlainTextEdit QScrollBar::sub-line:vertical { subcontrol-position: top; }
+QPlainTextEdit QScrollBar::add-line:vertical { subcontrol-position: bottom; }
+QPlainTextEdit QScrollBar::up-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-arriba-$tema.svg"); }
+QPlainTextEdit QScrollBar::down-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-abajo-$tema.svg"); }
+QPlainTextEdit QScrollBar::add-page:vertical, QPlainTextEdit QScrollBar::sub-page:vertical { background: none; }
 """)
 
 # Documento
@@ -81,7 +96,7 @@ def colores(oscuro):
 
 
 def estilo(oscuro):
-    return _ESTILO.substitute(colores(oscuro))
+    return _ESTILO.substitute(colores(oscuro), flechas=FLECHAS)
 
 
 def css(oscuro):

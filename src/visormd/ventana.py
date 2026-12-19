@@ -62,6 +62,9 @@ class Ventana(QMainWindow):
         fuente = QFont("JetBrains Mono", 11)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
         self.editor.setFont(fuente)
+        self.editor.document().setDocumentMargin(16)
+        self.editor.document().setModified(False)  # el margen cuenta como cambio
+        self.editor.document().clearUndoRedoStacks()
         self.editor.modificationChanged.connect(self.titulo)
 
         self.paginas = QStackedWidget()

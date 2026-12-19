@@ -148,7 +148,7 @@ instalar() {
     comprobar
     mkdir -p "$destino/app/visormd" "$(dirname "$orden")" "$(dirname "$menu")" "$(dirname "$icono")"
     rm -f "$destino/app/visormd/"*.py
-    cp "$origen/src/visormd/"*.py "$destino/app/visormd/"
+    cp "$origen/src/visormd/"*.py "$origen/src/visormd/"*.svg "$destino/app/visormd/"
     # Copia del instalador, para poder desinstalar aunque se borre el repositorio
     cp "$origen/instalar.sh" "$destino/instalar.sh"
     cp "$origen/recursos/iconos/markdown.svg" "$destino/markdown.svg"
