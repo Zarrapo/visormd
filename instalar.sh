@@ -88,7 +88,7 @@ desinstalar() {
 }
 
 bibliotecas() {
-    /usr/bin/python3 -c 'import markdown, PySide6.QtSvg, PySide6.QtWebEngineWidgets' 2>/dev/null
+    PYTHONPATH="$origen/src" /usr/bin/python3 -B -c 'import markdown, visormd.qt' 2>/dev/null
 }
 
 comprobar() {
@@ -101,8 +101,13 @@ comprobar() {
         paquetes="dnf install python3-pyside6 python3-markdown"
     elif command -v apt >/dev/null 2>&1; then
         paquetes="apt install python3-markdown python3-pyside6.qtsvg python3-pyside6.qtwebenginewidgets"
+        # Si el PySide6 disponible no encaja con el Qt del sistema, se usa PyQt6
+        # shellcheck disable=SC2086
+        if ! apt-get -s ${paquetes#apt } >/dev/null 2>&1; then
+            paquetes="apt install python3-markdown python3-pyqt6 python3-pyqt6.qtsvg python3-pyqt6.qtwebengine"
+        fi
     else
-        echo "Faltan bibliotecas. Instala PySide6 (con QtWebEngine y QtSvg) y markdown." >&2
+        echo "Faltan bibliotecas. Instala PySide6 o PyQt6 (con QtWebEngine y QtSvg) y markdown." >&2
         exit 1
     fi
     echo "Faltan bibliotecas. Se instalan con:"

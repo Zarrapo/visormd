@@ -1,4 +1,5 @@
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,11 +11,10 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 
 import comun  # noqa: E402,F401  (añade src a la ruta)
-from PySide6.QtWidgets import QApplication  # noqa: E402
-
+from visormd.qt import QApplication  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
 
-app = QApplication.instance() or QApplication([])
+app = QApplication.instance() or QApplication(sys.argv[:1])  # el motor web exige el nombre
 TEXTO = "# Título\r\n\r\nTexto\r\n"
 
 

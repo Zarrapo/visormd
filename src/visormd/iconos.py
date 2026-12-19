@@ -1,8 +1,6 @@
 """Dibujos de los botones."""
 
-from PySide6.QtCore import QByteArray, Qt
-from PySide6.QtGui import QIcon, QPainter, QPixmap
-from PySide6.QtSvg import QSvgRenderer
+from .qt import QByteArray, QIcon, QPainter, QPixmap, QSvgRenderer, Qt
 
 ICONO_COPIAR = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/>'

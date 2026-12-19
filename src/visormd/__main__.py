@@ -6,8 +6,7 @@ from pathlib import Path
 if not __package__:  # ejecutado como «python3 src/visormd»
     sys.path[0] = str(Path(__file__).resolve().parent.parent)
 
-from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QApplication
+from visormd.qt import QApplication, QIcon
 
 from visormd.tema import ESTILO
 from visormd.ventana import Ventana

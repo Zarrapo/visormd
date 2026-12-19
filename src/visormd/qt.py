@@ -1,0 +1,25 @@
+"""Acceso a Qt: PySide6 o, si no está, PyQt6.
+
+Hay distribuciones donde el PySide6 disponible no es compatible con su Qt.
+La variable VISORMD_QT=pyqt6 fuerza PyQt6, para probarlo.
+"""
+# ruff: noqa: F401
+
+import os
+
+try:
+    if os.environ.get("VISORMD_QT") == "pyqt6":
+        raise ImportError
+    from PySide6.QtCore import QByteArray, QIODevice, QSaveFile, QSettings, QSize, Qt, QTimer, QUrl
+    from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QTextCursor
+    from PySide6.QtSvg import QSvgRenderer
+    from PySide6.QtWebEngineCore import QWebEnginePage
+    from PySide6.QtWebEngineWidgets import QWebEngineView
+    from PySide6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QMainWindow, QMessageBox, QPlainTextEdit, QSizePolicy, QSplitter, QStackedWidget, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QWidget
+except ImportError:
+    from PyQt6.QtCore import QByteArray, QIODevice, QSaveFile, QSettings, QSize, Qt, QTimer, QUrl
+    from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QTextCursor
+    from PyQt6.QtSvg import QSvgRenderer
+    from PyQt6.QtWebEngineCore import QWebEnginePage
+    from PyQt6.QtWebEngineWidgets import QWebEngineView
+    from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QMainWindow, QMessageBox, QPlainTextEdit, QSizePolicy, QSplitter, QStackedWidget, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QWidget

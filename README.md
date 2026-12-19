@@ -58,7 +58,7 @@ VisorMD se abre como se cerró: con o sin índice, y en vista o en código.
 
 ## Requisitos
 
-Python 3.11 o posterior, PySide6 (con QtWebEngine y QtSvg) y `markdown`.
+Python 3.11 o posterior, `markdown` y PySide6 o PyQt6 (con QtWebEngine y QtSvg).
 
 ```bash
 sudo dnf install python3-pyside6 python3-markdown
@@ -66,6 +66,12 @@ sudo dnf install python3-pyside6 python3-markdown
 
 ```bash
 sudo apt install python3-markdown python3-pyside6.qtsvg python3-pyside6.qtwebenginewidgets
+```
+
+Si `apt` no puede instalar PySide6 porque no encaja con el Qt del sistema:
+
+```bash
+sudo apt install python3-markdown python3-pyqt6 python3-pyqt6.qtsvg python3-pyqt6.qtwebengine
 ```
 
 ## Estructura

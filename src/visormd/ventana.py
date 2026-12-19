@@ -3,16 +3,12 @@
 import html
 from pathlib import Path
 
-from PySide6.QtCore import QIODevice, QSaveFile, QSettings, QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QGuiApplication, QKeySequence, QTextCursor
-from PySide6.QtWebEngineCore import QWebEnginePage
-from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QMainWindow, QMessageBox, QPlainTextEdit,
-                               QSizePolicy, QSplitter, QStackedWidget, QToolBar, QToolButton,
-                               QTreeWidget, QTreeWidgetItem, QWidget)
-
 from .conversor import convertir
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
+from .qt import (QAction, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout,
+                 QIODevice, QKeySequence, QMainWindow, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
+                 QSize, QSizePolicy, QSplitter, QStackedWidget, Qt, QTextCursor, QTimer, QToolBar,
+                 QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineView, QWidget)
 from .tema import FONDO
 
 EXTENSIONES_MD = {".md", ".markdown"}

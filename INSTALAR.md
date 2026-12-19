@@ -57,7 +57,6 @@ El instalador hace dos preguntas; pulsa Intro para aceptar:
 | --- | --- |
 | `No se han podido instalar las bibliotecas` | Leer el error de `dnf` o `apt`; en Ubuntu, probar antes `sudo apt update` |
 | No aparece en el menú | Cerrar la sesión y volver a entrar |
-| `apt` no encuentra `python3-pyside6` | Tu versión no lo incluye en sus repositorios; hace falta una más reciente |
 | El menú no lo abre | Ejecutar `~/.local/bin/visormd` en un terminal y leer el error |
 | `visormd: orden no encontrada` | Cerrar la sesión y volver a entrar, para que `~/.local/bin` entre en la ruta |
 | El doble clic abre KWrite | Ver el apartado siguiente |
