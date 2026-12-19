@@ -2,10 +2,32 @@
 
 Visor y editor mínimo de Markdown.
 
+## Instalación
+
+Para Fedora y distribuciones basadas en Ubuntu, con las dependencias de
+[Requisitos](#requisitos):
+
+```bash
+git clone https://github.com/Zarrapo/visormd.git
+cd visormd
+./instalar.sh
+```
+
+Se instala en la carpeta del usuario, sin `sudo`. No cambia con qué aplicación
+se abren los ficheros: para usar el doble clic, elige VisorMD en «Abrir con».
+
+Para actualizar: `git pull` y `./instalar.sh`. Para desinstalar:
+
+```bash
+~/.local/share/visormd/instalar.sh --desinstalar
+```
+
+Con `--desinstalar --todo` se borran también las preferencias.
+
 ## Uso
 
 ```bash
-python3 src/visormd documento.md
+visormd documento.md
 ```
 
 | Acción | Atajo |
@@ -22,17 +44,29 @@ VisorMD se abre como se cerró: con o sin índice, y en vista o en código.
 
 ## Requisitos
 
-Python 3 con `PySide6` (incluido QtWebEngine) y `markdown`.
+Python 3.11 o posterior, PySide6 (con QtWebEngine y QtSvg) y `markdown`.
+
+```bash
+sudo dnf install python3-pyside6 python3-markdown
+```
+
+```bash
+sudo apt install python3-markdown python3-pyside6.qtsvg python3-pyside6.qtwebenginewidgets
+```
 
 ## Estructura
 
 | Ruta | Contenido |
 | --- | --- |
 | `src/visormd/` | La aplicación: arranque, ventana, conversor, iconos y tema |
-| `datos/visormd.desktop` | Entrada del menú. Se copia a `~/.local/share/applications/`; lleva la ruta de esta carpeta |
+| `datos/visormd.desktop` | Plantilla de la entrada del menú |
+| `recursos/iconos/` | Icono de la aplicación |
+| `instalar.sh` | Instalación y desinstalación |
 | `tests/` | Pruebas |
 
 ## Pruebas
+
+Sin instalar, la aplicación se ejecuta con `python3 src/visormd documento.md`.
 
 ```bash
 python3 -m unittest discover -s tests
