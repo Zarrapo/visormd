@@ -1,0 +1,20 @@
+# Cambios
+
+Correcciones y mejoras de VisorMD sobre la primera versión publicada.
+
+## Mejoras
+
+- Instalador para Fedora y distribuciones basadas en Ubuntu, con desinstalación.
+- El instalador pregunta antes de instalar las bibliotecas que falten y antes de
+  asociar los `.md`.
+- Funciona con PyQt6 cuando PySide6 no encaja con el Qt del sistema.
+- Tema claro y oscuro, con un botón para alternar; por defecto, el del sistema.
+- El índice es más estrecho y se recuerda su ancho.
+- Icono propio en el menú de aplicaciones.
+
+## Correcciones
+
+- Menos margen sobre los títulos al saltar desde el índice.
+- La asociación de los `.md` se comprueba en las preferencias guardadas, y ya no
+  se omite cuando el sistema da VisorMD como candidata.
+- La barra de desplazamiento del modo código es igual que la de la vista.
