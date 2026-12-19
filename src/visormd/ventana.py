@@ -4,7 +4,7 @@ import html
 import json
 from pathlib import Path
 
-from .conversor import convertir
+from .conversor import convertir, lineas_titulos
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .qt import (QAction, QApplication, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout,
                  QIODevice, QKeySequence, QMainWindow, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
@@ -281,9 +281,29 @@ class Ventana(QMainWindow):
 
     def ir_a(self, ancla):
         if self.modo.isChecked():
-            self.modo.setChecked(False)
-            self.alternar()
+            self.ir_a_linea(ancla)
+            return
         self.vista.page().runJavaScript(f"document.getElementById({ancla!r})?.scrollIntoView()")
+
+    def ir_a_linea(self, ancla):
+        """En código, lleva el cursor al título y lo deja arriba."""
+        texto = self.editor.toPlainText()
+        # El índice puede estar atrasado respecto a lo que se ha escrito
+        documento = convertir(texto, self.oscuro)[1]
+        def planas(lista):
+            for t in lista:
+                yield t["id"]
+                yield from planas(t["children"])
+        actuales = list(planas(documento))
+        lineas = lineas_titulos(texto)
+        if ancla not in actuales or actuales.index(ancla) >= len(lineas):
+            return
+        bloque = self.editor.document().findBlockByNumber(lineas[actuales.index(ancla)])
+        cursor = self.editor.textCursor()
+        cursor.setPosition(bloque.position())
+        self.editor.setTextCursor(cursor)
+        self.editor.verticalScrollBar().setValue(bloque.firstLineNumber())
+        self.editor.setFocus()
 
     def copiar(self, n):
         QGuiApplication.clipboard().setText(self.bloques[n])

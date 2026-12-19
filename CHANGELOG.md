@@ -4,6 +4,8 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- En modo código, pulsar un título del índice lleva el cursor a ese título sin salir
+  del editor.
 - Se muestran las imágenes de internet (`http` y `https`) que incluya el documento.
 - Instalador para Fedora y distribuciones basadas en Ubuntu, con desinstalación.
 - El instalador pregunta antes de instalar las bibliotecas que falten y antes de

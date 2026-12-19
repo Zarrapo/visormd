@@ -9,6 +9,35 @@ from .iconos import ICONO_COPIAR
 from .tema import css
 
 
+def lineas_titulos(texto):
+    """Número de línea (desde 0) de cada título del texto, en orden."""
+    lineas, valla, anterior, libre = [], None, "", True
+    for n, linea in enumerate(texto.split("\n")):
+        if valla:
+            if linea.rstrip() == valla:
+                valla = None
+            anterior = ""
+            continue
+        abre = re.match(r"(`{3,}|~{3,})", linea)
+        if abre:
+            valla, anterior, libre = abre.group(1), "", True
+            continue
+        sin_cita = re.sub(r"^(?: {0,3}> ?)+", "", linea)
+        if re.match(r"#{1,6}", sin_cita):
+            lineas.append(n)
+            anterior, libre = "", True
+            continue
+        elif anterior and re.fullmatch(r"(=+|-+) *", sin_cita):
+            lineas.append(n - 1)  # título subrayado
+            anterior, libre = "", True
+            continue
+        else:
+            # Solo la primera línea de un bloque puede ser un título subrayado
+            anterior = sin_cita if sin_cita.strip() and libre else ""
+        libre = not sin_cita.strip()
+    return lineas
+
+
 def convertir(texto, oscuro=True):
     """Devuelve (documento HTML, índice de títulos, contenido de cada caja de código)."""
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"])

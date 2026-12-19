@@ -110,5 +110,16 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(anchos[-1:], [7])
 
 
+    def test_el_indice_en_codigo_mueve_el_cursor_sin_salir_del_editor(self):
+        texto = "# Uno\n\n```\n# no es título\n```\n\nDos\n---\n\ntexto\n\n## Tres\n"
+        self.doc.write_text(texto, encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(True)
+        for ancla, linea in (("dos", 6), ("tres", 11), ("uno", 0)):
+            v.ir_a(ancla)
+            self.assertEqual(v.editor.textCursor().blockNumber(), linea, ancla)
+            self.assertTrue(v.modo.isChecked())
+            self.assertIs(v.paginas.currentWidget(), v.editor)
+
 if __name__ == "__main__":
     unittest.main()
