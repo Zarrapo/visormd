@@ -83,8 +83,6 @@ class Ventana(QMainWindow):
         fuente = QFont("JetBrains Mono", 11)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
         self.editor.setFont(fuente)
-        # Aire sobre la línea de arriba, casi como el que deja la vista sobre un título
-        self.editor.setViewportMargins(6, 12, 6, 0)
         self.editor.document().setDocumentMargin(10)
         self.editor.document().setModified(False)  # el margen cuenta como cambio
         self.editor.document().clearUndoRedoStacks()
@@ -148,6 +146,18 @@ class Ventana(QMainWindow):
         self.modo.toggled.connect(self.accion_marcas.setVisible)
         self.modo.toggled.connect(self.marcas.setEnabled)
 
+        boton_numeros = self.boton("numeros", "Números de línea (F11)", lambda: self.numeros.trigger())
+        boton_numeros.setCheckable(True)
+        self.numeros = QAction("Números de línea", self, checkable=True)
+        self.numeros.setShortcut(QKeySequence("F11"))
+        self.numeros.toggled.connect(self.editor.ver_numeros)
+        self.numeros.toggled.connect(boton_numeros.setChecked)
+        self.numeros.triggered.connect(lambda *_: boton_numeros.setChecked(self.numeros.isChecked()))
+        self.addAction(self.numeros)
+        self.accion_numeros = barra.insertWidget(self.accion_marcas, boton_numeros)
+        self.modo.toggled.connect(self.accion_numeros.setVisible)
+        self.modo.toggled.connect(self.numeros.setEnabled)
+
         self.boton_copiar = self.boton("copiar", "Copiar la selección o todo el documento", self.copiar_todo)
         barra.addWidget(self.boton_copiar)
         barra.addWidget(self.boton("pegar", "Pegar", self.pegar))
@@ -165,6 +175,7 @@ class Ventana(QMainWindow):
         self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
         self.marcas.setChecked(self.preferencias.value("marcas", False, type=bool))
+        self.numeros.setChecked(self.preferencias.value("numeros", False, type=bool))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
 
@@ -188,6 +199,7 @@ class Ventana(QMainWindow):
     def aplicar_tema(self, oscuro):
         self.oscuro = oscuro
         self.editor.oscuro = oscuro
+        self.editor.numeros.update()
         QApplication.instance().setStyleSheet(estilo(oscuro))
         pagina = self.vista.page()
         pagina.setBackgroundColor(QColor(colores(oscuro)["fondo"]))
@@ -526,6 +538,7 @@ class Ventana(QMainWindow):
             self.preferencias.setValue("indice", not self.indice.isHidden())
             self.preferencias.setValue("codigo", self.codigo_preferido)
             self.preferencias.setValue("marcas", self.marcas.isChecked())
+            self.preferencias.setValue("numeros", self.numeros.isChecked())
             self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()
         else:

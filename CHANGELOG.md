@@ -4,6 +4,7 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 
 ## Mejoras
 
+- Números de línea opcionales en modo código.
 - Al cambiar de modo se mantiene el sitio: la vista va adonde está el cursor y el
   editor, a lo que se estaba leyendo.
 - En modo código, botón para ver espacios, tabuladores y finales de línea. Los saltos

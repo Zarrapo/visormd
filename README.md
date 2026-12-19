@@ -32,11 +32,12 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 - **Índice:** salta a cada título en ambos modos y distingue los niveles por color.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
   seleccionar y copiar la dirección de un enlace.
-- **Código:** caracteres no imprimibles, con `↵` en los saltos de línea de Markdown.
+- **Código:** números de línea y caracteres no imprimibles, con `↵` en los saltos de
+  línea de Markdown.
 - **Guardado:** punto en el botón de guardar mientras hay cambios pendientes y
   confirmación antes de sobrescribir un fichero modificado por otro programa.
 - **Preferencias recordadas:** tema (por defecto, el del sistema), índice y su ancho,
-  modo y caracteres no imprimibles.
+  modo, caracteres no imprimibles y números de línea.
 - **Dolphin:** «Archivo Markdown…» en el menú «Crear nuevo».
 
 | Acción | Atajo |
@@ -46,6 +47,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 | Alternar vista y código | `Ctrl+E` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
 | Caracteres no imprimibles | `Ctrl+F10` |
+| Números de línea | `F11` |
 
 ```bash
 visormd documento.md
@@ -62,7 +64,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/__main__.py` | Arranque |
 | `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
-| `src/visormd/editor.py` | Editor y marca de salto de línea |
+| `src/visormd/editor.py` | Editor, números de línea y marca de salto |
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |
 | `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |

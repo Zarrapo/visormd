@@ -212,5 +212,19 @@ class Pruebas(unittest.TestCase):
         self.assertAlmostEqual(v.editor.textCursor().blockNumber(), 2 * 42, delta=2)
         v.poner_modo(False)  # no dejar recordado el modo código a las demás pruebas
 
+    def test_los_numeros_de_linea_empiezan_ocultos_y_se_recuerdan(self):
+        v = self.nueva()
+        v.poner_modo(True)
+        self.assertFalse(v.numeros.isChecked())
+        margen = v.editor.viewportMargins().left()
+        v.numeros.trigger()
+        self.assertGreater(v.editor.viewportMargins().left(), margen)
+        v.close()
+        otra = self.nueva()
+        self.assertTrue(otra.numeros.isChecked())
+        otra.numeros.trigger()
+        otra.poner_modo(False)
+        otra.close()
+
 if __name__ == "__main__":
     unittest.main()
