@@ -45,7 +45,7 @@ QTreeWidget#indice::branch, QTreeWidget#indice::branch:selected, QTreeWidget#ind
 QSplitter#division::handle { background: $asa; width: 1px; }
 QDialog#acerca { background: $fondo; }
 QDialog#acerca QLabel { color: $texto; }
-QDialog#acerca QLabel#version { font-size: 19px; font-weight: 600; }
+QDialog#acerca QLabel#nombre { font-size: 19px; font-weight: 600; }
 QFrame#aviso { background: $segmento; border: 0; border-bottom: 1px solid $linea; }
 QFrame#aviso QLabel { color: $texto; }
 QFrame#aviso QPushButton { background: $boton_marcado; color: $texto; border: 0; border-radius: 6px; padding: 5px 12px; }

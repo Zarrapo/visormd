@@ -161,8 +161,12 @@ instalar() {
     modo=$1
     comprobar
     mkdir -p "$destino/app/visormd" "$(dirname "$orden")" "$(dirname "$menu")" "$(dirname "$icono")"
-    rm -f "$destino/app/visormd/"*.py
+    rm -f "$destino/app/visormd/"*.py "$destino/app/visormd/revision"
     cp "$origen/src/visormd/"*.py "$origen/src/visormd/"*.svg "$destino/app/visormd/"
+    # Commit instalado, que muestra «Acerca de». Sin Git no se anota
+    if [ -e "$origen/.git" ]; then
+        git -C "$origen" log -1 --format='%h %cs' >"$destino/app/visormd/revision" 2>/dev/null || true
+    fi
     # Copia del instalador, para poder desinstalar aunque se borre el repositorio
     cp "$origen/instalar.sh" "$destino/instalar.sh"
     cp "$origen/recursos/iconos/markdown.svg" "$destino/markdown.svg"

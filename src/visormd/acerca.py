@@ -2,6 +2,7 @@
 
 from . import __version__
 from .qt import QDialog, QLabel, Qt, QVBoxLayout
+from .revision import revision
 
 REPOSITORIO = "github.com/Zarrapo/visormd"
 
@@ -19,7 +20,10 @@ class Acerca(QDialog):
         def vinculo(ruta, texto):
             return f'<a href="https://{REPOSITORIO}{ruta}" style="color:{enlace}">{texto}</a>'
 
-        for nombre, texto in (("version", f"VisorMD {__version__}"),
+        commit, fecha = revision() or ("", "")
+        version = f"Versión {__version__}" + (f" ({commit})<br>{fecha}" if commit else "")
+        for nombre, texto in (("nombre", "VisorMD"),
+                              ("version", version),
                               ("ayuda", vinculo("/blob/main/AYUDA.md", "Ayuda")),
                               ("licencia", vinculo("/blob/main/LICENSE", "Licencia MIT")),
                               ("repositorio", vinculo("", REPOSITORIO))):

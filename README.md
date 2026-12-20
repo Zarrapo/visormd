@@ -85,7 +85,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
 | `src/visormd/editor.py` | Editor, números de línea y caracteres no imprimibles |
-| `src/visormd/acerca.py` | Cuadro «Acerca de» |
+| `src/visormd/acerca.py`, `revision.py` | Cuadro «Acerca de» y commit instalado |
 | `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |
 | `src/visormd/indice.py` | Sangrado y marcas de error del índice |
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |

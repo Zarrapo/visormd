@@ -2,6 +2,7 @@
 
 ## Posterior a 1.2.0
 
+- «Acerca de» indica el commit instalado y su fecha.
 - El instalador instala las bibliotecas también en openSUSE.
 - El instalador ya no muestra avisos de `xdg-mime` y comprueba la asociación de los
   `.md`.

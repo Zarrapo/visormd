@@ -26,7 +26,7 @@ solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pen
 | Tema | Claro u oscuro | |
 
 Otros atajos: `Ctrl+0` restablece el tamaño de letra, `Ctrl` y la rueda lo cambian, y
-`F1` muestra la versión y los enlaces.
+`F1` muestra la versión, el commit instalado y los enlaces.
 
 ## Índice
 

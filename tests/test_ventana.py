@@ -13,6 +13,7 @@ os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 
 import comun  # noqa: E402,F401  (añade src a la ruta)
 from visormd import __version__  # noqa: E402
+from visormd.revision import revision  # noqa: E402
 from visormd.qt import QApplication, QEvent, QLabel, Qt, QUrl  # noqa: E402
 from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
@@ -402,7 +403,8 @@ class Pruebas(unittest.TestCase):
         v = self.nueva()
         self.assertIn("F1", [a.shortcut().toString() for a in v.actions()])
         cuadro = v.acerca()
-        self.assertEqual(cuadro.findChild(QLabel, "version").text(), f"VisorMD {__version__}")
+        commit, fecha = revision()  # las pruebas se ejecutan desde el repositorio
+        self.assertEqual(cuadro.findChild(QLabel, "version").text(), f"Versión {__version__} ({commit})<br>{fecha}")
         self.assertIn("https://github.com/Zarrapo/visormd", cuadro.findChild(QLabel, "repositorio").text())
         self.assertIn("/blob/main/LICENSE", cuadro.findChild(QLabel, "licencia").text())
         self.assertIn("/blob/main/AYUDA.md", cuadro.findChild(QLabel, "ayuda").text())
