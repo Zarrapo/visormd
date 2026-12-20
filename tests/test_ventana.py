@@ -13,6 +13,7 @@ os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 
 import comun  # noqa: E402,F401  (añade src a la ruta)
 from visormd.qt import QApplication, QUrl  # noqa: E402
+from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
 
 app = QApplication.instance() or QApplication(sys.argv[:1])  # el motor web exige el nombre
@@ -299,6 +300,67 @@ class Pruebas(unittest.TestCase):
         esperar(0.9)
         self.assertIsNone(v.titulos[1][1].parent())  # cambia de nivel
         v.poner_modo(False)
+
+    def test_el_indice_sigue_el_nivel_escrito_y_marca_los_errores(self):
+        self.doc.write_text("# A\n\n### B\n\n## C\n\n```\ncodigo\n\n## D\n\n##\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(True)
+        items = [item for _, item in v.titulos]
+        self.assertEqual([i.data(0, ROL_SALTO) for i in items], [0, 1, 0, 0, 0])
+        causas = [i.data(0, ROL_AVISO) for i in items]
+        self.assertEqual(causas, [[], ["Falta el nivel 2"], ["Bloque de código sin cerrar"], [], ["Título vacío"]])
+        self.assertFalse(v.ver_errores())  # desactivado por defecto
+        v.errores.click()
+        self.assertTrue(v.ver_errores())
+        self.assertEqual(items[1].toolTip(0), "Falta el nivel 2")
+        v.ir_a("d")
+        self.assertEqual(v.editor.textCursor().blockNumber(), 9)
+        v.poner_modo(False)
+        self.assertFalse(v.ver_errores())  # en la vista no hay marcas
+        app.processEvents()
+        self.assertFalse(v.errores.isVisible())
+        v.poner_modo(True)
+        v.errores.click()
+        v.poner_modo(False)
+
+    def test_el_ajuste_de_linea_viene_activado_y_se_recuerda(self):
+        self.doc.write_text("palabra " * 400, encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(True)
+        app.processEvents()
+        barra = v.editor.horizontalScrollBar()
+        self.assertTrue(v.ajuste.isChecked())
+        self.assertEqual(barra.maximum(), 0)
+        v.ajuste.click()
+        app.processEvents()
+        self.assertGreater(barra.maximum(), 0)
+        v.close()
+        v = self.nueva()
+        self.assertFalse(v.ajuste.isChecked())
+        v.ajuste.click()
+        v.poner_modo(False)
+        v.close()
+
+    def test_deshacer_y_rehacer_se_activan_cuando_hay_algo_que_hacer(self):
+        v = self.nueva()
+        v.poner_modo(True)
+        deshacer, rehacer = v.botones["deshacer"], v.botones["rehacer"]
+        self.assertFalse(deshacer.isEnabled() or rehacer.isEnabled())
+        original = v.editor.toPlainText()
+        v.editor.insertPlainText("x")
+        self.assertTrue(deshacer.isEnabled())
+        deshacer.click()
+        self.assertEqual(v.editor.toPlainText(), original)
+        self.assertTrue(rehacer.isEnabled())
+        rehacer.click()
+        self.assertEqual(v.editor.toPlainText(), "x" + original)
+        v.editor.document().setModified(False)
+        v.abrir(self.doc)  # otro documento: sin historial
+        v.poner_modo(True)
+        self.assertFalse(deshacer.isEnabled() or rehacer.isEnabled())
+        v.poner_modo(False)
+        app.processEvents()
+        self.assertFalse(deshacer.isVisible())
 
 if __name__ == "__main__":
     unittest.main()

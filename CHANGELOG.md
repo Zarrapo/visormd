@@ -1,8 +1,21 @@
 # Cambios
 
-## Posterior a 1.1.0
+## 1.2.0
+
+### Mejoras
 
 - El índice se actualiza al escribir.
+- El sangrado del índice respeta el nivel escrito de cada título.
+- Marcas de error opcionales en el índice: salto de nivel, título vacío y bloque de
+  código sin cerrar.
+- Botones de deshacer y rehacer en modo texto.
+- Ajuste de línea opcional en modo texto, activado por defecto.
+- Copiar, pegar y seleccionar todo agrupados.
+- Ayudas emergentes y avisos más breves.
+
+### Correcciones
+
+- Con un bloque de código sin cerrar, el índice situaba mal los títulos siguientes.
 
 ## 1.1.0
 

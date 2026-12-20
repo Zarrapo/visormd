@@ -14,7 +14,7 @@ OSCURO = {
     "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
     "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
     "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark", "barra": "#9f9f9f", "barra_fondo": "#2c2c2c",
-    "tema": "oscuro",
+    "tema": "oscuro", "marca": "#d9a04a",
 }
 
 CLARO = {
@@ -26,7 +26,7 @@ CLARO = {
     "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
     "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
     "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light", "barra": "#8b8b8b", "barra_fondo": "#fcfcfc",
-    "tema": "claro",
+    "tema": "claro", "marca": "#b4761f",
 }
 
 # Barra, índice y editor
@@ -57,6 +57,10 @@ QPlainTextEdit#editor QScrollBar::add-line:vertical { subcontrol-position: botto
 QPlainTextEdit#editor QScrollBar::up-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-arriba-$tema.svg"); }
 QPlainTextEdit#editor QScrollBar::down-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-abajo-$tema.svg"); }
 QPlainTextEdit#editor QScrollBar::add-page:vertical, QPlainTextEdit#editor QScrollBar::sub-page:vertical { background: none; }
+QPlainTextEdit#editor QScrollBar:horizontal { height: 15px; border: 0; background: $barra_fondo; }
+QPlainTextEdit#editor QScrollBar::handle:horizontal { min-width: 24px; margin: 3px 0; border-radius: 4px; background: $barra; }
+QPlainTextEdit#editor QScrollBar::sub-line:horizontal, QPlainTextEdit#editor QScrollBar::add-line:horizontal { width: 0; border: 0; }
+QPlainTextEdit#editor QScrollBar::add-page:horizontal, QPlainTextEdit#editor QScrollBar::sub-page:horizontal { background: none; }
 """)
 
 # Documento

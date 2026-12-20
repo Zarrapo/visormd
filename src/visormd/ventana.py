@@ -5,12 +5,13 @@ import json
 from pathlib import Path
 
 from .aviso import Aviso
-from .conversor import convertir, lineas_titulos
+from .conversor import convertir, lineas_titulos, vallas_abiertas
 from .editor import Editor
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
+from .indice import ROL_AVISO, ROL_SALTO, Sangrado
 from .posicion import MEDIR, interpolar, puntos
 from .qt import (QAction, QApplication, QEvent, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
-                 QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QSaveFile, QSettings,
+                 QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
                  QSize, QSizePolicy, QSplitter, QVBoxLayout, QStackedWidget, Qt, QTextOption, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
                  QWebEngineView, QWidget)
@@ -31,7 +32,7 @@ def firma_titulos(texto):
     for n in lineas_titulos(texto):
         subrayado = lineas[n + 1][:1] if n + 1 < len(lineas) else ""
         firma.append((lineas[n], subrayado if subrayado in ("=", "-") else ""))
-    return firma
+    return firma + vallas_abiertas(texto)
 
 
 class Pagina(QWebEnginePage):
@@ -76,6 +77,7 @@ class Ventana(QMainWindow):
                                   itemsExpandable=False)
         self.indice.setObjectName("indice")
         self.titulos = []  # (ancla, elemento) en el orden del documento
+        self.indice.setItemDelegate(Sangrado(self.indice, self.ver_errores, lambda: colores(self.oscuro)["marca"]))
         self.indice.itemClicked.connect(lambda item, _: self.ir_a(item.data(0, Qt.ItemDataRole.UserRole)))
 
         # Para que los dos modos se sigan: lo que se dejó en cada uno al salir de él
@@ -146,6 +148,23 @@ class Ventana(QMainWindow):
         par.addWidget(boton_guardar)
         par.addWidget(self.automatico)
         barra.addWidget(grupo)
+
+        # Deshacer y rehacer: solo al editar, y atenuados si no hay nada que hacer
+        separacion = QWidget()
+        separacion.setFixedWidth(8)
+        historial = QWidget(objectName="segmento")
+        historial.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        pasos = QHBoxLayout(historial)
+        pasos.setContentsMargins(2, 2, 2, 2)
+        pasos.setSpacing(2)
+        for nombre, ayuda, funcion, disponible in (
+                ("deshacer", "Deshacer (Ctrl+Z)", self.editor.undo, self.editor.undoAvailable),
+                ("rehacer", "Rehacer (Ctrl+Mayús+Z)", self.editor.redo, self.editor.redoAvailable)):
+            paso = self.boton(nombre, ayuda, funcion)
+            paso.setEnabled(False)
+            disponible.connect(paso.setEnabled)
+            pasos.addWidget(paso)
+        self.acciones_historial = (barra.addWidget(separacion), barra.addWidget(historial))
         self.pausa = QTimer(self, singleShot=True, interval=PAUSA_GUARDADO)
         self.pausa.timeout.connect(self.guardar_solo)
         self.editor.textChanged.connect(lambda: self.automatico.isChecked() and self.pausa.start())
@@ -172,6 +191,8 @@ class Ventana(QMainWindow):
         self.sincronizar = lambda *_: (ver.setChecked(not self.modo.isChecked()),
                                        codigo.setChecked(self.modo.isChecked()))
         self.modo.toggled.connect(self.sincronizar)
+        for accion in self.acciones_historial:
+            self.modo.toggled.connect(accion.setVisible)
         self.sincronizar()
         accion_segmento = barra.addWidget(segmento)
 
@@ -214,6 +235,13 @@ class Ventana(QMainWindow):
         self.marcas.toggled.connect(boton.setChecked)
         self.addAction(self.marcas)
         self.accion_marcas = barra.insertWidget(hueco_copia, boton)
+
+        self.ajuste = self.boton("ajuste", "Ajuste de línea", lambda: None)
+        self.ajuste.setCheckable(True)
+        self.ajuste.setChecked(True)
+        accion_ajuste = barra.insertWidget(hueco_copia, self.ajuste)
+        self.ajuste.toggled.connect(self.ver_ajuste)
+        self.modo.toggled.connect(accion_ajuste.setVisible)
         self.modo.toggled.connect(self.accion_marcas.setVisible)
         self.modo.toggled.connect(self.marcas.setEnabled)
 
@@ -227,6 +255,13 @@ class Ventana(QMainWindow):
         self.accion_numeros = barra.insertWidget(self.accion_marcas, boton_numeros)
         self.modo.toggled.connect(self.accion_numeros.setVisible)
         self.modo.toggled.connect(self.numeros.setEnabled)
+
+        self.errores = self.boton("errores", "Errores de estructura", lambda: None)
+        self.errores.setCheckable(True)
+        accion_errores = barra.insertWidget(self.accion_numeros, self.errores)
+        self.errores.toggled.connect(self.avisar_errores)
+        self.modo.toggled.connect(accion_errores.setVisible)
+        self.modo.toggled.connect(self.avisar_errores)
 
         self.boton_tema = self.boton("sol", "", self.alternar_tema)
         barra.addWidget(self.boton_tema)
@@ -244,6 +279,8 @@ class Ventana(QMainWindow):
         self.marcas.setChecked(self.preferencias.value("marcas", False, type=bool))
         self.numeros.setChecked(self.preferencias.value("numeros", False, type=bool))
         self.automatico.setChecked(self.preferencias.value("automatico", False, type=bool))
+        self.errores.setChecked(self.preferencias.value("errores", False, type=bool))
+        self.ajuste.setChecked(self.preferencias.value("ajuste", True, type=bool))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
         QTimer(self, interval=REVISION_DISCO, timeout=self.revisar_disco).start()
@@ -313,6 +350,11 @@ class Ventana(QMainWindow):
             self.botones[nombre] = boton
         boton.clicked.connect(lambda _=False: funcion())
         return boton
+
+    def ver_ajuste(self, ajustar):
+        """Parte las líneas largas en la ventana, o las deja enteras con desplazamiento."""
+        modo = QPlainTextEdit.LineWrapMode
+        self.editor.setLineWrapMode(modo.WidgetWidth if ajustar else modo.NoWrap)
 
     def ver_marcas(self, ver):
         """Muestra espacios, tabuladores y finales de línea, sin tocar el documento."""
@@ -400,7 +442,7 @@ class Ventana(QMainWindow):
         documento, titulos, self.bloques = convertir(self.mostrado, self.oscuro)
         self.vista.setHtml(documento, QUrl.fromLocalFile(str(self.carpeta()) + "/"))
         self.firma = firma_titulos(self.mostrado)
-        self.indexar(titulos)
+        self.indexar(titulos, self.mostrado)
         self.titulo()
 
     def actualizar_indice(self):
@@ -412,19 +454,33 @@ class Ventana(QMainWindow):
         self.firma = firma
         elegido = self.indice.currentItem()
         ancla = elegido and elegido.data(0, Qt.ItemDataRole.UserRole)
-        self.indexar(convertir(texto, self.oscuro)[1])
+        self.indexar(convertir(texto, self.oscuro)[1], texto)
         self.marcar(ancla)
 
-    def indexar(self, titulos):
+    def indexar(self, titulos, texto):
         self.indice.clear()
         self.titulos = []
 
-        def anadir(padre, lista, nivel):
+        def niveles(lista):
+            for t in lista:
+                yield t["level"]
+                yield from niveles(t["children"])
+
+        minimo = min(niveles(titulos), default=1)  # el nivel más alto del documento
+
+        def anadir(padre, lista, hondo, superior):
             for t in lista:
                 item = QTreeWidgetItem(padre, [html.unescape(t["name"])])
                 item.setData(0, Qt.ItemDataRole.UserRole, t["id"])
+                nivel = t["level"] - minimo  # el escrito, no el de dependencia
                 item.setData(0, ROL_NIVEL, nivel)
-                item.setToolTip(0, item.text(0))
+                item.setData(0, ROL_SALTO, nivel - hondo)
+                causas = []
+                if superior and t["level"] > superior + 1:
+                    causas.append(f"Falta el nivel {superior + 1}")
+                if not item.text(0).strip():
+                    causas.append("Título vacío")
+                item.setData(0, ROL_AVISO, causas)
                 fuente = self.indice.font()
                 base = fuente.pointSizeF() + 1.5
                 escala = 1.08 if not self.titulos else (1, 1, 0.95)[min(nivel, 2)]  # 1.08: título del documento
@@ -434,10 +490,32 @@ class Ventana(QMainWindow):
                 item.setFont(0, fuente)
                 self.pintar(item)
                 self.titulos.append((t["id"], item))
-                anadir(item, t["children"], nivel + 1)
+                anadir(item, t["children"], hondo + 1, t["level"])
 
-        anadir(self.indice.invisibleRootItem(), titulos, 0)
+        anadir(self.indice.invisibleRootItem(), titulos, 0, None)
         self.indice.expandAll()
+        lineas = lineas_titulos(texto)
+        for abierta in vallas_abiertas(texto):
+            if not self.titulos:
+                break
+            # La marca va en el título bajo el que está el bloque
+            anteriores = sum(n < abierta for n in lineas)
+            item = self.titulos[min(max(anteriores - 1, 0), len(self.titulos) - 1)][1]
+            causas = item.data(0, ROL_AVISO)
+            if "Bloque de código sin cerrar" not in causas:
+                item.setData(0, ROL_AVISO, causas + ["Bloque de código sin cerrar"])
+        self.avisar_errores()
+
+    def ver_errores(self):
+        """Las marcas solo acompañan al texto: la vista representa el código tal cual."""
+        return hasattr(self, "errores") and self.errores.isChecked() and self.modo.isChecked()
+
+    def avisar_errores(self, *_):
+        ver = self.ver_errores()
+        for _, item in self.titulos:
+            causas = item.data(0, ROL_AVISO)
+            item.setToolTip(0, " · ".join(causas) if ver and causas else item.text(0))
+        self.indice.viewport().update()
 
     def seguir(self, *_):
         """Resalta en el índice la sección que se está leyendo."""
@@ -710,6 +788,8 @@ class Ventana(QMainWindow):
             self.preferencias.setValue("marcas", self.marcas.isChecked())
             self.preferencias.setValue("numeros", self.numeros.isChecked())
             self.preferencias.setValue("automatico", self.automatico.isChecked())
+            self.preferencias.setValue("errores", self.errores.isChecked())
+            self.preferencias.setValue("ajuste", self.ajuste.isChecked())
             self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()
         else:

@@ -11,8 +11,18 @@ from .tema import css
 
 def lineas_titulos(texto):
     """Número de línea (desde 0) de cada título del texto, en orden."""
-    lineas, valla, anterior, libre = [], None, "", True
-    for n, linea in enumerate(texto.split("\n")):
+    return _recorrer(texto)[0]
+
+
+def vallas_abiertas(texto):
+    """Números de línea de los bloques de código que no se cierran."""
+    return _recorrer(texto)[1]
+
+
+def _recorrer(texto):
+    lineas, abiertas, valla, anterior, libre = [], [], None, "", True
+    todas = texto.split("\n")
+    for n, linea in enumerate(todas):
         if valla:
             if linea.rstrip() == valla:
                 valla = None
@@ -20,8 +30,10 @@ def lineas_titulos(texto):
             continue
         abre = re.match(r"(`{3,}|~{3,})", linea)
         if abre:
-            valla, anterior, libre = abre.group(1), "", True
-            continue
+            if any(otra.rstrip() == abre.group(1) for otra in todas[n + 1:]):
+                valla, anterior, libre = abre.group(1), "", True
+                continue
+            abiertas.append(n)  # sin cierre no es un bloque: lo que sigue se formatea
         sin_cita = re.sub(r"^(?: {0,3}> ?)+", "", linea)
         if re.match(r"#{1,6}", sin_cita):
             lineas.append(n)
@@ -35,7 +47,7 @@ def lineas_titulos(texto):
             # Solo la primera línea de un bloque puede ser un título subrayado
             anterior = sin_cita if sin_cita.strip() and libre else ""
         libre = not sin_cita.strip()
-    return lineas
+    return lineas, abiertas
 
 
 def lineas_con_salto(texto):

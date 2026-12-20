@@ -17,6 +17,10 @@ TRAZOS = {
     "codigo": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
     "copiar": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"/>',
     "pegar": '<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
+    "errores": '<path d="M4 6h11M8 12h7M12 18h3M20 6v7M20 17.5h.01"/>',
+    "ajuste": '<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15.5 15.5L13 18l2.5 2.5M4 18h5"/>',
+    "deshacer": '<path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    "rehacer": '<path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
     "seleccionar": '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M11 4h2M11 20h2M4 11v2M20 11v2M8.5 9.5h7M8.5 12h7M8.5 14.5h7"/>',
     "sol": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
     "luna": '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
@@ -47,4 +51,12 @@ def icono(nombre, oscuro=True, aviso=False):
         pintor.setBrush(QColor("#d9a04a" if oscuro else "#b4761f"))
         pintor.drawEllipse(30, 2, 16, 16)
     pintor.end()
-    return QIcon(imagen)
+    dibujo = QIcon(imagen)
+    tenue = QPixmap(imagen.size())  # botón sin nada que hacer
+    tenue.fill(Qt.GlobalColor.transparent)
+    pintor = QPainter(tenue)
+    pintor.setOpacity(0.3)
+    pintor.drawPixmap(0, 0, imagen)
+    pintor.end()
+    dibujo.addPixmap(tenue, QIcon.Mode.Disabled)
+    return dibujo

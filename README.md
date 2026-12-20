@@ -8,7 +8,8 @@
 
 - Tablas cuidadas y bloques de código con botón para copiar.
 - Índice lateral para saltar a cada título, al leer y al editar.
-- Edición en el mismo programa, con caracteres no imprimibles a la vista.
+- Edición en el mismo programa, con guardado automático opcional, números de línea
+  y caracteres no imprimibles.
 - Tema claro y oscuro.
 - Probado en Fedora y TUXEDO OS, con KDE. Licencia [MIT](LICENSE).
 
@@ -29,11 +30,15 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 - **Modos:** vista y código. Un documento vacío, o la aplicación abierta sin
   documento, empiezan en código; los demás, en el último modo elegido. Al cambiar
   se mantiene el sitio, con precisión de sección.
-- **Índice:** salta a cada título en ambos modos y distingue los niveles por color.
+- **Índice:** salta a cada título en ambos modos y se actualiza al escribir. El
+  sangrado y el color siguen el nivel escrito.
+- **Errores de estructura:** botón opcional que señala en el índice, con un punto
+  ámbar, los saltos de nivel, los títulos vacíos y los bloques de código sin cerrar.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
   seleccionar y copiar la dirección de un enlace.
-- **Código:** números de línea y caracteres no imprimibles, con `↵` en los saltos de
-  línea de Markdown.
+- **Edición:** deshacer, rehacer, copiar, pegar, seleccionar todo, números de línea,
+  caracteres no imprimibles (con `↵` en los saltos de línea de Markdown) y ajuste de
+  línea.
 - **Guardado:** punto en el botón de guardar mientras hay cambios pendientes y
   confirmación antes de sobrescribir un fichero modificado por otro programa.
   Guardado automático opcional (botón `A`, junto al de guardar): tras dos segundos sin
@@ -42,13 +47,15 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   mismo sitio; con cambios sin guardar, una franja permite recargar o conservar los
   cambios.
 - **Preferencias recordadas:** tema (por defecto, el del sistema), índice y su ancho,
-  modo, caracteres no imprimibles, números de línea y guardado automático.
+  modo, guardado automático, errores de estructura, números de línea, caracteres no
+  imprimibles y ajuste de línea.
 - **Dolphin:** «Archivo Markdown…» en el menú «Crear nuevo».
 
 | Acción | Atajo |
 | --- | --- |
 | Abrir | `Ctrl+O` |
 | Guardar | `Ctrl+S` |
+| Deshacer y rehacer | `Ctrl+Z`, `Ctrl+Mayús+Z` |
 | Alternar vista y código | `Ctrl+E` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
 | Caracteres no imprimibles | `Ctrl+F10` |
@@ -71,6 +78,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
 | `src/visormd/editor.py` | Editor, números de línea y marca de salto |
 | `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |
+| `src/visormd/indice.py` | Sangrado y marcas de error del índice |
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |
 | `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |
@@ -94,7 +102,6 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
   índice), no CommonMark ni GitHub: sin tachado, listas de tareas ni salto con
   barra invertida.
 - Solo ficheros UTF-8.
-- El índice se actualiza al abrir el documento y al pasar a la vista.
 
 ## Desarrollo
 
