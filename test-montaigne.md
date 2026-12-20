@@ -54,7 +54,7 @@ En los últimos ensayos, el tono se vuelve sereno. Si de joven le ocupaba aprend
 
 ![Retrato de Michel de Montaigne desde Wikimedia Commons](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Montaigne-Dumonstier.jpg/330px-Montaigne-Dumonstier.jpg)
 
-## Caja de prueba
+#### Caja de prueba
 
 ```text
 Au lecteur:
