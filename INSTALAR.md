@@ -1,7 +1,8 @@
 # Instalación de VisorMD
 
-VisorMD, visor y editor de Markdown, en Fedora, openSUSE Tumbleweed y
-distribuciones basadas en Ubuntu. La instalación es para el usuario actual, sin `sudo`.
+VisorMD, visor y editor de Markdown, en Fedora, openSUSE Tumbleweed,
+Raspberry Pi OS (Debian) y distribuciones basadas en Ubuntu. La instalación es para el
+usuario actual, sin `sudo`.
 
 ## Instalar
 
@@ -64,7 +65,7 @@ también las preferencias. La carpeta descargada no se borra.
 
 | Síntoma | Causa o solución |
 | --- | --- |
-| `No se han podido instalar las bibliotecas` | El error de `dnf`, `apt` o `zypper` indica la causa; en Ubuntu, índices sin actualizar (`sudo apt update`) |
+| `No se han podido instalar las bibliotecas` | El error de `dnf`, `apt` o `zypper` indica la causa; con `apt`, índices sin actualizar (`sudo apt update`) |
 | No aparece en el menú, o `visormd: orden no encontrada` | La sesión no ha recargado el menú o la ruta `~/.local/bin`; se resuelve al iniciarla de nuevo |
 | El menú no lo abre | El error se ve al ejecutar `~/.local/bin/visormd` en un terminal |
 | El doble clic abre KWrite | `~/.config/mimeapps.list` asigna KWrite a `text/plain` o `application/octet-stream` en `[Default Applications]`; el instalador no cambia esas preferencias |

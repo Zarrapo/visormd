@@ -16,7 +16,8 @@
 
 ## Instalación
 
-Fedora, openSUSE Tumbleweed y distribuciones basadas en Ubuntu, con `git`:
+Fedora, openSUSE Tumbleweed, Raspberry Pi OS (Debian) y distribuciones basadas en
+Ubuntu, con `git`:
 
 ```bash
 git clone https://github.com/Zarrapo/visormd.git
