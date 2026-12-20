@@ -181,7 +181,13 @@ class Pruebas(unittest.TestCase):
         self.assertTrue(v.accion_marcas.isVisible())
         v.marcas.trigger()
         self.assertTrue(v.editor.document().defaultTextOption().flags())
+        esperar(0.3)  # el coloreado de los espacios llega después
         self.assertFalse(v.editor.document().isModified())
+        self.assertFalse(v.editor.document().isUndoAvailable())
+        self.assertIs(v.editor.espacios.document(), v.editor.document())
+        v.aplicar_tema(not v.oscuro)
+        v.aplicar_tema(not v.oscuro)
+        esperar(0.2)
         self.assertEqual(v.editor.toPlainText(), "# Título\n\nTexto\n")
         v.marcas.trigger()
 

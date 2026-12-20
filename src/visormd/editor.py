@@ -1,7 +1,7 @@
-"""Editor de texto, con números de línea y la marca de los saltos de Markdown."""
+"""Editor de texto, con números de línea y caracteres no imprimibles."""
 
 from .conversor import lineas_con_salto
-from .qt import QColor, QPainter, QPlainTextEdit, Qt, QTextCursor, QWidget
+from .qt import QColor, QPainter, QPlainTextEdit, QSyntaxHighlighter, Qt, QTextCharFormat, QTextCursor, QWidget
 from .tema import colores
 
 
@@ -15,6 +15,21 @@ class Numeros(QWidget):
         self.parent().pintar_numeros(self)
 
 
+class Espacios(QSyntaxHighlighter):
+    """Atenúa espacios y tabuladores: Qt dibuja sus marcas con el color del carácter."""
+
+    def __init__(self, editor):
+        super().__init__(editor)
+        self.editor = editor
+
+    def highlightBlock(self, texto):
+        formato = QTextCharFormat()
+        formato.setForeground(QColor(colores(self.editor.oscuro)["tenue"]))
+        for i, caracter in enumerate(texto):
+            if caracter in " \t":
+                self.setFormat(i, 1, formato)
+
+
 class Editor(QPlainTextEdit):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -22,6 +37,7 @@ class Editor(QPlainTextEdit):
         self.oscuro = True
         self.saltos = None  # se calcula al pintar y se descarta al cambiar el texto
         self.textChanged.connect(self.olvidar_saltos)
+        self.espacios = Espacios(self)  # sin documento mientras no se piden las marcas
         self.numeros = Numeros(self)
         self.numeros.hide()
         self.con_numeros = False
@@ -33,6 +49,17 @@ class Editor(QPlainTextEdit):
         self.con_numeros = ver
         self.numeros.setVisible(ver)
         self.ajustar_margenes()
+
+    def poner_marcas(self, ver):
+        self.marcas = ver
+        self.espacios.setDocument(self.document() if ver else None)
+        self.viewport().update()
+
+    def poner_tema(self, oscuro):
+        self.oscuro = oscuro
+        if self.marcas:
+            self.espacios.rehighlight()
+        self.numeros.update()
 
     def ancho_numeros(self):
         cifras = max(len(str(self.blockCount())), 2)
@@ -78,25 +105,17 @@ class Editor(QPlainTextEdit):
             return
         if self.saltos is None:
             self.saltos = lineas_con_salto(self.toPlainText())
-        ancho = self.fontMetrics().horizontalAdvance("¶")
-        seleccion = self.textCursor()
         pintor = QPainter(self.viewport())
         pintor.setFont(self.font())
+        pintor.setPen(QColor(colores(self.oscuro)["tenue"]))
         bloque = self.firstVisibleBlock()
-        while bloque.isValid():
+        while bloque.isValid() and bloque.next().isValid():  # la última línea no tiene final
             cursor = QTextCursor(bloque)
             cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
             hueco = self.cursorRect(cursor)
             if hueco.top() > self.viewport().height():
                 break
-            if bloque.blockNumber() in self.saltos:
-                fin = cursor.position()
-                marcado = seleccion.selectionStart() <= fin < seleccion.selectionEnd()
-                # Se tapa la ¶ que pinta Qt. Si el cursor está ahí, se le dejan sus píxeles
-                zona = hueco.adjusted(hueco.width() if seleccion.position() == fin else 0, 0, 0, 0)
-                zona.setWidth(ancho)
-                pintor.fillRect(zona, QColor(colores(self.oscuro)["seleccion" if marcado else "fondo"]))
-                pintor.setPen(QColor(colores(self.oscuro)["texto"]))  # como las demás marcas
-                pintor.drawText(zona, Qt.AlignmentFlag.AlignCenter, "↵")
+            pintor.drawText(hueco.left(), hueco.top(), 4 * hueco.height(), hueco.height(),
+                            Qt.AlignmentFlag.AlignVCenter, "↵" if bloque.blockNumber() in self.saltos else "¶")
             bloque = bloque.next()
         pintor.end()

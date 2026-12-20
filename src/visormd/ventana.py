@@ -340,8 +340,7 @@ class Ventana(QMainWindow):
 
     def aplicar_tema(self, oscuro):
         self.oscuro = oscuro
-        self.editor.oscuro = oscuro
-        self.editor.numeros.update()
+        self.editor.poner_tema(oscuro)
         QApplication.instance().setStyleSheet(estilo(oscuro))
         pagina = self.vista.page()
         pagina.setBackgroundColor(QColor(colores(oscuro)["fondo"]))
@@ -428,12 +427,11 @@ class Ventana(QMainWindow):
         documento = self.editor.document()
         cambiado = documento.isModified()
         opcion = documento.defaultTextOption()
-        marcas = QTextOption.Flag.ShowTabsAndSpaces | QTextOption.Flag.ShowLineAndParagraphSeparators
+        marcas = QTextOption.Flag.ShowTabsAndSpaces  # los finales de línea los pinta el editor
         opcion.setFlags(opcion.flags() | marcas if ver else opcion.flags() & ~marcas)
         documento.setDefaultTextOption(opcion)
+        self.editor.poner_marcas(ver)
         documento.setModified(cambiado)
-        self.editor.marcas = ver
-        self.editor.viewport().update()
 
     def elegir_modo(self):
         """Cambio de modo hecho por el usuario: es el que se recuerda."""

@@ -14,7 +14,7 @@ OSCURO = {
     "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
     "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
     "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark", "barra": "#9f9f9f", "barra_fondo": "#2c2c2c",
-    "tema": "oscuro", "enlace": "#7aa8f0", "marca": "#d9a04a",
+    "tema": "oscuro", "tenue": "#5c6068", "enlace": "#7aa8f0", "marca": "#d9a04a",
 }
 
 CLARO = {
@@ -26,7 +26,7 @@ CLARO = {
     "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
     "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
     "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light", "barra": "#8b8b8b", "barra_fondo": "#fcfcfc",
-    "tema": "claro", "enlace": "#1f5fbf", "marca": "#b4761f",
+    "tema": "claro", "tenue": "#b4b8c0", "enlace": "#1f5fbf", "marca": "#b4761f",
 }
 
 # Barra, índice y editor
