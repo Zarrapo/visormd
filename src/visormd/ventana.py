@@ -172,11 +172,26 @@ class Ventana(QMainWindow):
         # Lo que depende del modo va delante del selector: al aparecer no desplaza lo fijo
         hueco_modo = separar(accion_segmento)
         self.boton_copiar = self.boton("copiar", "Copiar", self.copiar_todo)
-        accion_copiar = barra.insertWidget(hueco_modo, self.boton_copiar)
+        edicion = QWidget(objectName="segmento")
+        edicion.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        trio = QHBoxLayout(edicion)
+        trio.setContentsMargins(2, 2, 2, 2)
+        trio.setSpacing(2)
+        trio.addWidget(self.boton_copiar)
         for nombre, ayuda, funcion in (("pegar", "Pegar", self.editor.paste),
                                        ("seleccionar", "Seleccionar todo", self.editor.selectAll)):
-            accion = barra.insertWidget(hueco_modo, self.boton(nombre, ayuda, funcion))
-            self.modo.toggled.connect(accion.setVisible)
+            boton = self.boton(nombre, ayuda, funcion)
+            trio.addWidget(boton)
+            self.modo.toggled.connect(boton.setVisible)
+        accion_copiar = barra.insertWidget(hueco_modo, edicion)
+
+        def encajar(codigo):
+            """La caja agrupa: con copiar solo, en la vista, no hay nada que agrupar."""
+            edicion.setObjectName("segmento" if codigo else "")
+            edicion.style().unpolish(edicion)
+            edicion.style().polish(edicion)
+
+        self.modo.toggled.connect(encajar)
         hueco_copia = separar(accion_copiar)
 
         # Caracteres no imprimibles: solo tiene sentido en modo código

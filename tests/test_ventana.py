@@ -12,7 +12,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 
 import comun  # noqa: E402,F401  (añade src a la ruta)
-from visormd.qt import QApplication, QUrl, QWidget  # noqa: E402
+from visormd.qt import QApplication, QUrl  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
 
 app = QApplication.instance() or QApplication(sys.argv[:1])  # el motor web exige el nombre
@@ -171,7 +171,7 @@ class Pruebas(unittest.TestCase):
         v = self.nueva()
         v.poner_modo(False)
         self.assertFalse(v.accion_marcas.isVisible())
-        selector = v.findChildren(QWidget, "segmento")[-1]  # el primero es el de guardar
+        selector = v.botones["ver"].parentWidget()
         antes = selector.x()
         v.poner_modo(True)
         app.processEvents()
