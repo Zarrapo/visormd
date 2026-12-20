@@ -114,7 +114,7 @@ class Ventana(QMainWindow):
         self.addToolBar(barra)
         ver_indice = self.accion(barra, "Índice", "indice", "Ctrl+I",
                                  lambda: self.indice.setVisible(self.indice.isHidden()))
-        ver_indice.setToolTip("Mostrar u ocultar el índice (Ctrl+I)")
+        ver_indice.setToolTip("Índice (Ctrl+I)")
         self.accion(barra, "Abrir", "abrir", QKeySequence.StandardKey.Open, self.elegir)
         # Guardar y guardado automático, agrupados como el selector de modo
         guardar = QAction(icono("guardar"), "Guardar", self)
@@ -171,7 +171,7 @@ class Ventana(QMainWindow):
 
         # Lo que depende del modo va delante del selector: al aparecer no desplaza lo fijo
         hueco_modo = separar(accion_segmento)
-        self.boton_copiar = self.boton("copiar", "Copiar la selección o todo el documento", self.copiar_todo)
+        self.boton_copiar = self.boton("copiar", "Copiar", self.copiar_todo)
         accion_copiar = barra.insertWidget(hueco_modo, self.boton_copiar)
         for nombre, ayuda, funcion in (("pegar", "Pegar", self.editor.paste),
                                        ("seleccionar", "Seleccionar todo", self.editor.selectAll)):
@@ -252,7 +252,7 @@ class Ventana(QMainWindow):
             boton.setIcon(icono(nombre, oscuro))
         self.avisar_cambios()
         self.boton_tema.setIcon(icono("sol" if oscuro else "luna", oscuro))
-        self.boton_tema.setToolTip("Cambiar a tema claro" if oscuro else "Cambiar a tema oscuro")
+        self.boton_tema.setToolTip("Tema claro" if oscuro else "Tema oscuro")
         for _, item in self.titulos:
             self.pintar(item)
 
