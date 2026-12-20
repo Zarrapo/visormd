@@ -11,7 +11,7 @@
 - Edición en el mismo programa, con guardado automático opcional, números de línea
   y caracteres no imprimibles.
 - Tema claro y oscuro.
-- Probado en Raspberry Pi OS, Fedora y TUXEDO OS (Ubuntu), con KDE.
+- Probado en Raspberry Pi OS, Fedora, openSUSE Tumbleweed y TUXEDO OS (Ubuntu), con KDE.
 - Licencia [MIT](LICENSE).
 
 ## Instalación
@@ -42,9 +42,8 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   línea.
 - **Tamaño de letra:** del 80 al 150 % en la vista, el editor y el índice, con los
   botones `A−` y `A+` o `Ctrl` y la rueda.
-- **Guardado:** punto en el botón de guardar mientras hay cambios pendientes (en el
-  visor, el botón solo aparece entonces) y
-  confirmación antes de sobrescribir un fichero modificado por otro programa.
+- **Guardado:** punto en el botón de guardar mientras hay cambios pendientes (en modo
+  vista, el botón solo aparece entonces) y confirmación antes de sobrescribir un fichero modificado por otro programa.
   Guardado automático opcional (botón `A`, junto al de guardar): tras dos segundos sin
   escribir y al cambiar de ventana, nunca sobre cambios ajenos.
 - **Cambios en el disco:** sin nada pendiente, el documento se recarga solo en el
@@ -84,7 +83,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/__main__.py` | Arranque |
 | `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
-| `src/visormd/editor.py` | Editor, números de línea y marca de salto |
+| `src/visormd/editor.py` | Editor, números de línea y caracteres no imprimibles |
 | `src/visormd/acerca.py` | Cuadro «Acerca de» |
 | `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |
 | `src/visormd/indice.py` | Sangrado y marcas de error del índice |

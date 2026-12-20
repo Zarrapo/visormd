@@ -5,7 +5,7 @@ VisorMD muestra y edita documentos Markdown, en modo vista o en modo código.
 ## Barra
 
 Cada botón muestra su nombre al situar el puntero encima. Los de edición y guardado
-solo aparecen en modo código; en el visor, guardar aparece si hay cambios pendientes.
+solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pendientes.
 
 | Botón | Función | Atajo |
 | --- | --- | --- |
