@@ -127,6 +127,10 @@ comprobar() {
         if ! apt-get -s ${paquetes#apt } >/dev/null 2>&1; then
             paquetes="apt install python3-markdown python3-pyqt6 python3-pyqt6.qtsvg python3-pyqt6.qtwebengine"
         fi
+    elif command -v zypper >/dev/null 2>&1; then
+        # En openSUSE el nombre del paquete lleva la versión de Python
+        py=python$(/usr/bin/python3 -c 'import sys; print("%d%d" % sys.version_info[:2])')
+        paquetes="zypper install $py-PyQt6 $py-PyQt6-WebEngine $py-Markdown"
     else
         echo "Faltan bibliotecas. Instala PySide6 o PyQt6 (con QtWebEngine y QtSvg) y markdown." >&2
         exit 1

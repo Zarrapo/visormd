@@ -2,6 +2,7 @@
 
 ## Posterior a 1.2.0
 
+- El instalador instala las bibliotecas también en openSUSE.
 - El instalador ya no muestra avisos de `xdg-mime` y comprueba la asociación de los
   `.md`.
 - En el visor no se muestran los botones de guardado si no hay cambios pendientes.

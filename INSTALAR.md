@@ -1,12 +1,13 @@
 # Instalación de VisorMD
 
-VisorMD, visor y editor de Markdown, en Fedora y distribuciones basadas en
-Ubuntu. La instalación es para el usuario actual, sin `sudo`.
+VisorMD, visor y editor de Markdown, en Fedora, openSUSE Tumbleweed y
+distribuciones basadas en Ubuntu. La instalación es para el usuario actual, sin `sudo`.
 
 ## Instalar
 
-`git` es el único requisito previo (`sudo dnf install git` o
-`sudo apt install git`). La descarga crea la carpeta `visormd` en la carpeta actual:
+`git` es el único requisito previo (`sudo dnf install git`,
+`sudo apt install git` o `sudo zypper install git`). La descarga crea la carpeta
+`visormd` en la carpeta actual:
 
 ```bash
 git clone https://github.com/Zarrapo/visormd.git
@@ -22,8 +23,8 @@ cd visormd
 
 El instalador plantea dos preguntas, ambas con «sí» por defecto:
 
-- `¿Instalarlas ahora? [S/n]`: solo si faltan bibliotecas. Usa `sudo`, y `dnf` o
-  `apt` piden después su propia confirmación, que en `dnf` es «no» por defecto.
+- `¿Instalarlas ahora? [S/n]`: solo si faltan bibliotecas. Usa `sudo`, y `dnf`,
+  `apt` o `zypper` piden después su propia confirmación, que en `dnf` es «no» por defecto.
 - `¿Abrir los .md con VisorMD? [S/n]`.
 
 | Opción | Asociación de los `.md` |
@@ -63,7 +64,7 @@ también las preferencias. La carpeta descargada no se borra.
 
 | Síntoma | Causa o solución |
 | --- | --- |
-| `No se han podido instalar las bibliotecas` | El error de `dnf` o `apt` indica la causa; en Ubuntu, índices sin actualizar (`sudo apt update`) |
+| `No se han podido instalar las bibliotecas` | El error de `dnf`, `apt` o `zypper` indica la causa; en Ubuntu, índices sin actualizar (`sudo apt update`) |
 | No aparece en el menú, o `visormd: orden no encontrada` | La sesión no ha recargado el menú o la ruta `~/.local/bin`; se resuelve al iniciarla de nuevo |
 | El menú no lo abre | El error se ve al ejecutar `~/.local/bin/visormd` en un terminal |
 | El doble clic abre KWrite | `~/.config/mimeapps.list` asigna KWrite a `text/plain` o `application/octet-stream` en `[Default Applications]`; el instalador no cambia esas preferencias |
