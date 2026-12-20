@@ -1,5 +1,10 @@
 # Cambios
 
+## Posterior a 1.2.0
+
+- Tamaño de letra ajustable, del 80 al 150 %.
+- «Acerca de» con la versión, la ayuda, la licencia y el repositorio (`F1`).
+
 ## 1.2.0
 
 ### Mejoras

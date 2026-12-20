@@ -14,7 +14,7 @@ OSCURO = {
     "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
     "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
     "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark", "barra": "#9f9f9f", "barra_fondo": "#2c2c2c",
-    "tema": "oscuro", "marca": "#d9a04a",
+    "tema": "oscuro", "enlace": "#7aa8f0", "marca": "#d9a04a",
 }
 
 CLARO = {
@@ -26,7 +26,7 @@ CLARO = {
     "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
     "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
     "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light", "barra": "#8b8b8b", "barra_fondo": "#fcfcfc",
-    "tema": "claro", "marca": "#b4761f",
+    "tema": "claro", "enlace": "#1f5fbf", "marca": "#b4761f",
 }
 
 # Barra, índice y editor
@@ -43,6 +43,9 @@ QTreeWidget#indice::item:hover { background: $item_hover; }
 QTreeWidget#indice::item:selected { background: $item_marcado; color: $item_texto; }
 QTreeWidget#indice::branch, QTreeWidget#indice::branch:selected, QTreeWidget#indice::branch:hover { background: $fondo; border-image: none; image: none; }
 QSplitter#division::handle { background: $asa; width: 1px; }
+QDialog#acerca { background: $fondo; }
+QDialog#acerca QLabel { color: $texto; }
+QDialog#acerca QLabel#version { font-size: 19px; font-weight: 600; }
 QFrame#aviso { background: $segmento; border: 0; border-bottom: 1px solid $linea; }
 QFrame#aviso QLabel { color: $texto; }
 QFrame#aviso QPushButton { background: $boton_marcado; color: $texto; border: 0; border-radius: 6px; padding: 5px 12px; }

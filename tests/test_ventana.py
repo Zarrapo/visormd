@@ -12,7 +12,8 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 
 import comun  # noqa: E402,F401  (añade src a la ruta)
-from visormd.qt import QApplication, QUrl  # noqa: E402
+from visormd import __version__  # noqa: E402
+from visormd.qt import QApplication, QEvent, QLabel, Qt, QUrl  # noqa: E402
 from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
 
@@ -361,6 +362,45 @@ class Pruebas(unittest.TestCase):
         v.poner_modo(False)
         app.processEvents()
         self.assertFalse(deshacer.isVisible())
+
+    def test_el_tamano_de_letra_tiene_limites_y_se_recuerda(self):
+        v = self.nueva()
+        letra = lambda v: (v.editor.font().pointSizeF(), v.titulos[0][1].font(0).pointSizeF())
+        antes = letra(v)
+        for _ in range(10):
+            v.botones["mas"].click()
+        self.assertEqual(v.escala, 150)
+        self.assertFalse(v.botones["mas"].isEnabled())
+        self.assertGreater(letra(v)[0], antes[0])
+        self.assertGreater(letra(v)[1], antes[1])
+        v.close()
+        v = self.nueva()
+        self.assertEqual(v.escala, 150)
+        self.assertAlmostEqual(v.vista.zoomFactor(), 1.5)
+        for _ in range(10):
+            v.ampliar(-1)
+        self.assertEqual(v.escala, 80)
+        self.assertFalse(v.botones["menos"].isEnabled())
+
+        class Rueda:  # Ctrl + rueda hacia arriba
+            type = lambda self: QEvent.Type.Wheel
+            modifiers = lambda self: Qt.KeyboardModifier.ControlModifier
+            angleDelta = lambda self: type("D", (), {"y": lambda s: 120})()
+
+        self.assertTrue(v.eventFilter(v.editor.viewport(), Rueda()))
+        self.assertEqual(v.escala, 90)
+        next(a for a in v.actions() if a.shortcut().toString() == "Ctrl+0").trigger()
+        self.assertEqual(v.escala, 100)
+
+    def test_acerca_de_muestra_la_version(self):
+        v = self.nueva()
+        self.assertIn("F1", [a.shortcut().toString() for a in v.actions()])
+        cuadro = v.acerca()
+        self.assertEqual(cuadro.findChild(QLabel, "version").text(), f"VisorMD {__version__}")
+        self.assertIn("https://github.com/Zarrapo/visormd", cuadro.findChild(QLabel, "repositorio").text())
+        self.assertIn("/blob/main/LICENSE", cuadro.findChild(QLabel, "licencia").text())
+        self.assertIn("/blob/main/AYUDA.md", cuadro.findChild(QLabel, "ayuda").text())
+        cuadro.close()
 
 if __name__ == "__main__":
     unittest.main()

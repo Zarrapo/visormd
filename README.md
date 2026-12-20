@@ -39,6 +39,8 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 - **Edición:** deshacer, rehacer, copiar, pegar, seleccionar todo, números de línea,
   caracteres no imprimibles (con `↵` en los saltos de línea de Markdown) y ajuste de
   línea.
+- **Tamaño de letra:** del 80 al 150 % en la vista, el editor y el índice, con los
+  botones `A−` y `A+` o `Ctrl` y la rueda.
 - **Guardado:** punto en el botón de guardar mientras hay cambios pendientes y
   confirmación antes de sobrescribir un fichero modificado por otro programa.
   Guardado automático opcional (botón `A`, junto al de guardar): tras dos segundos sin
@@ -48,7 +50,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   cambios.
 - **Preferencias recordadas:** tema (por defecto, el del sistema), índice y su ancho,
   modo, guardado automático, errores de estructura, números de línea, caracteres no
-  imprimibles y ajuste de línea.
+  imprimibles, ajuste de línea y tamaño de letra.
 - **Dolphin:** «Archivo Markdown…» en el menú «Crear nuevo».
 
 | Acción | Atajo |
@@ -57,13 +59,17 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 | Guardar | `Ctrl+S` |
 | Deshacer y rehacer | `Ctrl+Z`, `Ctrl+Mayús+Z` |
 | Alternar vista y código | `Ctrl+E` |
+| Aumentar, reducir y restablecer la letra | `Ctrl++`, `Ctrl+-`, `Ctrl+0` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
 | Caracteres no imprimibles | `Ctrl+F10` |
 | Números de línea | `F11` |
+| Acerca de VisorMD | `F1` |
 
 ```bash
 visormd documento.md
 ```
+
+Uso y particularidades de Markdown: [AYUDA.md](AYUDA.md).
 
 ## Arquitectura
 
@@ -77,6 +83,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
 | `src/visormd/editor.py` | Editor, números de línea y marca de salto |
+| `src/visormd/acerca.py` | Cuadro «Acerca de» |
 | `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |
 | `src/visormd/indice.py` | Sangrado y marcas de error del índice |
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |

@@ -4,6 +4,7 @@ import html
 import json
 from pathlib import Path
 
+from .acerca import Acerca
 from .aviso import Aviso
 from .conversor import convertir, lineas_titulos, vallas_abiertas
 from .editor import Editor
@@ -19,6 +20,8 @@ from .tema import colores, css, estilo
 
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
+LETRA_EDITOR = 11  # puntos, al 100 %
+ESCALA_MINIMA, ESCALA_MAXIMA, PASO_ESCALA = 80, 150, 10  # tamaño de letra, en %
 PAUSA_GUARDADO = 2000  # milisegundos sin escribir antes del guardado automático
 PAUSA_INDICE = 500  # milisegundos sin escribir antes de rehacer el índice
 REVISION_DISCO = 1500  # milisegundos entre comprobaciones del fichero abierto
@@ -86,6 +89,7 @@ class Ventana(QMainWindow):
         self.editor_dejado = (0, 0)  # cursor y desplazamiento
         self.vista_dejada = 0  # desplazamiento
         self.altura_pendiente = None  # altura a recuperar en la vista tras recargar
+        self.escala = 100  # tamaño de letra, en %
 
         self.vista = QWebEngineView()
         self.vista.setPage(Pagina(self))
@@ -96,7 +100,7 @@ class Ventana(QMainWindow):
         self.vista.loadFinished.connect(self.seguir)
         self.vista.loadFinished.connect(lambda *_: self.situar_vista())
         self.editor = Editor(objectName="editor")
-        fuente = QFont("JetBrains Mono", 11)
+        fuente = QFont("JetBrains Mono", LETRA_EDITOR)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
         self.editor.setFont(fuente)
         self.editor.document().setDocumentMargin(10)
@@ -263,6 +267,33 @@ class Ventana(QMainWindow):
         self.modo.toggled.connect(accion_errores.setVisible)
         self.modo.toggled.connect(self.avisar_errores)
 
+        # Tamaño de letra: en los dos modos, junto al tema
+        separar_tamano = QWidget()
+        separar_tamano.setFixedWidth(8)
+        barra.addWidget(separar_tamano)
+        tamano = QWidget(objectName="segmento")
+        tamano.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        par_tamano = QHBoxLayout(tamano)
+        par_tamano.setContentsMargins(2, 2, 2, 2)
+        par_tamano.setSpacing(2)
+        par_tamano.addWidget(self.boton("menos", "Reducir letra (Ctrl+-)", lambda: self.ampliar(-1)))
+        par_tamano.addWidget(self.boton("mas", "Aumentar letra (Ctrl++)", lambda: self.ampliar(1)))
+        barra.addWidget(tamano)
+        for atajos, funcion in ((("Ctrl++", "Ctrl+="), lambda: self.ampliar(1)),
+                                (("Ctrl+-",), lambda: self.ampliar(-1)),
+                                (("Ctrl+0",), lambda: self.poner_escala(100))):
+            accion = QAction(self)
+            accion.setShortcuts([QKeySequence(a) for a in atajos])
+            accion.triggered.connect(lambda _=False, f=funcion: f())
+            self.addAction(accion)
+        ayuda = QAction(self)
+        ayuda.setShortcut(QKeySequence("F1"))
+        ayuda.triggered.connect(lambda _=False: self.acerca())
+        self.addAction(ayuda)
+        # Ctrl + rueda, sobre el texto, el índice o la vista (esta, al cargarse)
+        for zona in (self.editor.viewport(), self.indice.viewport()):
+            zona.installEventFilter(self)
+        self.vista.loadFinished.connect(lambda *_: self.preparar_vista())
         self.boton_tema = self.boton("sol", "", self.alternar_tema)
         barra.addWidget(self.boton_tema)
         self.aplicar_tema(self.oscuro)
@@ -281,6 +312,7 @@ class Ventana(QMainWindow):
         self.automatico.setChecked(self.preferencias.value("automatico", False, type=bool))
         self.errores.setChecked(self.preferencias.value("errores", False, type=bool))
         self.ajuste.setChecked(self.preferencias.value("ajuste", True, type=bool))
+        self.poner_escala(self.preferencias.value("escala", 100, type=int))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
         QTimer(self, interval=REVISION_DISCO, timeout=self.revisar_disco).start()
@@ -350,6 +382,41 @@ class Ventana(QMainWindow):
             self.botones[nombre] = boton
         boton.clicked.connect(lambda _=False: funcion())
         return boton
+
+    def acerca(self):
+        cuadro = Acerca(self, colores(self.oscuro)["enlace"])
+        cuadro.open()
+        return cuadro
+
+    def ampliar(self, pasos):
+        self.poner_escala(self.escala + pasos * PASO_ESCALA)
+
+    def poner_escala(self, escala):
+        """Tamaño de letra de la vista, el editor y el índice."""
+        self.escala = max(ESCALA_MINIMA, min(ESCALA_MAXIMA, escala))
+        self.botones["menos"].setEnabled(self.escala > ESCALA_MINIMA)
+        self.botones["mas"].setEnabled(self.escala < ESCALA_MAXIMA)
+        self.vista.setZoomFactor(self.escala / 100)
+        fuente = self.editor.font()
+        fuente.setPointSizeF(LETRA_EDITOR * self.escala / 100)
+        self.editor.setFont(fuente)
+        self.editor.ajustar_margenes()
+        self.firma = None  # el índice se rehace con el nuevo tamaño
+        self.actualizar_indice()
+
+    def preparar_vista(self):
+        self.vista.setZoomFactor(self.escala / 100)
+        if self.vista.focusProxy():  # es quien recibe el ratón
+            self.vista.focusProxy().installEventFilter(self)
+
+    def eventFilter(self, objeto, evento):
+        if (evento.type() == QEvent.Type.Wheel
+                and evento.modifiers() & Qt.KeyboardModifier.ControlModifier):
+            giro = evento.angleDelta().y()
+            if giro:
+                self.ampliar(1 if giro > 0 else -1)
+            return True
+        return super().eventFilter(objeto, evento)
 
     def ver_ajuste(self, ajustar):
         """Parte las líneas largas en la ventana, o las deja enteras con desplazamiento."""
@@ -482,7 +549,7 @@ class Ventana(QMainWindow):
                     causas.append("Título vacío")
                 item.setData(0, ROL_AVISO, causas)
                 fuente = self.indice.font()
-                base = fuente.pointSizeF() + 1.5
+                base = (fuente.pointSizeF() + 1.5) * self.escala / 100
                 escala = 1.08 if not self.titulos else (1, 1, 0.95)[min(nivel, 2)]  # 1.08: título del documento
                 fuente.setPointSizeF(base * escala)
                 if not nivel:
@@ -749,7 +816,7 @@ class Ventana(QMainWindow):
             self.editor.document().setModified(False)
             return
         posicion, desplazado = self.estado_editor()
-        altura = self.vista.page().scrollPosition().y()
+        altura = self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página
         self.editor.setPlainText(texto)
         self.editor.document().setModified(False)
         cursor = self.editor.textCursor()
@@ -790,6 +857,7 @@ class Ventana(QMainWindow):
             self.preferencias.setValue("automatico", self.automatico.isChecked())
             self.preferencias.setValue("errores", self.errores.isChecked())
             self.preferencias.setValue("ajuste", self.ajuste.isChecked())
+            self.preferencias.setValue("escala", self.escala)
             self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()
         else:
