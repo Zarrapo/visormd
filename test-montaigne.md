@@ -12,6 +12,14 @@ Montaigne advierte al lector desde el principio de que él mismo es la materia d
 
 La frase explica su método: quien se examina con honradez acaba hablando de todos, porque cada persona lleva en sí la condición humana completa.
 
+### El autor como materia (Nivel de Prueba)
+
+Montaigne advierte al lector desde el principio de que él mismo es la materia de su libro. No pretende ponerse de ejemplo ni enseñar una doctrina; quiere observarse tal como es, cambiante y contradictorio.
+
+> Chaque homme porte la forme entière de l'humaine condition.
+
+La frase explica su método: quien se examina con honradez acaba hablando de todos, porque cada persona lleva en sí la condición humana completa.
+
 ## La duda
 
 Su divisa fue una pregunta: **«Que sais-je?»**, «¿qué sé yo?». No es un escepticismo que paralice, sino una invitación a no dar nada por cerrado demasiado pronto. Cuando juega con su gata, se pregunta quién entretiene a quién.
@@ -54,7 +62,7 @@ En los últimos ensayos, el tono se vuelve sereno. Si de joven le ocupaba aprend
 
 ![Retrato de Michel de Montaigne desde Wikimedia Commons](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Montaigne-Dumonstier.jpg/330px-Montaigne-Dumonstier.jpg)
 
-#### Caja de prueba
+### Caja de prueba
 
 ```text
 Au lecteur:

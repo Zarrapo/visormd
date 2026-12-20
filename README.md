@@ -2,16 +2,17 @@
 
 <p align="center">Visor y editor minimalista de Markdown para Linux.</p>
 
-| Vista | Código |
+| Visor | Editor |
 | --- | --- |
 | ![Documento en modo vista, con el índice a la izquierda](recursos/capturas/vista.png) | ![El mismo documento en modo código](recursos/capturas/codigo.png) |
 
-- Tablas cuidadas y bloques de código con botón para copiar.
+- Tablas cuidadas y bloques de código con botones de edición.
 - Índice lateral para saltar a cada título, al leer y al editar.
 - Edición en el mismo programa, con guardado automático opcional, números de línea
   y caracteres no imprimibles.
 - Tema claro y oscuro.
-- Probado en Fedora y TUXEDO OS, con KDE. Licencia [MIT](LICENSE).
+- Probado en Raspberry Pi OS, Fedora y TUXEDO OS (Ubuntu), con KDE.
+- Licencia [MIT](LICENSE).
 
 ## Instalación
 
