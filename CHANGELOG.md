@@ -1,8 +1,8 @@
 # Cambios
 
-## Sin versión
+## Posterior a 1.1.0
 
-- El índice sigue los títulos mientras se escribe.
+- El índice se actualiza al escribir.
 
 ## 1.1.0
 
