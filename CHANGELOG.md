@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin versión
+
+- El índice sigue los títulos mientras se escribe.
+
 ## 1.1.0
 
 ### Mejoras

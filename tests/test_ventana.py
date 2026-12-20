@@ -281,5 +281,24 @@ class Pruebas(unittest.TestCase):
     def test_la_barra_no_ofrece_menu_para_ocultarla(self):
         self.assertIsNone(self.nueva().createPopupMenu())
 
+    def test_el_indice_sigue_los_titulos_mientras_se_escribe(self):
+        v = self.nueva()
+        v.poner_modo(True)
+        anclas = lambda: [ancla for ancla, _ in v.titulos]
+        v.editor.setPlainText("# Uno\n\n## Dos\n")
+        esperar(0.9)
+        self.assertEqual(anclas(), ["uno", "dos"])
+        elemento = v.titulos[1][1]
+        v.editor.appendPlainText("texto")
+        esperar(0.9)
+        self.assertIs(v.titulos[1][1], elemento)  # sin cambios en los títulos no se rehace
+        v.editor.setPlainText("Uno\n===\n\nDos\n---\n")
+        esperar(0.9)
+        self.assertIsNone(v.titulos[1][1].parent().parent())  # sigue siendo de segundo nivel
+        v.editor.setPlainText("# Uno\n\n# Dos\n")
+        esperar(0.9)
+        self.assertIsNone(v.titulos[1][1].parent())  # cambia de nivel
+        v.poner_modo(False)
+
 if __name__ == "__main__":
     unittest.main()

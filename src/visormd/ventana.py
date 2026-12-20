@@ -19,8 +19,19 @@ from .tema import colores, css, estilo
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
 PAUSA_GUARDADO = 2000  # milisegundos sin escribir antes del guardado automático
+PAUSA_INDICE = 500  # milisegundos sin escribir antes de rehacer el índice
 REVISION_DISCO = 1500  # milisegundos entre comprobaciones del fichero abierto
 ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
+
+
+def firma_titulos(texto):
+    """Las líneas que forman los títulos: comparar esto evita convertir todo el documento."""
+    lineas = texto.split("\n")
+    firma = []
+    for n in lineas_titulos(texto):
+        subrayado = lineas[n + 1][:1] if n + 1 < len(lineas) else ""
+        firma.append((lineas[n], subrayado if subrayado in ("=", "-") else ""))
+    return firma
 
 
 class Pagina(QWebEnginePage):
@@ -236,6 +247,10 @@ class Ventana(QMainWindow):
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
         QTimer(self, interval=REVISION_DISCO, timeout=self.revisar_disco).start()
+        # El índice sigue lo que se escribe
+        self.pausa_indice = QTimer(self, singleShot=True, interval=PAUSA_INDICE)
+        self.pausa_indice.timeout.connect(self.actualizar_indice)
+        self.editor.textChanged.connect(self.pausa_indice.start)
 
     def tema_sistema(self):
         """True si el sistema usa tema oscuro, o si no lo dice."""
@@ -387,6 +402,23 @@ class Ventana(QMainWindow):
         self.vista_dejada = 0
         documento, titulos, self.bloques = convertir(self.mostrado, self.oscuro)
         self.vista.setHtml(documento, QUrl.fromLocalFile(str(self.carpeta()) + "/"))
+        self.firma = firma_titulos(self.mostrado)
+        self.indexar(titulos)
+        self.titulo()
+
+    def actualizar_indice(self):
+        """Rehace el índice solo si los títulos han cambiado; la vista no se toca."""
+        texto = self.editor.toPlainText()
+        firma = firma_titulos(texto)
+        if firma == self.firma:
+            return
+        self.firma = firma
+        elegido = self.indice.currentItem()
+        ancla = elegido and elegido.data(0, Qt.ItemDataRole.UserRole)
+        self.indexar(convertir(texto, self.oscuro)[1])
+        self.marcar(ancla)
+
+    def indexar(self, titulos):
         self.indice.clear()
         self.titulos = []
 
@@ -409,7 +441,6 @@ class Ventana(QMainWindow):
 
         anadir(self.indice.invisibleRootItem(), titulos, 0)
         self.indice.expandAll()
-        self.titulo()
 
     def seguir(self, *_):
         """Resalta en el índice la sección que se está leyendo."""
