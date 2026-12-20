@@ -42,7 +42,8 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   línea.
 - **Tamaño de letra:** del 80 al 150 % en la vista, el editor y el índice, con los
   botones `A−` y `A+` o `Ctrl` y la rueda.
-- **Guardado:** punto en el botón de guardar mientras hay cambios pendientes y
+- **Guardado:** punto en el botón de guardar mientras hay cambios pendientes (en el
+  visor, el botón solo aparece entonces) y
   confirmación antes de sobrescribir un fichero modificado por otro programa.
   Guardado automático opcional (botón `A`, junto al de guardar): tras dos segundos sin
   escribir y al cambiar de ventana, nunca sobre cambios ajenos.

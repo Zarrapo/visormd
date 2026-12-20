@@ -408,5 +408,23 @@ class Pruebas(unittest.TestCase):
         self.assertIn("/blob/main/AYUDA.md", cuadro.findChild(QLabel, "ayuda").text())
         cuadro.close()
 
+    def test_en_la_vista_guardar_solo_aparece_con_cambios_pendientes(self):
+        v = self.nueva()
+
+        def visibles():
+            app.processEvents()
+            return v.boton_guardar.isVisible(), v.automatico.isVisible()
+
+        v.poner_modo(True)
+        self.assertEqual(visibles(), (True, True))
+        v.poner_modo(False)
+        self.assertEqual(visibles(), (False, False))
+        v.poner_modo(True)
+        v.editor.insertPlainText("x")
+        v.poner_modo(False)
+        self.assertEqual(visibles(), (True, False))
+        v.botones["guardar"].trigger()  # Ctrl+S
+        self.assertEqual(visibles(), (False, False))
+
 if __name__ == "__main__":
     unittest.main()

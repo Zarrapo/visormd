@@ -2,6 +2,7 @@
 
 ## Posterior a 1.2.0
 
+- En el visor no se muestran los botones de guardado si no hay cambios pendientes.
 - Caracteres no imprimibles en un tono atenuado.
 - Tamaño de letra ajustable, del 80 al 150 %.
 - «Acerca de» con la versión, la ayuda, la licencia y el repositorio (`F1`).

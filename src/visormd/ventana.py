@@ -151,7 +151,8 @@ class Ventana(QMainWindow):
         par.setSpacing(2)
         par.addWidget(boton_guardar)
         par.addWidget(self.automatico)
-        barra.addWidget(grupo)
+        self.grupo_guardar, self.boton_guardar = grupo, boton_guardar
+        self.accion_guardado = barra.addWidget(grupo)
 
         # Deshacer y rehacer: solo al editar, y atenuados si no hay nada que hacer
         separacion = QWidget()
@@ -195,6 +196,7 @@ class Ventana(QMainWindow):
         self.sincronizar = lambda *_: (ver.setChecked(not self.modo.isChecked()),
                                        codigo.setChecked(self.modo.isChecked()))
         self.modo.toggled.connect(self.sincronizar)
+        self.modo.toggled.connect(self.ajustar_guardado)
         for accion in self.acciones_historial:
             self.modo.toggled.connect(accion.setVisible)
         self.sincronizar()
@@ -500,6 +502,21 @@ class Ventana(QMainWindow):
             if self.cambiado_en_disco():
                 ayuda += "; el fichero ha cambiado en el disco"
         accion.setToolTip(ayuda)
+        self.ajustar_guardado()
+
+    def ajustar_guardado(self, *_):
+        """En la vista no se edita: el automático sobra, y guardar solo aparece si queda algo."""
+        if not hasattr(self, "modo"):
+            return  # la barra aún se está montando
+        codigo = self.modo.isChecked()
+        pendiente = self.editor.document().isModified()
+        self.automatico.setVisible(codigo)
+        self.accion_guardado.setVisible(codigo or pendiente)
+        caja = "segmento" if codigo else ""
+        if self.grupo_guardar.objectName() != caja:
+            self.grupo_guardar.setObjectName(caja)
+            self.grupo_guardar.style().unpolish(self.grupo_guardar)
+            self.grupo_guardar.style().polish(self.grupo_guardar)
 
     def mostrar(self):
         self.mostrado = self.editor.toPlainText()
