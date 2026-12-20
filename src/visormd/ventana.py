@@ -393,9 +393,6 @@ class Ventana(QMainWindow):
             if self.cambiado_en_disco():
                 ayuda += "; el fichero ha cambiado en el disco"
         accion.setToolTip(ayuda)
-        if hasattr(self, "automatico"):
-            estado = "activado" if self.automatico.isChecked() else "desactivado"
-            self.automatico.setToolTip(f"Guardado automático {estado}")
 
     def mostrar(self):
         self.mostrado = self.editor.toPlainText()
@@ -564,7 +561,7 @@ class Ventana(QMainWindow):
         if not self.editor.document().isModified():
             return True
         botones = QMessageBox.StandardButton
-        r = QMessageBox.question(self, "VisorMD", "Hay cambios sin guardar. ¿Guardarlos?",
+        r = QMessageBox.question(self, "VisorMD", "Hay cambios sin guardar.",
                                  botones.Save | botones.Discard | botones.Cancel)
         if r == botones.Save:
             return self.guardar()
