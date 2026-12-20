@@ -1,9 +1,10 @@
 # Cambios
 
-Correcciones y mejoras de VisorMD sobre la primera versión publicada.
+## 1.1.0
 
-## Mejoras
+### Mejoras
 
+- Botón «Seleccionar todo». Pegar y seleccionar todo solo aparecen en modo texto.
 - Se detectan los cambios hechos por otro programa: recarga, o aviso si hay algo sin
   guardar.
 - Guardado automático opcional, con un botón junto al de guardar.
@@ -30,8 +31,9 @@ Correcciones y mejoras de VisorMD sobre la primera versión publicada.
 - El índice es más estrecho y se recuerda su ancho.
 - Icono propio en el menú de aplicaciones.
 
-## Correcciones
+### Correcciones
 
+- El clic derecho en la barra ya no permite ocultarla.
 - Cierres ocasionales al arrancar, por variables de entorno que se añadían con el
   motor web ya en marcha.
 - Los diálogos de abrir y guardar ya no toman los estilos de VisorMD.

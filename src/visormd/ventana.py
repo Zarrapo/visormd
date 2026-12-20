@@ -10,8 +10,8 @@ from .editor import Editor
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .posicion import MEDIR, interpolar, puntos
 from .qt import (QAction, QApplication, QEvent, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
-                 QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
-                 QSize, QSizePolicy, QVBoxLayout, QSplitter, QStackedWidget, Qt, QTextCursor, QTextOption, QTimer, QToolBar,
+                 QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QSaveFile, QSettings,
+                 QSize, QSizePolicy, QSplitter, QVBoxLayout, QStackedWidget, Qt, QTextOption, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
                  QWebEngineView, QWidget)
 from .tema import colores, css, estilo
@@ -72,7 +72,6 @@ class Ventana(QMainWindow):
         self.destino = None  # (línea, fracción de ventana) pendiente de que cargue la vista
         self.editor_dejado = (0, 0)  # cursor y desplazamiento
         self.vista_dejada = 0  # desplazamiento
-        self.sin_seguir = False
         self.altura_pendiente = None  # altura a recuperar en la vista tras recargar
 
         self.vista = QWebEngineView()
@@ -126,23 +125,19 @@ class Ventana(QMainWindow):
         boton_guardar = QToolButton()
         boton_guardar.setIconSize(QSize(20, 20))
         boton_guardar.setDefaultAction(guardar)
-        self.automatico = QAction("Guardado automático", self, checkable=True)
-        self.boton_automatico = self.boton("automatico", "", lambda: self.automatico.trigger())
-        self.boton_automatico.setCheckable(True)
-        self.botones["automatico"] = self.boton_automatico
+        self.automatico = self.boton("automatico", "Guardado automático", lambda: None)
+        self.automatico.setCheckable(True)
         grupo = QWidget(objectName="segmento")
         grupo.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         par = QHBoxLayout(grupo)
         par.setContentsMargins(2, 2, 2, 2)
         par.setSpacing(2)
         par.addWidget(boton_guardar)
-        par.addWidget(self.boton_automatico)
+        par.addWidget(self.automatico)
         barra.addWidget(grupo)
-        self.automatico.toggled.connect(self.boton_automatico.setChecked)
-        self.automatico.triggered.connect(lambda *_: self.boton_automatico.setChecked(self.automatico.isChecked()))
         self.pausa = QTimer(self, singleShot=True, interval=PAUSA_GUARDADO)
         self.pausa.timeout.connect(self.guardar_solo)
-        self.editor.textChanged.connect(self.pausa.start)
+        self.editor.textChanged.connect(lambda: self.automatico.isChecked() and self.pausa.start())
         self.automatico.toggled.connect(lambda *_: (self.pausa.start(), self.avisar_cambios()))
         hueco = QWidget()
         hueco.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
@@ -169,6 +164,21 @@ class Ventana(QMainWindow):
         self.sincronizar()
         accion_segmento = barra.addWidget(segmento)
 
+        def separar(antes):
+            separacion = QWidget()
+            separacion.setFixedWidth(8)
+            return barra.insertWidget(antes, separacion)
+
+        # Lo que depende del modo va delante del selector: al aparecer no desplaza lo fijo
+        hueco_modo = separar(accion_segmento)
+        self.boton_copiar = self.boton("copiar", "Copiar la selección o todo el documento", self.copiar_todo)
+        accion_copiar = barra.insertWidget(hueco_modo, self.boton_copiar)
+        for nombre, ayuda, funcion in (("pegar", "Pegar", self.editor.paste),
+                                       ("seleccionar", "Seleccionar todo", self.editor.selectAll)):
+            accion = barra.insertWidget(hueco_modo, self.boton(nombre, ayuda, funcion))
+            self.modo.toggled.connect(accion.setVisible)
+        hueco_copia = separar(accion_copiar)
+
         # Caracteres no imprimibles: solo tiene sentido en modo código
         boton = self.boton("marcas", "Caracteres no imprimibles (Ctrl+F10)", lambda: self.marcas.trigger())
         boton.setCheckable(True)
@@ -176,10 +186,8 @@ class Ventana(QMainWindow):
         self.marcas.setShortcut(QKeySequence("Ctrl+F10"))
         self.marcas.toggled.connect(self.ver_marcas)
         self.marcas.toggled.connect(boton.setChecked)
-        self.marcas.triggered.connect(lambda *_: boton.setChecked(self.marcas.isChecked()))
         self.addAction(self.marcas)
-        # Va delante del selector: así, al aparecer, no desplaza a los demás botones
-        self.accion_marcas = barra.insertWidget(accion_segmento, boton)
+        self.accion_marcas = barra.insertWidget(hueco_copia, boton)
         self.modo.toggled.connect(self.accion_marcas.setVisible)
         self.modo.toggled.connect(self.marcas.setEnabled)
 
@@ -189,15 +197,11 @@ class Ventana(QMainWindow):
         self.numeros.setShortcut(QKeySequence("F11"))
         self.numeros.toggled.connect(self.editor.ver_numeros)
         self.numeros.toggled.connect(boton_numeros.setChecked)
-        self.numeros.triggered.connect(lambda *_: boton_numeros.setChecked(self.numeros.isChecked()))
         self.addAction(self.numeros)
         self.accion_numeros = barra.insertWidget(self.accion_marcas, boton_numeros)
         self.modo.toggled.connect(self.accion_numeros.setVisible)
         self.modo.toggled.connect(self.numeros.setEnabled)
 
-        self.boton_copiar = self.boton("copiar", "Copiar la selección o todo el documento", self.copiar_todo)
-        barra.addWidget(self.boton_copiar)
-        barra.addWidget(self.boton("pegar", "Pegar", self.pegar))
         self.boton_tema = self.boton("sol", "", self.alternar_tema)
         barra.addWidget(self.boton_tema)
         self.aplicar_tema(self.oscuro)
@@ -337,18 +341,6 @@ class Ventana(QMainWindow):
         self.boton_copiar.setIcon(icono("hecho", self.oscuro))
         QTimer.singleShot(1200, lambda: self.boton_copiar.setIcon(icono("copiar", self.oscuro)))
 
-    def pegar(self):
-        """En código pega en el cursor; desde la vista, pasa a código y pega al final."""
-        if not QGuiApplication.clipboard().text():
-            return
-        if not self.modo.isChecked():
-            self.sin_seguir = True  # se pega al final, no donde se estaba leyendo
-            self.modo.trigger()
-            self.sin_seguir = False
-            self.editor.moveCursor(QTextCursor.MoveOperation.End)
-        self.editor.paste()
-        self.editor.ensureCursorVisible()
-
     def carpeta(self):
         return self.ruta.parent if self.ruta else Path.home()
 
@@ -371,10 +363,9 @@ class Ventana(QMainWindow):
             if self.cambiado_en_disco():
                 ayuda += "; el fichero ha cambiado en el disco"
         accion.setToolTip(ayuda)
-        boton = getattr(self, "boton_automatico", None)
-        if boton:
+        if hasattr(self, "automatico"):
             estado = "activado" if self.automatico.isChecked() else "desactivado"
-            boton.setToolTip(f"Guardado automático {estado}")
+            self.automatico.setToolTip(f"Guardado automático {estado}")
 
     def mostrar(self):
         self.mostrado = self.editor.toPlainText()
@@ -425,8 +416,7 @@ class Ventana(QMainWindow):
             self.paginas.setCurrentWidget(self.editor)
             self.editor.setFocus()
             self.editor_dejado = self.estado_editor()
-            if not self.sin_seguir:
-                self.vista.page().runJavaScript(MEDIR, 0, self.situar_editor)
+            self.vista.page().runJavaScript(MEDIR, 0, self.situar_editor)
             return
         texto = self.editor.toPlainText()
         movido = texto != self.mostrado or self.estado_editor() != self.editor_dejado
@@ -596,6 +586,10 @@ class Ventana(QMainWindow):
         else:
             self.escribir()  # si falla, el punto sigue en el botón
 
+    def createPopupMenu(self):
+        """Sin el menú que Qt añade para ocultar la barra: no hay forma de recuperarla."""
+        return None
+
     def changeEvent(self, evento):
         super().changeEvent(evento)
         if evento.type() == QEvent.Type.ActivationChange and hasattr(self, "automatico"):
@@ -607,6 +601,8 @@ class Ventana(QMainWindow):
     def revisar_disco(self):
         """Si otro programa ha cambiado el fichero: recarga, o avisa si hay algo sin guardar."""
         if not self.cambiado_en_disco():
+            if self.aviso.isHidden():
+                return  # lo habitual: ni se toca la interfaz
             self.aviso.hide()
         elif not self.ruta.exists():
             self.aviso.mostrar(existe=False)

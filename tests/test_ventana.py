@@ -57,9 +57,16 @@ class Pruebas(unittest.TestCase):
         v.copiar_todo()
         self.assertEqual(app.clipboard().text(), TEXTO.replace("\r\n", "\n"))
         app.clipboard().setText("PEGADO")
-        v.pegar()
-        self.assertTrue(v.modo.isChecked())
-        self.assertTrue(v.editor.toPlainText().endswith("PEGADO"))
+        v.poner_modo(True)
+        botones = [v.botones[n] for n in ("pegar", "seleccionar")]
+        self.assertTrue(all(b.isVisible() for b in botones))
+        v.botones["seleccionar"].click()
+        v.botones["pegar"].click()
+        self.assertEqual(v.editor.toPlainText(), "PEGADO")
+        v.poner_modo(False)
+        app.processEvents()
+        self.assertFalse(any(b.isVisible() for b in botones))  # en la vista solo se copia
+        self.assertTrue(v.boton_copiar.isVisible())
 
     def test_recuerda_arbol_y_modo(self):
         for oculto, codigo in ((True, True), (False, False)):
@@ -232,8 +239,8 @@ class Pruebas(unittest.TestCase):
         v.editor.insertPlainText("A")
         v.guardar_solo()
         self.assertTrue(v.editor.document().isModified())
-        v.boton_automatico.click()
-        self.assertTrue(v.automatico.isChecked() and v.boton_automatico.isChecked())
+        v.automatico.click()
+        self.assertTrue(v.automatico.isChecked())
         esperar(2.5)
         self.assertFalse(v.editor.document().isModified())
         self.assertTrue(self.doc.read_text(encoding="utf-8").startswith("A"))
@@ -242,7 +249,7 @@ class Pruebas(unittest.TestCase):
         v.editor.insertPlainText("B")
         v.guardar_solo()
         self.assertEqual(self.doc.read_text(encoding="utf-8"), "ajeno")
-        v.automatico.trigger()
+        v.automatico.click()
 
     def test_cambios_en_el_disco_recargan_o_avisan(self):
         v = self.nueva()
@@ -270,6 +277,9 @@ class Pruebas(unittest.TestCase):
         v.aviso.recargar.click()
         self.assertEqual(v.editor.toPlainText(), "ajeno otra vez\n")
         self.assertFalse(v.editor.document().isModified())
+
+    def test_la_barra_no_ofrece_menu_para_ocultarla(self):
+        self.assertIsNone(self.nueva().createPopupMenu())
 
 if __name__ == "__main__":
     unittest.main()
