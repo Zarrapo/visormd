@@ -43,7 +43,14 @@ asociar() {
         previa=$(xdg-mime query default "$tipo" 2>/dev/null || true)
         [ "$previa" = "visormd.desktop" ] && previa=
         printf '%s %s\n' "$tipo" "$previa" >>"$anterior"
-        xdg-mime default visormd.desktop "$tipo"
+        # Sin qtpaths, xdg-mime avisa en KDE aunque guarde la asociación: se comprueba después
+        xdg-mime default visormd.desktop "$tipo" 2>/dev/null || true
+    done
+    for tipo in $tipos; do
+        if ! asociado "$tipo"; then
+            echo "No se han podido asociar los .md." >&2
+            return
+        fi
     done
     echo "Los .md se abren ahora con VisorMD."
 }

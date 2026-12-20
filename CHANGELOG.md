@@ -2,6 +2,8 @@
 
 ## Posterior a 1.2.0
 
+- El instalador ya no muestra avisos de `xdg-mime` y comprueba la asociación de los
+  `.md`.
 - En el visor no se muestran los botones de guardado si no hay cambios pendientes.
 - Caracteres no imprimibles en un tono atenuado.
 - Tamaño de letra ajustable, del 80 al 150 %.
