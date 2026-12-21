@@ -9,7 +9,7 @@ from .aviso import Aviso
 from .conversor import convertir, lineas_titulos, vallas_abiertas
 from .editor import Editor
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
-from .indice import ROL_AVISO, ROL_SALTO, Sangrado
+from .indice import ROL_AVISO, ROL_SALTO, Arbol, Sangrado
 from .posicion import MEDIR, interpolar, puntos
 from .qt import (QAction, QApplication, QEvent, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
                  QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
@@ -76,8 +76,7 @@ class Ventana(QMainWindow):
         self.preferencias = QSettings("VisorMD", "VisorMD")
         self.oscuro = self.tema_elegido()
 
-        self.indice = QTreeWidget(headerHidden=True, indentation=22, rootIsDecorated=False,
-                                  itemsExpandable=False)
+        self.indice = Arbol(headerHidden=True, indentation=22, rootIsDecorated=False, itemsExpandable=False)
         self.indice.setObjectName("indice")
         self.titulos = []  # (ancla, elemento) en el orden del documento
         self.indice.setItemDelegate(Sangrado(self.indice, self.ver_errores, lambda: colores(self.oscuro)["marca"]))

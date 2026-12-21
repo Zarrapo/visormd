@@ -2,6 +2,7 @@
 
 ## Posterior a 1.2.0
 
+- La barra de desplazamiento del índice ocupa todo el alto, sin hueco sobre la flecha.
 - Filas del índice más juntas y barra de desplazamiento junto a la línea de división.
 - El fondo de los elementos del índice no llega hasta la barra de desplazamiento.
 - La barra de desplazamiento del índice, igual que la del editor y la vista.

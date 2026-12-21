@@ -1,10 +1,19 @@
 """Dibujo del índice: sangrado según el nivel escrito y marca de error."""
 
-from .qt import QColor, QPainter, QStyledItemDelegate, QStyleOptionViewItem, Qt
+from .qt import QColor, QPainter, QStyledItemDelegate, QStyleOptionViewItem, Qt, QTreeWidget
 
 ROL_SALTO = Qt.ItemDataRole.UserRole + 2  # niveles que faltan por encima del título
 ROL_AVISO = Qt.ItemDataRole.UserRole + 3  # causas del error, o nada
 HUECO_MARCA = 14
+
+
+class Arbol(QTreeWidget):
+    """Índice con aire alrededor de los títulos pero con la barra a todo el alto y al borde."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # Con «padding» en la hoja de estilos, la barra quedaría dentro del margen
+        self.setViewportMargins(8, 15, 0, 8)
 
 
 class Sangrado(QStyledItemDelegate):
