@@ -2,7 +2,7 @@
 
 ## Posterior a 1.2.0
 
-- Un documento vacío se abre en modo texto y sin índice.
+- Un documento vacío se abre en modo texto y sin índice, también al iniciar sin archivo.
 - La barra de desplazamiento del índice ocupa todo el alto, sin hueco sobre la flecha.
 - Filas del índice más juntas, con los fondos de los elementos separados, y barra de desplazamiento junto a la línea de división.
 - El fondo de los elementos del índice no llega hasta la barra de desplazamiento.

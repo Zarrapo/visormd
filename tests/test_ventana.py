@@ -16,6 +16,7 @@ from visormd import __version__  # noqa: E402
 from visormd.revision import revision  # noqa: E402
 from visormd.qt import QApplication, QEvent, QLabel, Qt, QUrl  # noqa: E402
 from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
+from visormd.tema import colores  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
 
 app = QApplication.instance() or QApplication(sys.argv[:1])  # el motor web exige el nombre
@@ -181,8 +182,15 @@ class Pruebas(unittest.TestCase):
         self.assertFalse(v.indice.isHidden())
         v.abrir(vacio)
         v.close()  # cerrado con un documento vacío: el índice sigue siendo lo recordado
-        v = self.nueva()
+        v = Ventana()  # sin documento, como al iniciar sin archivo
+        v.show()
+        self.assertTrue(v.indice.isHidden())
+        v.abrir(self.doc)
+        app.processEvents()
         self.assertFalse(v.indice.isHidden())
+        self.assertGreater(v.division.sizes()[0], 100)
+        v.close()
+        v = self.nueva()
         v.abrir(vacio)
         v.botones["indice"].trigger()  # lo muestra el usuario, aun en un documento vacío
         self.assertFalse(v.indice.isHidden())
@@ -462,6 +470,40 @@ class Pruebas(unittest.TestCase):
         esperar(0.2)
         zona = v.indice.viewport().geometry()
         self.assertEqual((zona.left(), zona.top()), (8, 15))
+
+    def test_aspecto_del_indice(self):
+        """Márgenes, separación entre cajas y barra, medidos sobre una captura."""
+        self.doc.write_text("# Documento\n\n" + "".join(f"## Apartado {i}\n\ntexto\n\n" for i in range(60)),
+                            encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        indice = v.indice
+        esperar(1.0)  # el índice se rellena tras convertir el documento
+        self.assertEqual(indice.topLevelItem(0).text(0), "Documento")
+        for oscuro in (True, False):
+            v.aplicar_tema(oscuro)
+            indice.setCurrentItem(indice.topLevelItem(0))
+            esperar(0.5)
+            paleta = colores(oscuro)
+            imagen = indice.grab().toImage()
+            ancho, alto = imagen.width(), imagen.height()
+            zona = indice.viewport().geometry()
+            self.assertTrue(indice.verticalScrollBar().isVisible())
+            self.assertEqual((zona.left(), zona.top()), (8, 15), "margen del índice")
+            color = lambda x, y: imagen.pixelColor(x, y).name()
+            # Caja del elemento marcado
+            puntos = [(x, y) for y in range(alto) for x in range(ancho) if color(x, y) == paleta["item_marcado"]]
+            izquierda, arriba = min(p[0] for p in puntos), min(p[1] for p in puntos)
+            derecha, abajo = max(p[0] for p in puntos), max(p[1] for p in puntos)
+            fila = indice.visualItemRect(indice.topLevelItem(0))
+            self.assertEqual(izquierda, zona.left(), "margen izquierdo")
+            self.assertEqual(arriba, zona.top() + 1, "margen superior")
+            self.assertEqual(abajo - arriba + 1, fila.height() - 2, "separación entre cajas de 2 px")
+            self.assertEqual(zona.right() - derecha, 8, "la caja no llega a la barra")
+            # La barra, a todo el alto y pegada al borde
+            for y in (0, alto // 2, alto - 1):
+                self.assertEqual(color(ancho - 1, y), paleta["barra_fondo"], f"barra, fila {y}")
+            self.assertEqual(color(zona.right() + 1, alto // 2), paleta["barra_fondo"], "sin hueco con el contenido")
 
 if __name__ == "__main__":
     unittest.main()

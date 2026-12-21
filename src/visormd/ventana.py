@@ -317,6 +317,7 @@ class Ventana(QMainWindow):
         self.poner_escala(self.preferencias.value("escala", 100, type=int))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
+        self.indice_para(True)
         QTimer(self, interval=REVISION_DISCO, timeout=self.revisar_disco).start()
         # El índice sigue lo que se escribe
         self.pausa_indice = QTimer(self, singleShot=True, interval=PAUSA_INDICE)
@@ -448,6 +449,8 @@ class Ventana(QMainWindow):
         elif self.indice_previo is not None:
             self.indice.setVisible(self.indice_previo)
             self.indice_previo = None
+            if self.indice.isVisible() and self.division.sizes()[0] == 0:  # ocultado desde el arranque
+                self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
 
     def elegir_modo(self):
         """Cambio de modo hecho por el usuario: es el que se recuerda."""
