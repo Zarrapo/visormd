@@ -10,10 +10,13 @@ HUECO_MARCA = 14
 class Arbol(QTreeWidget):
     """Índice con aire alrededor de los títulos pero con la barra a todo el alto y al borde."""
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        # Con «padding» en la hoja de estilos, la barra quedaría dentro del margen
-        self.setViewportMargins(8, 15, 0, 8)
+    MARGENES = (8, 15, 0, 8)  # izquierda, arriba, derecha, abajo
+
+    def updateGeometries(self):
+        # El árbol fija sus márgenes a cero cada vez que se recoloca
+        super().updateGeometries()
+        if self.viewportMargins().left() != self.MARGENES[0]:
+            self.setViewportMargins(*self.MARGENES)
 
 
 class Sangrado(QStyledItemDelegate):

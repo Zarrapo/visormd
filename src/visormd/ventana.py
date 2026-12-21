@@ -129,7 +129,7 @@ class Ventana(QMainWindow):
         barra.setIconSize(QSize(20, 20))
         self.addToolBar(barra)
         ver_indice = self.accion(barra, "Índice", "indice", "Ctrl+I",
-                                 lambda: self.indice.setVisible(self.indice.isHidden()))
+                                 self.alternar_indice)
         ver_indice.setToolTip("Índice (Ctrl+I)")
         self.accion(barra, "Abrir", "abrir", QKeySequence.StandardKey.Open, self.elegir)
         # Guardar y guardado automático, agrupados como el selector de modo
@@ -308,6 +308,7 @@ class Ventana(QMainWindow):
         self.ancho_indice = self.preferencias.value("ancho_indice", ANCHO_INDICE, type=int)
         self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
+        self.indice_previo = None  # si un documento vacío lo ha ocultado, cómo estaba
         self.marcas.setChecked(self.preferencias.value("marcas", False, type=bool))
         self.numeros.setChecked(self.preferencias.value("numeros", False, type=bool))
         self.automatico.setChecked(self.preferencias.value("automatico", False, type=bool))
@@ -433,6 +434,20 @@ class Ventana(QMainWindow):
         documento.setDefaultTextOption(opcion)
         self.editor.poner_marcas(ver)
         documento.setModified(cambiado)
+
+    def alternar_indice(self):
+        self.indice_previo = None  # la elección del usuario prevalece
+        self.indice.setVisible(self.indice.isHidden())
+
+    def indice_para(self, vacio):
+        """Un documento vacío se abre para escribir, sin índice; el estado anterior se recupera después."""
+        if vacio and self.indice_previo is None:
+            self.indice_previo = not self.indice.isHidden()
+        if vacio:
+            self.indice.setVisible(False)
+        elif self.indice_previo is not None:
+            self.indice.setVisible(self.indice_previo)
+            self.indice_previo = None
 
     def elegir_modo(self):
         """Cambio de modo hecho por el usuario: es el que se recuerda."""
@@ -749,8 +764,9 @@ class Ventana(QMainWindow):
         self.editor_dejado = self.estado_editor()
         self.destino = None
         self.aviso.hide()
-        # Un documento vacío se abre para escribir; los demás, en el modo recordado
+        # Un documento vacío se abre para escribir, sin índice; los demás, como se recuerda
         self.fijar_modo(self.codigo_preferido or not texto.strip())
+        self.indice_para(not texto.strip())
         self.mostrar()
 
     def guardar(self):
@@ -864,7 +880,8 @@ class Ventana(QMainWindow):
 
     def closeEvent(self, evento):
         if self.descartar_cambios():
-            self.preferencias.setValue("indice", not self.indice.isHidden())
+            visible = self.indice_previo if self.indice_previo is not None else not self.indice.isHidden()
+            self.preferencias.setValue("indice", visible)
             self.preferencias.setValue("codigo", self.codigo_preferido)
             self.preferencias.setValue("marcas", self.marcas.isChecked())
             self.preferencias.setValue("numeros", self.numeros.isChecked())

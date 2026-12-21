@@ -170,6 +170,26 @@ class Pruebas(unittest.TestCase):
         v.abrir(self.doc)
         self.assertIs(v.paginas.currentWidget(), v.vista)
 
+    def test_un_documento_vacio_se_abre_sin_indice_y_lo_recupera_el_siguiente(self):
+        v = self.nueva()
+        v.indice.setVisible(True)
+        vacio = Path(self.carpeta.name, "vacio.md")
+        vacio.write_bytes(b"")
+        v.abrir(vacio)
+        self.assertTrue(v.indice.isHidden())
+        v.abrir(self.doc)
+        self.assertFalse(v.indice.isHidden())
+        v.abrir(vacio)
+        v.close()  # cerrado con un documento vacío: el índice sigue siendo lo recordado
+        v = self.nueva()
+        self.assertFalse(v.indice.isHidden())
+        v.abrir(vacio)
+        v.botones["indice"].trigger()  # lo muestra el usuario, aun en un documento vacío
+        self.assertFalse(v.indice.isHidden())
+        v.botones["indice"].trigger()
+        v.abrir(self.doc)  # oculto por el usuario: sigue oculto
+        self.assertTrue(v.indice.isHidden())
+
     def test_las_marcas_solo_estan_en_codigo_y_no_modifican_el_documento(self):
         v = self.nueva()
         v.poner_modo(False)
@@ -434,6 +454,14 @@ class Pruebas(unittest.TestCase):
             hoja = estilo(oscuro)
             self.assertEqual(hoja.count("QTreeWidget#indice QScrollBar"), hoja.count("QPlainTextEdit#editor QScrollBar"))
             self.assertNotIn("$", hoja)
+
+    def test_el_indice_conserva_sus_margenes_con_la_hoja_de_estilos(self):
+        v = self.nueva()
+        v.aplicar_tema(not v.oscuro)
+        v.aplicar_tema(not v.oscuro)
+        esperar(0.2)
+        zona = v.indice.viewport().geometry()
+        self.assertEqual((zona.left(), zona.top()), (8, 15))
 
 if __name__ == "__main__":
     unittest.main()

@@ -30,7 +30,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 ## Funciones
 
 - **Modos:** vista y código. Un documento vacío, o la aplicación abierta sin
-  documento, empiezan en código; los demás, en el último modo elegido. Al cambiar
+  documento, empiezan en código y, el documento vacío, sin índice; los demás, en el último modo elegido. Al cambiar
   se mantiene el sitio, con precisión de sección.
 - **Índice:** salta a cada título en ambos modos y se actualiza al escribir. El
   sangrado y el color siguen el nivel escrito.

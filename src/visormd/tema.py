@@ -38,7 +38,7 @@ QToolBar#barra QToolButton:hover { background: $boton_hover; }
 QToolBar#barra QToolButton:checked { background: $boton_marcado; }
 QWidget#segmento { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
 QTreeWidget#indice { outline: 0; show-decoration-selected: 0; }
-QTreeWidget#indice::item { padding: 3px 8px; margin-right: 8px; border: 0; border-radius: 6px; }
+QTreeWidget#indice::item { padding: 2px 8px; margin: 1px 8px 1px 0; border: 0; border-radius: 6px; }
 QTreeWidget#indice::item:hover { background: $item_hover; }
 QTreeWidget#indice::item:selected { background: $item_marcado; color: $item_texto; }
 QTreeWidget#indice::branch, QTreeWidget#indice::branch:selected, QTreeWidget#indice::branch:hover { background: $fondo; border-image: none; image: none; }
