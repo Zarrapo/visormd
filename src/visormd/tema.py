@@ -37,8 +37,8 @@ QToolBar#barra QToolButton { color: $texto; border: 0; border-radius: 6px; paddi
 QToolBar#barra QToolButton:hover { background: $boton_hover; }
 QToolBar#barra QToolButton:checked { background: $boton_marcado; }
 QWidget#segmento { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
-QTreeWidget#indice { padding: 15px 8px 8px 8px; outline: 0; show-decoration-selected: 0; }
-QTreeWidget#indice::item { padding: 5px 8px; border: 0; border-radius: 6px; }
+QTreeWidget#indice { padding: 15px 0 8px 8px; outline: 0; show-decoration-selected: 0; }
+QTreeWidget#indice::item { padding: 3px 8px; margin-right: 8px; border: 0; border-radius: 6px; }
 QTreeWidget#indice::item:hover { background: $item_hover; }
 QTreeWidget#indice::item:selected { background: $item_marcado; color: $item_texto; }
 QTreeWidget#indice::branch, QTreeWidget#indice::branch:selected, QTreeWidget#indice::branch:hover { background: $fondo; border-image: none; image: none; }
@@ -50,20 +50,24 @@ QFrame#aviso { background: $segmento; border: 0; border-bottom: 1px solid $linea
 QFrame#aviso QLabel { color: $texto; }
 QFrame#aviso QPushButton { background: $boton_marcado; color: $texto; border: 0; border-radius: 6px; padding: 5px 12px; }
 QPlainTextEdit#editor { selection-background-color: $seleccion; }
-/* La barra del editor, igual que la de la vista previa (que dibuja el motor web) */
-QPlainTextEdit#editor QScrollBar:vertical { width: 15px; margin: 18px 0; border: 0; background: $barra_fondo; }
-QPlainTextEdit#editor QScrollBar::handle:vertical { min-height: 24px; margin: 0 3px; border-radius: 4px; background: $barra; }
-QPlainTextEdit#editor QScrollBar::sub-line:vertical, QPlainTextEdit#editor QScrollBar::add-line:vertical {
+""")
+
+# Barras de desplazamiento del editor y del índice, iguales a las de la vista previa
+# (que dibuja el motor web); $c es el contenedor
+_BARRA = Template("""
+$c QScrollBar:vertical { width: 15px; margin: 18px 0; border: 0; background: $barra_fondo; }
+$c QScrollBar::handle:vertical { min-height: 24px; margin: 0 3px; border-radius: 4px; background: $barra; }
+$c QScrollBar::sub-line:vertical, $c QScrollBar::add-line:vertical {
     height: 18px; border: 0; background: $barra_fondo; subcontrol-origin: margin; }
-QPlainTextEdit#editor QScrollBar::sub-line:vertical { subcontrol-position: top; }
-QPlainTextEdit#editor QScrollBar::add-line:vertical { subcontrol-position: bottom; }
-QPlainTextEdit#editor QScrollBar::up-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-arriba-$tema.svg"); }
-QPlainTextEdit#editor QScrollBar::down-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-abajo-$tema.svg"); }
-QPlainTextEdit#editor QScrollBar::add-page:vertical, QPlainTextEdit#editor QScrollBar::sub-page:vertical { background: none; }
-QPlainTextEdit#editor QScrollBar:horizontal { height: 15px; border: 0; background: $barra_fondo; }
-QPlainTextEdit#editor QScrollBar::handle:horizontal { min-width: 24px; margin: 3px 0; border-radius: 4px; background: $barra; }
-QPlainTextEdit#editor QScrollBar::sub-line:horizontal, QPlainTextEdit#editor QScrollBar::add-line:horizontal { width: 0; border: 0; }
-QPlainTextEdit#editor QScrollBar::add-page:horizontal, QPlainTextEdit#editor QScrollBar::sub-page:horizontal { background: none; }
+$c QScrollBar::sub-line:vertical { subcontrol-position: top; }
+$c QScrollBar::add-line:vertical { subcontrol-position: bottom; }
+$c QScrollBar::up-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-arriba-$tema.svg"); }
+$c QScrollBar::down-arrow:vertical { width: 9px; height: 5px; image: url("$flechas/flecha-abajo-$tema.svg"); }
+$c QScrollBar::add-page:vertical, $c QScrollBar::sub-page:vertical { background: none; }
+$c QScrollBar:horizontal { height: 15px; border: 0; background: $barra_fondo; }
+$c QScrollBar::handle:horizontal { min-width: 24px; margin: 3px 0; border-radius: 4px; background: $barra; }
+$c QScrollBar::sub-line:horizontal, $c QScrollBar::add-line:horizontal { width: 0; border: 0; }
+$c QScrollBar::add-page:horizontal, $c QScrollBar::sub-page:horizontal { background: none; }
 """)
 
 # Documento
@@ -107,7 +111,9 @@ def colores(oscuro):
 
 
 def estilo(oscuro):
-    return _ESTILO.substitute(colores(oscuro), flechas=FLECHAS)
+    datos = dict(colores(oscuro), flechas=FLECHAS)
+    barras = "".join(_BARRA.substitute(datos, c=c) for c in ("QPlainTextEdit#editor", "QTreeWidget#indice"))
+    return _ESTILO.substitute(datos) + barras
 
 
 def css(oscuro):

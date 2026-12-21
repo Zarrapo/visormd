@@ -2,6 +2,9 @@
 
 ## Posterior a 1.2.0
 
+- Filas del índice más juntas y barra de desplazamiento junto a la línea de división.
+- El fondo de los elementos del índice no llega hasta la barra de desplazamiento.
+- La barra de desplazamiento del índice, igual que la del editor y la vista.
 - «Acerca de» indica el commit instalado y su fecha.
 - El instalador instala las bibliotecas también en openSUSE.
 - El instalador ya no muestra avisos de `xdg-mime` y comprueba la asociación de los

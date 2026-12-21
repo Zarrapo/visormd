@@ -428,5 +428,12 @@ class Pruebas(unittest.TestCase):
         v.botones["guardar"].trigger()  # Ctrl+S
         self.assertEqual(visibles(), (False, False))
 
+    def test_el_indice_y_el_editor_comparten_el_estilo_de_barra(self):
+        from visormd.tema import estilo
+        for oscuro in (True, False):
+            hoja = estilo(oscuro)
+            self.assertEqual(hoja.count("QTreeWidget#indice QScrollBar"), hoja.count("QPlainTextEdit#editor QScrollBar"))
+            self.assertNotIn("$", hoja)
+
 if __name__ == "__main__":
     unittest.main()
