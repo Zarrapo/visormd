@@ -46,8 +46,11 @@ activados, un punto ámbar señala:
 
 - Cada bloque de código tiene un icono para copiar su contenido.
 - El menú contextual copia la selección o la dirección de un enlace.
-- Los enlaces web y de correo se abren en el programa del sistema; los enlaces a otros
-  `.md` y a ficheros de texto sin extensión, como `LICENSE`, en VisorMD.
+- Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se
+  abren en VisorMD; los web, de correo y a otros ficheros, en el programa del sistema.
+- Por seguridad, un enlace no abre lanzadores, scripts, programas ni paquetes. Los
+  ficheros con permiso de ejecución solo se abren si son PDF, imágenes, audio, vídeo,
+  documentos de ofimática o texto.
 - Tras seguir un enlace a otro `.md`, los botones atrás y adelante (`Alt+←`, `Alt+→`)
   recorren los documentos visitados. Al volver a uno, con los botones o con un enlace,
   se recupera la posición de lectura. Abrir otro archivo vacía el recorrido.

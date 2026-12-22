@@ -305,10 +305,35 @@ class Pruebas(unittest.TestCase):
         v = self.nueva()
         v.poner_modo(False)
         for nombre in ("binario", "foto.png"):
-            self.seguir_enlace(v, carpeta / nombre)
+            with mock.patch("visormd.ventana.abrir_fuera", return_value=True):
+                self.seguir_enlace(v, carpeta / nombre)
             self.assertEqual(v.ruta, self.doc.resolve(), nombre)
         self.seguir_enlace(v, carpeta / "LICENSE")
         self.assertEqual(v.ruta, (carpeta / "LICENSE").resolve())
+
+    def test_los_demas_ficheros_se_abren_en_su_aplicacion_salvo_los_ejecutables(self):
+        carpeta = Path(self.carpeta.name)
+        for nombre in ("nota.txt", "guion.sh", "lanzador.desktop", "programa.dat", "foto.png",
+                       "informe.pdf"):
+            (carpeta / nombre).write_text("texto\n", encoding="utf-8")
+        (carpeta / "programa.dat").write_bytes(b"\x00\x01\x02\x03")  # ni documento ni texto
+        for nombre in ("programa.dat", "nota.txt", "foto.png", "informe.pdf", "guion.sh"):
+            (carpeta / nombre).chmod(0o755)
+        (carpeta / "disfrazado.txt").symlink_to(carpeta / "guion.sh")
+        v = self.nueva()
+        v.poner_modo(False)
+        with mock.patch("visormd.ventana.abrir_fuera", return_value=True) as abrir:
+            for nombre in ("nota.txt", "foto.png", "informe.pdf"):  # documentos, aun ejecutables
+                self.seguir_enlace(v, carpeta / nombre)
+                abrir.assert_called_once_with(carpeta / nombre)
+                abrir.reset_mock()
+            for nombre in ("guion.sh", "lanzador.desktop", "programa.dat", "disfrazado.txt", "falta.txt"):
+                self.seguir_enlace(v, carpeta / nombre)
+                self.assertEqual(v.enlaces.estado[v.enlaces.clave(QUrl.fromLocalFile(str(carpeta / nombre)))],
+                                 "roto", nombre)
+            abrir.assert_not_called()
+        self.assertEqual(v.ruta, self.doc.resolve())
+        self.assertFalse(v.acciones_recorrido[1].isVisible())  # no forma parte del recorrido
 
     def test_atras_y_adelante_muestran_su_destino(self):
         otro = Path(self.carpeta.name, "otro.md")

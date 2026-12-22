@@ -105,8 +105,11 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 
 - El documento no ejecuta código: la política de contenido solo admite estilos e
   imágenes, y la vista no navega fuera del propio documento.
-- Los enlaces web y de correo se abren en el programa del sistema; los enlaces a
-  otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, en VisorMD.
+- Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se
+  abren en VisorMD; los web, de correo y a otros ficheros, en el programa del sistema.
+- Un enlace no abre ficheros que puedan ejecutar o instalar algo: lanzadores, scripts,
+  programas y paquetes. Los ficheros con permiso de ejecución solo se abren si son
+  PDF, imágenes, audio, vídeo, documentos de ofimática o texto.
 - Las imágenes `http` y `https` se cargan al abrir el documento, por lo que su
   servidor registra la consulta.
 - El arranque define de antemano las variables de entorno que el motor web añadiría

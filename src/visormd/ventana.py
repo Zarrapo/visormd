@@ -2,6 +2,8 @@
 
 import html
 import json
+import os
+import subprocess
 from pathlib import Path
 
 from .acerca import Acerca
@@ -13,7 +15,7 @@ from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .indice import ROL_AVISO, ROL_SALTO, Arbol, Sangrado
 from .posicion import MEDIR, interpolar, puntos
 from .qt import (QAction, QApplication, QEvent, QColor, QDesktopServices, QFileDialog, QFont, QGuiApplication, QHBoxLayout, QIcon,
-                 QIODevice, QKeySequence, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
+                 QIODevice, QKeySequence, QMainWindow, QMenu, QMimeDatabase, QMessageBox, QPlainTextEdit, QSaveFile, QSettings,
                  QSize, QSizePolicy, QSplitter, QVBoxLayout, QStackedWidget, Qt, QTextOption, QTimer, QToolBar,
                  QToolButton, QTreeWidget, QTreeWidgetItem, QUrl, QWebEnginePage, QWebEngineSettings,
                  QWebEngineView, QWidget)
@@ -25,6 +27,16 @@ LETRA_EDITOR = 11  # puntos, al 100 %
 ESCALA_MINIMA, ESCALA_MAXIMA, PASO_ESCALA = 80, 150, 10  # tamaño de letra, en %
 PAUSA_GUARDADO = 2000  # milisegundos sin escribir antes del guardado automático
 PAUSA_INDICE = 500  # milisegundos sin escribir antes de rehacer el índice
+# Lo que al abrirse puede ejecutar o instalar algo: un enlace nunca lo lanza
+EXTENSIONES_EJECUTABLES = {".desktop", ".sh", ".bash", ".zsh", ".fish", ".py", ".pyw", ".pl", ".rb", ".js", ".jar",
+                           ".appimage", ".run", ".bin", ".exe", ".msi", ".bat", ".cmd", ".com", ".ps1", ".vbs",
+                           ".scr", ".rpm", ".deb", ".flatpak", ".flatpakref", ".snap"}
+TIPOS_EJECUTABLES = ("application/x-executable", "application/x-shellscript", "application/x-desktop",
+                     "application/x-ms-dos-executable", "application/x-msdownload")
+# Tipos que se abren en un visor o editor
+TIPOS_DOCUMENTO = ("application/pdf", "text/plain", "image/", "audio/", "video/", "application/rtf",
+                   "application/msword", "application/vnd.oasis.opendocument.",
+                   "application/vnd.openxmlformats-officedocument.")
 REVISION_DISCO = 1500  # milisegundos entre comprobaciones del fichero abierto
 ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
 
@@ -41,6 +53,33 @@ def se_abre(ruta):
     except (OSError, UnicodeDecodeError):
         return False
     return b"\0" not in datos
+
+
+def se_abre_fuera(ruta):
+    """True si un enlace a este fichero se abre en su aplicación: con extensión y no ejecutable."""
+    ruta = ruta.resolve()  # un enlace simbólico se juzga por aquello a lo que apunta
+    if not ruta.is_file() or not ruta.suffix or ruta.suffix.lower() in EXTENSIONES_EJECUTABLES:
+        return False
+    tipo = QMimeDatabase().mimeTypeForFile(str(ruta))
+    if any(tipo.inherits(t) for t in TIPOS_EJECUTABLES):
+        return False
+    return not ruta.stat().st_mode & 0o111 or tipo.name().startswith(TIPOS_DOCUMENTO)
+
+
+def abrir_fuera(ruta):
+    """Abre el fichero en su aplicación por defecto, como el gestor de archivos.
+
+    Qt lo haría a través del portal del escritorio, que puede preguntar la aplicación.
+    """
+    entorno = dict(os.environ)
+    for propia in ("EGL_PLATFORM", "force_s3tc_enable"):  # las del motor web, solo para VisorMD
+        entorno.pop(propia, None)
+    try:
+        subprocess.Popen(["xdg-open", str(ruta)], env=entorno, start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        return False
+    return True
 
 
 def firma_titulos(texto):
@@ -832,6 +871,8 @@ class Ventana(QMainWindow):
             valido = se_abre(destino)
             if valido:
                 QTimer.singleShot(0, lambda: self.seguir_enlace(destino))
+            elif se_abre_fuera(destino):
+                valido = abrir_fuera(destino)
         self.enlaces.anotar(url, valido)
 
     def altura_lectura(self):

@@ -2,6 +2,7 @@
 
 ## Posterior a 1.3.0
 
+- Los enlaces a otros ficheros se abren en su aplicación, salvo los ejecutables.
 - El índice se oculta en los documentos sin títulos.
 - Los enlaces a ficheros de texto sin extensión, como `LICENSE`, se abren en VisorMD.
 
