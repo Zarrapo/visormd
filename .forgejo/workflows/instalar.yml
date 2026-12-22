@@ -1,0 +1,19 @@
+# Instala en un escritorio con ejecutor propio. VISORMD_CLON, definida en el ejecutor,
+# es la copia del repositorio desde la que se instala.
+name: Instalar
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+jobs:
+  instalar:
+    runs-on: escritorio
+    timeout-minutes: 10
+    steps:
+      - run: |
+          set -e
+          cd "$VISORMD_CLON"
+          git fetch "${{ github.server_url }}/${{ github.repository }}.git" "${{ github.ref }}"
+          git merge --ff-only FETCH_HEAD
+          ./instalar.sh --no-asociar
+          echo "Instalado: $(cat "$HOME/.local/share/visormd/app/visormd/revision")"
