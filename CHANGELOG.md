@@ -1,6 +1,6 @@
 # Cambios
 
-## Posterior a 1.4.0
+## 1.4.1
 
 ### Mejoras
 

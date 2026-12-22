@@ -119,6 +119,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `recursos/documentos/`, `recursos/imagenes/` | Documento de sintaxis Markdown del menú e imágenes de ejemplo |
 | `instalar.sh`, `datos/` | Instalación, entrada de menú y plantilla de Dolphin |
 | `tests/`, `.github/workflows/` | Pruebas, y su ejecución automática en GitHub |
+| `.forgejo/workflows/` | Instalación en los escritorios con ejecutor propio, desde Forgejo |
 
 ## Criterios de diseño
 
