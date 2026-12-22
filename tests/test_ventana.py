@@ -99,12 +99,12 @@ class Pruebas(unittest.TestCase):
     def test_alterna_y_recuerda_el_tema(self):
         v = self.nueva()
         sistema = v.tema_sistema()
-        v.boton_tema.click()
+        v.accion_tema.trigger()
         self.assertEqual(v.oscuro, not sistema)
         v.close()
         v = self.nueva()
         self.assertEqual(v.oscuro, not sistema)  # se recuerda
-        v.boton_tema.click()  # de vuelta al del sistema: se deja de guardar
+        v.accion_tema.trigger()  # de vuelta al del sistema: se deja de guardar
         self.assertEqual(v.oscuro, sistema)
         self.assertFalse(v.preferencias.contains("tema"))
 
@@ -335,6 +335,135 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(v.ruta, self.doc.resolve())
         self.assertFalse(v.acciones_recorrido[1].isVisible())  # no forma parte del recorrido
 
+    def test_un_enlace_no_abre_ficheros_ocultos_sin_extension(self):
+        carpeta = Path(self.carpeta.name)
+        (carpeta / ".ssh").mkdir()
+        for nombre in (".bashrc", ".ssh/clave"):
+            (carpeta / nombre).write_text("texto\n", encoding="utf-8")
+        (carpeta / "NOTAS").symlink_to(carpeta / ".bashrc")
+        v = self.nueva()
+        v.poner_modo(False)
+        with mock.patch("visormd.ventana.abrir_fuera") as abrir:
+            for nombre in (".bashrc", ".ssh/clave", "NOTAS"):
+                self.seguir_enlace(v, carpeta / nombre)
+                self.assertEqual(v.ruta, self.doc.resolve(), nombre)
+        abrir.assert_not_called()
+
+    def test_el_menu_reune_las_opciones_y_oculta_las_de_codigo_en_la_vista(self):
+        v = self.nueva()
+        entradas = lambda: [a.text() for a in v.menu.actions() if a.isVisible() and not a.isSeparator()]
+        v.poner_modo(False)
+        self.assertEqual(entradas(), ["Aumentar letra", "Reducir letra", "Letra al 100 %", v.accion_tema.text(),
+                                      "Ayuda", "Sintaxis Markdown", "Acerca de VisorMD"])
+        v.poner_modo(True)
+        for opcion in ("Números de línea", "Ajuste de línea", "Caracteres no imprimibles", "Errores de estructura"):
+            self.assertIn(opcion, entradas())
+
+    def test_buscar_en_el_editor_y_en_la_vista(self):
+        self.doc.write_text("# Programa\n\nUn programa 🙂 y otro PROGRAMA.\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(True)
+        v.botones["buscar"].trigger()
+        b = v.busqueda
+        self.assertTrue(b.isVisible())
+        b.campo.setText("programa")
+        self.assertEqual(b.cuenta.text(), "1 de 3")  # sin distinguir mayúsculas
+        self.assertEqual(len(v.editor.extraSelections()), 3)
+        b.avanzar(-1)
+        self.assertEqual(b.cuenta.text(), "3 de 3")
+        cursor = v.editor.textCursor()
+        cursor.setPosition(cursor.position() + len("PROGRAMA"), cursor.MoveMode.KeepAnchor)
+        self.assertEqual(cursor.selectedText(), "PROGRAMA")  # el emoji no desplaza la marca
+        self.assertFalse(v.editor.document().isModified())
+        v.poner_modo(False)
+        esperar(1.0)
+        self.assertEqual(b.cuenta.text(), "1 de 3")
+
+        def marcadas():
+            r = []
+            v.vista.page().runJavaScript("JSON.stringify(['actual','otras'].map(n => Array.from(CSS.highlights.get(n) || [], "
+                                         "x => x.toString())))", 0, r.append)
+            esperar(0.3)
+            return json.loads(r[0])
+
+        self.assertEqual(marcadas(), [["Programa"], ["programa", "PROGRAMA"]])
+        b.avanzar(1)
+        esperar(0.5)
+        self.assertEqual(b.cuenta.text(), "2 de 3")
+        lupa = v.botones["buscar"]
+        self.assertTrue(lupa.isChecked())
+        b.escape.trigger()
+        self.assertFalse(lupa.isChecked())
+        self.assertEqual(marcadas(), [[], []])
+        self.assertFalse(b.isVisible())
+        self.assertFalse(b.escape.isEnabled())
+        self.assertEqual(v.editor.extraSelections(), [])
+        lupa.trigger()
+        self.assertTrue(b.isVisible() and lupa.isChecked())
+        lupa.trigger()  # la lupa también la cierra
+        self.assertFalse(b.isVisible() or lupa.isChecked())
+        lupa.trigger()
+        v.abrir(self.doc)  # otro documento: la búsqueda se cierra
+        self.assertFalse(b.isVisible() or lupa.isChecked())
+
+    def test_la_franja_de_busqueda_no_tapa_la_coincidencia(self):
+        self.doc.write_text("# Uno\n\n" + "párrafo\n\n" * 100 + "el final\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(True)
+        v.botones["buscar"].trigger()
+        b = v.busqueda
+        b.campo.setText("final")
+        esperar(0.3)
+        pie = v.editor.viewport().mapTo(v, v.editor.cursorRect().bottomLeft()).y()
+        self.assertLess(pie, b.mapTo(v, b.rect().topLeft()).y())
+        v.poner_modo(False)
+        esperar(1.5)
+        r = []
+        v.vista.page().runJavaScript("JSON.stringify([hallados[0].getBoundingClientRect().bottom, innerHeight])", 0, r.append)
+        esperar(0.3)
+        abajo, alto = json.loads(r[0])
+        self.assertLess(abajo, alto - b.height())
+        b.cerrar()
+        self.assertEqual(v.editor.aire_abajo, 0)
+
+    def test_la_ayuda_se_lee_en_la_aplicacion_y_atras_devuelve_al_documento(self):
+        self.doc.write_text("# Uno\n\n" + "párrafo\n\n" * 100, encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(True)
+        cursor = v.editor.textCursor()
+        cursor.setPosition(200)
+        v.editor.setTextCursor(cursor)
+        v.abrir_ayuda()
+        esperar(1.0)
+        self.assertEqual(v.ruta.name, "AYUDA.md")
+        self.assertFalse(v.modo.isChecked())
+        self.assertFalse(v.modo.isEnabled() or v.botones["codigo"].isEnabled())
+        v.modo.trigger()  # Ctrl+E no hace nada en la ayuda
+        self.assertFalse(v.modo.isChecked())
+        self.assertTrue(v.editor.isReadOnly())
+        v.botones["atras"].trigger()
+        esperar(1.0)
+        self.assertEqual(v.ruta, self.doc.resolve())
+        self.assertTrue(v.modo.isEnabled())
+        self.assertFalse(v.editor.isReadOnly())
+        v.poner_modo(True)
+        self.assertEqual(v.editor.textCursor().position(), 200)
+
+    def test_la_sintaxis_se_lee_como_la_ayuda(self):
+        v = self.nueva()
+        v.botones["sintaxis"].trigger()
+        esperar(1.0)
+        self.assertEqual(v.ruta.name, "sintaxis.md")
+        self.assertFalse(v.modo.isEnabled())
+        self.assertTrue(v.editor.isReadOnly())
+        v.botones["ayuda"].trigger()
+        v.botones["atras"].trigger()
+        self.assertEqual(v.ruta.name, "sintaxis.md")
+        self.assertTrue(v.editor.isReadOnly())
+        v.botones["atras"].trigger()
+        self.assertEqual(v.ruta, self.doc.resolve())
+        self.assertTrue(v.modo.isEnabled())
+
     def test_atras_y_adelante_muestran_su_destino(self):
         otro = Path(self.carpeta.name, "otro.md")
         otro.write_text("# Otro\n", encoding="utf-8")
@@ -388,13 +517,13 @@ class Pruebas(unittest.TestCase):
     def test_las_marcas_solo_estan_en_codigo_y_no_modifican_el_documento(self):
         v = self.nueva()
         v.poner_modo(False)
-        self.assertFalse(v.accion_marcas.isVisible())
+        self.assertFalse(v.marcas.isVisible())
         selector = v.botones["ver"].parentWidget()
         antes = selector.x()
         v.poner_modo(True)
         app.processEvents()
         self.assertEqual(selector.x(), antes)  # el botón nuevo no lo desplaza
-        self.assertTrue(v.accion_marcas.isVisible())
+        self.assertTrue(v.marcas.isVisible())
         v.marcas.trigger()
         self.assertTrue(v.editor.document().defaultTextOption().flags())
         esperar(0.3)  # el coloreado de los espacios llega después
@@ -533,7 +662,7 @@ class Pruebas(unittest.TestCase):
         causas = [i.data(0, ROL_AVISO) for i in items]
         self.assertEqual(causas, [[], ["Falta el nivel 2"], ["Bloque de código sin cerrar"], [], ["Título vacío"]])
         self.assertFalse(v.ver_errores())  # desactivado por defecto
-        v.errores.click()
+        v.errores.trigger()
         self.assertTrue(v.ver_errores())
         self.assertEqual(items[1].toolTip(0), "Falta el nivel 2")
         v.ir_a("d")
@@ -543,7 +672,7 @@ class Pruebas(unittest.TestCase):
         app.processEvents()
         self.assertFalse(v.errores.isVisible())
         v.poner_modo(True)
-        v.errores.click()
+        v.errores.trigger()
         v.poner_modo(False)
 
     def test_el_ajuste_de_linea_viene_activado_y_se_recuerda(self):
@@ -554,13 +683,13 @@ class Pruebas(unittest.TestCase):
         barra = v.editor.horizontalScrollBar()
         self.assertTrue(v.ajuste.isChecked())
         self.assertEqual(barra.maximum(), 0)
-        v.ajuste.click()
+        v.ajuste.trigger()
         app.processEvents()
         self.assertGreater(barra.maximum(), 0)
         v.close()
         v = self.nueva()
         self.assertFalse(v.ajuste.isChecked())
-        v.ajuste.click()
+        v.ajuste.trigger()
         v.poner_modo(False)
         v.close()
 
@@ -590,9 +719,9 @@ class Pruebas(unittest.TestCase):
         letra = lambda v: (v.editor.font().pointSizeF(), v.titulos[0][1].font(0).pointSizeF())
         antes = letra(v)
         for _ in range(10):
-            v.botones["mas"].click()
+            v.aumentar.trigger()
         self.assertEqual(v.escala, 150)
-        self.assertFalse(v.botones["mas"].isEnabled())
+        self.assertFalse(v.aumentar.isEnabled())
         self.assertGreater(letra(v)[0], antes[0])
         self.assertGreater(letra(v)[1], antes[1])
         v.close()
@@ -602,7 +731,7 @@ class Pruebas(unittest.TestCase):
         for _ in range(10):
             v.ampliar(-1)
         self.assertEqual(v.escala, 80)
-        self.assertFalse(v.botones["menos"].isEnabled())
+        self.assertFalse(v.reducir.isEnabled())
 
         class Rueda:  # Ctrl + rueda hacia arriba
             type = lambda self: QEvent.Type.Wheel
@@ -622,7 +751,7 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(cuadro.findChild(QLabel, "version").text(), f"Versión {__version__} ({commit})<br>{fecha}")
         self.assertIn("https://github.com/Zarrapo/visormd", cuadro.findChild(QLabel, "repositorio").text())
         self.assertIn("/blob/main/LICENSE", cuadro.findChild(QLabel, "licencia").text())
-        self.assertIn("/blob/main/AYUDA.md", cuadro.findChild(QLabel, "ayuda").text())
+        self.assertIsNone(cuadro.findChild(QLabel, "ayuda"))  # la ayuda está en el menú
         cuadro.close()
 
     def test_en_la_vista_guardar_solo_aparece_con_cambios_pendientes(self):

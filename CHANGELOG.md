@@ -2,9 +2,26 @@
 
 ## Posterior a 1.3.0
 
+### Mejoras
+
+- Markdown de GitHub: listas y tablas sin línea en blanco, listas anidadas con dos
+  espacios, tareas, tachado, direcciones sueltas, notas al pie, alertas y salto de
+  línea con `\`.
+- Los bloques de código dentro de listas, citas y alertas se muestran en su caja,
+  con botón de copiar.
+- Los enlaces a apartados conservan las tildes (`#más-información`).
+- Ayuda dentro de la aplicación (`F1`), de solo lectura, e iconos en el menú.
+- «Sintaxis Markdown» en el menú: cómo se escribe cada elemento y cómo se ve.
+- Búsqueda de texto en la vista y en el editor (`Ctrl+F`).
+- Menú de tres puntos con el tamaño de letra, el tema, las opciones del modo código y «Acerca de».
+- Un enlace no abre ficheros ocultos sin extensión.
 - Los enlaces a otros ficheros se abren en su aplicación, salvo los ejecutables.
 - El índice se oculta en los documentos sin títulos.
 - Los enlaces a ficheros de texto sin extensión, como `LICENSE`, se abren en VisorMD.
+
+### Correcciones
+
+- La cita que sigue a una alerta se muestra aparte y no dentro de ella.
 
 ## 1.3.0
 

@@ -13,23 +13,30 @@ TRAZOS = {
     "indice": '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
     "atras": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "adelante": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "buscar": '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    "menu": '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></g>',
+    # Entradas del menú
+    "mas": '<path d="M3 19L8.5 5 14 19M5 14h7M16 12h6M19 9v6"/>',
+    "menos": '<path d="M3 19L8.5 5 14 19M5 14h7M16 12h6"/>',
+    "normal": '<path d="M4 19L10 5l6 14M6 14h8M19 11v8"/>',
+    "numeros": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M5.5 7.5h1M5.5 12h1M5.5 16.5h1M12 8h6M12 12h6M12 16h4"/>',
+    "ajuste": '<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15.5 15.5L13 18l2.5 2.5M4 18h5"/>',
+    "marcas": '<path d="M13 4v16M17.5 4v16M19.5 4H9.5a4.5 4.5 0 0 0 0 9H13"/>',
+    "errores": '<path d="M4 6h11M8 12h7M12 18h3M20 6v7M20 17.5h.01"/>',
+    "sol": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
+    "luna": '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+    "ayuda": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+    "sintaxis": '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5.5 15V9l3 3.5 3-3.5v6M17 9v6M14.5 12.5L17 15l2.5-2.5"/>',
+    "acerca": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
     "abrir": '<path d="M3 7a2 2 0 0 1 2-2h4l2.5 2.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "guardar": '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
     "ver": '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     "codigo": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
     "copiar": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"/>',
     "pegar": '<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
-    "errores": '<path d="M4 6h11M8 12h7M12 18h3M20 6v7M20 17.5h.01"/>',
-    "ajuste": '<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15.5 15.5L13 18l2.5 2.5M4 18h5"/>',
     "deshacer": '<path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     "rehacer": '<path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
-    "menos": '<path d="M3 19L8.5 5 14 19M5 14h7M16 12h6"/>',
-    "mas": '<path d="M3 19L8.5 5 14 19M5 14h7M16 12h6M19 9v6"/>',
     "seleccionar": '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M11 4h2M11 20h2M4 11v2M20 11v2M8.5 9.5h7M8.5 12h7M8.5 14.5h7"/>',
-    "sol": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
-    "luna": '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
-    "marcas": '<path d="M13 4v16M17.5 4v16M19.5 4H9.5a4.5 4.5 0 0 0 0 9H13"/>',
-    "numeros": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M5.5 7.5h1M5.5 12h1M5.5 16.5h1M12 8h6M12 12h6M12 16h4"/>',
     "automatico": '<circle cx="12" cy="12" r="9"/><path d="M8.5 16L12 7.5 15.5 16M9.8 13h4.4"/>',
     "hecho": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 }
@@ -39,7 +46,7 @@ def icono(nombre, oscuro=True, aviso=False):
     """Icono de la barra; con «aviso», lleva un punto ámbar en la esquina."""
     color = "#3fa45b" if nombre == "hecho" else "#e2e3e6" if oscuro else "#3c3e43"
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" '
-           f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{TRAZOS[nombre]}</svg>')
+           f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{TRAZOS[nombre].replace("currentColor", color)}</svg>')
     imagen = QPixmap(48, 48)
     imagen.fill(Qt.GlobalColor.transparent)
     pintor = QPainter(imagen)

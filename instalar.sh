@@ -163,6 +163,7 @@ instalar() {
     mkdir -p "$destino/app/visormd" "$(dirname "$orden")" "$(dirname "$menu")" "$(dirname "$icono")"
     rm -f "$destino/app/visormd/"*.py "$destino/app/visormd/revision"
     cp "$origen/src/visormd/"*.py "$origen/src/visormd/"*.svg "$destino/app/visormd/"
+    cp "$origen/AYUDA.md" "$origen/recursos/documentos/sintaxis.md" "$destino/app/visormd/"
     # Commit instalado, que muestra «Acerca de». Sin Git no se anota
     if [ -e "$origen/.git" ]; then
         git -C "$origen" log -1 --format='%h %cs' >"$destino/app/visormd/revision" 2>/dev/null || true

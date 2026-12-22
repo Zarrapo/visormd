@@ -1,4 +1,4 @@
-"""Cuadro «Acerca de»: versión, ayuda, licencia y repositorio."""
+"""Cuadro «Acerca de»: versión, licencia y repositorio."""
 
 from . import __version__
 from .qt import QDialog, QLabel, Qt, QVBoxLayout
@@ -24,7 +24,6 @@ class Acerca(QDialog):
         version = f"Versión {__version__}" + (f" ({commit})<br>{fecha}" if commit else "")
         for nombre, texto in (("nombre", "VisorMD"),
                               ("version", version),
-                              ("ayuda", vinculo("/blob/main/AYUDA.md", "Ayuda")),
                               ("licencia", vinculo("/blob/main/LICENSE", "Licencia MIT")),
                               ("repositorio", vinculo("", REPOSITORIO))):
             etiqueta = QLabel(texto, objectName=nombre)

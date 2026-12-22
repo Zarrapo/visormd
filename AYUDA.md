@@ -15,19 +15,35 @@ solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pen
 | Guardar | Guarda; el punto ámbar indica cambios pendientes | `Ctrl+S` |
 | `A` | Guardado automático | |
 | Deshacer, rehacer | Historial del documento abierto | `Ctrl+Z`, `Ctrl+Mayús+Z` |
-| Errores de estructura | Marca en el índice los errores de los títulos y bloques | |
-| Números de línea | Numera las líneas | `F11` |
-| `¶` | Muestra espacios, tabuladores y finales de línea | `Ctrl+F10` |
-| Ajuste de línea | Parte las líneas largas | |
 | Copiar | La selección o, sin ella, el documento | `Ctrl+C` |
 | Pegar | Inserta en el cursor | `Ctrl+V` |
 | Seleccionar todo | Selecciona el documento | `Ctrl+A` |
 | Vista, código | Cambia de modo | `Ctrl+E` |
-| `A−`, `A+` | Tamaño de letra, del 80 al 150 % | `Ctrl+-`, `Ctrl++` |
-| Tema | Claro u oscuro | |
+| Buscar | Abre o cierra la búsqueda; marcado mientras está abierta | `Ctrl+F` |
+| Menú (tres puntos) | Opciones de la tabla siguiente | |
 
-Otros atajos: `Ctrl+0` restablece el tamaño de letra, `Ctrl` y la rueda lo cambian, y
-`F1` muestra la versión, el commit instalado y los enlaces.
+## Menú
+
+| Entrada | Función | Atajo |
+| --- | --- | --- |
+| Aumentar y reducir letra | Tamaño de letra, del 80 al 150 % | `Ctrl++`, `Ctrl+-` |
+| Letra al 100 % | Restablece el tamaño | `Ctrl+0` |
+| Números de línea | Numera las líneas; en modo código | `F11` |
+| Ajuste de línea | Parte las líneas largas; en modo código | |
+| Caracteres no imprimibles | Muestra espacios, tabuladores y finales de línea; en modo código | `Ctrl+F10` |
+| Errores de estructura | Marca en el índice los errores de títulos y bloques; en modo código | |
+| Tema claro u oscuro | Cambia el tema | |
+| Ayuda | Este documento, de solo lectura; «Atrás» devuelve al anterior | `F1` |
+| Sintaxis Markdown | Cómo se escribe cada elemento y cómo se ve; de solo lectura | |
+| Acerca de VisorMD | Versión, commit instalado y enlaces | |
+
+`Ctrl` y la rueda también cambian el tamaño de letra.
+
+## Búsqueda
+
+`Intro` y `Mayús+Intro` recorren las coincidencias. La franja se cierra con `Esc`,
+con ✕ o con el botón Buscar. No
+distingue mayúsculas y no reemplaza texto.
 
 ## Índice
 
@@ -47,7 +63,7 @@ activados, un punto ámbar señala:
 - Cada bloque de código tiene un icono para copiar su contenido.
 - El menú contextual copia la selección o la dirección de un enlace.
 - Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se
-  abren en VisorMD; los web, de correo y a otros ficheros, en el programa del sistema.
+  abren en VisorMD, salvo los ocultos; los web, de correo y a otros ficheros, en el programa del sistema.
 - Por seguridad, un enlace no abre lanzadores, scripts, programas ni paquetes. Los
   ficheros con permiso de ejecución solo se abren si son PDF, imágenes, audio, vídeo,
   documentos de ofimática o texto.
@@ -69,10 +85,16 @@ activados, un punto ámbar señala:
 
 ## Markdown
 
-VisorMD usa el dialecto de `python-markdown`, con diferencias respecto a GitHub:
+VisorMD admite lo más habitual de GitHub:
 
-- Un salto de línea dentro de un párrafo requiere dos espacios al final de la línea.
-  En modo código, `¶` lo señala con `↵`.
-- Las listas y las tablas requieren una línea en blanco antes.
-- Las listas anidadas se sangran cuatro espacios.
-- No hay texto tachado ni listas de tareas.
+- Listas y tablas sin línea en blanco delante, y listas anidadas con dos espacios.
+- Listas de tareas (`- [x]`), texto `~~tachado~~` y direcciones escritas sin formato.
+- Notas al pie (`[^1]`), que se reúnen al final del documento.
+- Alertas: `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` y `[!CAUTION]` al
+  comienzo de una cita.
+- Enlaces a un apartado con el título en minúsculas y con guiones, tildes incluidas
+  (`#más-información`).
+- Bloques de código dentro de listas, citas y alertas, con su botón de copiar.
+- Salto de línea con dos espacios o `\` al final; en modo código, `¶` lo señala con `↵`.
+
+No admite diagramas, fórmulas, coloreado del código ni emojis por nombre.

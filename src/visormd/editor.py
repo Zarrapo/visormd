@@ -35,6 +35,7 @@ class Editor(QPlainTextEdit):
         super().__init__(**kwargs)
         self.marcas = False
         self.oscuro = True
+        self.aire_abajo = 0  # lo que ocupa la franja de búsqueda
         self.saltos = None  # se calcula al pintar y se descarta al cambiar el texto
         self.textChanged.connect(self.olvidar_saltos)
         self.espacios = Espacios(self)  # sin documento mientras no se piden las marcas
@@ -61,18 +62,22 @@ class Editor(QPlainTextEdit):
             self.espacios.rehighlight()
         self.numeros.update()
 
+    def reservar_abajo(self, alto):
+        self.aire_abajo = alto
+        self.ajustar_margenes()
+
     def ancho_numeros(self):
         cifras = max(len(str(self.blockCount())), 2)
         return self.fontMetrics().horizontalAdvance("9" * cifras) + 16 if self.con_numeros else 0
 
     def ajustar_margenes(self):
-        self.setViewportMargins(AIRE_LADOS + self.ancho_numeros(), AIRE_ARRIBA, AIRE_LADOS, 0)
+        self.setViewportMargins(AIRE_LADOS + self.ancho_numeros(), AIRE_ARRIBA, AIRE_LADOS, self.aire_abajo)
         self.colocar_numeros()
 
     def colocar_numeros(self):
         borde = self.contentsRect()
         self.numeros.setGeometry(borde.left(), borde.top() + AIRE_ARRIBA, self.ancho_numeros(),
-                                 borde.height() - AIRE_ARRIBA)
+                                 borde.height() - AIRE_ARRIBA - self.aire_abajo)
 
     def resizeEvent(self, evento):
         super().resizeEvent(evento)

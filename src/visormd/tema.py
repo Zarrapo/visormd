@@ -14,7 +14,7 @@ OSCURO = {
     "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
     "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
     "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark", "barra": "#9f9f9f", "barra_fondo": "#2c2c2c",
-    "tema": "oscuro", "visitado": "#b794f6", "tenue": "#5c6068", "enlace": "#7aa8f0", "marca": "#d9a04a",
+    "tema": "oscuro", "hallado": "#6b5330", "actual_texto": "#000000", "visitado": "#b794f6", "tenue": "#5c6068", "enlace": "#7aa8f0", "marca": "#d9a04a",
 }
 
 CLARO = {
@@ -26,7 +26,7 @@ CLARO = {
     "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
     "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
     "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light", "barra": "#8b8b8b", "barra_fondo": "#fcfcfc",
-    "tema": "claro", "visitado": "#7b3fb0", "tenue": "#b4b8c0", "enlace": "#1f5fbf", "marca": "#b4761f",
+    "tema": "claro", "hallado": "#f1dfbf", "actual_texto": "#ffffff", "visitado": "#7b3fb0", "tenue": "#b4b8c0", "enlace": "#1f5fbf", "marca": "#b4761f",
 }
 
 # Barra, índice y editor
@@ -36,6 +36,19 @@ QToolBar#barra { border-bottom: 1px solid $linea; padding: 4px; spacing: 4px; }
 QToolBar#barra QToolButton { color: $texto; border: 0; border-radius: 6px; padding: 5px 9px; }
 QToolBar#barra QToolButton:hover { background: $boton_hover; }
 QToolBar#barra QToolButton:checked { background: $boton_marcado; }
+QToolBar#barra QToolButton::menu-indicator { image: none; }
+QMenu#menu { background: $segmento; color: $texto; border: 1px solid $borde; padding: 5px; }
+QMenu#menu::item { padding: 8px 24px 8px 22px; border-radius: 5px; }
+QMenu#menu::icon { left: 12px; padding: 4px; }
+QMenu#menu::icon:checked { background: $boton_marcado; border: 0; border-radius: 5px; }
+QMenu#menu::item:selected { background: $boton_marcado; }
+QMenu#menu::item:disabled { color: $indice3; }
+QMenu#menu::separator { height: 1px; background: $linea; margin: 4px 6px; }
+QFrame#busqueda { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
+QFrame#busqueda QLabel { color: $texto; }
+QFrame#busqueda QLineEdit { background: $fondo; color: $texto; border: 0; border-radius: 5px; padding: 4px 8px; }
+QFrame#busqueda QToolButton { color: $texto; border: 0; border-radius: 5px; padding: 3px 7px; }
+QFrame#busqueda QToolButton:hover { background: $boton_hover; }
 QWidget#segmento { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
 QTreeWidget#indice { outline: 0; show-decoration-selected: 0; }
 QTreeWidget#indice::item { padding: 2px 8px; margin: 1px 8px 1px 0; border: 0; border-radius: 6px; }
@@ -83,6 +96,15 @@ h1 { color: $item_texto; } h2 { color: $indice2; } h3, h4, h5, h6 { color: $indi
 body > :first-child { margin-top: 0; }
 h1, h2, h3, h4, h5, h6 { scroll-margin-top: 16px; }
 a { color: $enlace; text-decoration: none; } a:hover { text-decoration: underline; }
+::highlight(otras) { background-color: $hallado; color: $texto; }
+::highlight(actual) { background-color: $marca; color: $actual_texto; }
+del { color: $cita; }
+li.tarea { list-style: none; } li.tarea input { margin: 0 .5em 0 -1.4em; }
+blockquote.alerta { border-left-color: var(--alerta); color: inherit; }
+blockquote.alerta .titulo { color: var(--alerta); font-weight: 600; margin-bottom: .3em; }
+.nota { --alerta: #4f8ff7; } .consejo { --alerta: #3fa45b; } .importante { --alerta: #9a6ee8; }
+.aviso { --alerta: #c9922e; } .precaucion { --alerta: #e0605e; }
+.footnote { font-size: .9em; color: $cita; }
 a.usado { color: $visitado; } a.roto { color: $marca; text-decoration: underline; }
 hr { border: 0; border-top: 1px solid $linea; margin: 36px 6px; }
 img { max-width: 100%; }

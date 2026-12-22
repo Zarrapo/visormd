@@ -7,8 +7,10 @@
 | ![Documento en modo vista, con el índice a la izquierda](recursos/capturas/vista.png) | ![El mismo documento en modo código](recursos/capturas/codigo.png) |
 
 - Tablas cuidadas y bloques de código con botones de edición.
+- Lo más habitual del Markdown de GitHub: tareas, tachado, alertas y notas al pie.
 - Índice lateral para saltar a cada título, al leer y al editar.
 - Navegación entre documentos enlazados, con atrás y adelante.
+- Búsqueda de texto en la vista y en el editor.
 - Edición en el mismo programa, con guardado automático opcional, números de línea
   y caracteres no imprimibles.
 - Tema claro y oscuro.
@@ -39,7 +41,13 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   recuperan la posición de lectura. Al pasar el ratón por un enlace, o por esos
   botones, se muestra el destino. Los enlaces pulsados cambian de color, y los rotos
   se distinguen.
-- **Errores de estructura:** botón opcional que señala en el índice, con un punto
+- **Búsqueda:** franja al pie del documento que resalta las coincidencias y las recorre,
+  sin distinguir mayúsculas.
+- **Menú:** el botón de tres puntos reúne el tamaño de letra, el tema, las opciones del
+  modo código, la ayuda, la sintaxis Markdown y «Acerca de». La ayuda y la sintaxis se
+  leen en la propia aplicación, sin
+  posibilidad de editarlas, y «Atrás» devuelve al documento anterior.
+- **Errores de estructura:** opción del menú que señala en el índice, con un punto
   ámbar, los saltos de nivel, los títulos vacíos y los bloques de código sin cerrar.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
   seleccionar y copiar la dirección de un enlace.
@@ -47,7 +55,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   caracteres no imprimibles (con `↵` en los saltos de línea de Markdown) y ajuste de
   línea.
 - **Tamaño de letra:** del 80 al 150 % en la vista, el editor y el índice, con los
-  botones `A−` y `A+` o `Ctrl` y la rueda.
+  menú, los atajos o `Ctrl` y la rueda.
 - **Guardado:** punto en el botón de guardar mientras hay cambios pendientes (en modo
   vista, el botón solo aparece entonces) y confirmación antes de sobrescribir un fichero modificado por otro programa.
   Guardado automático opcional (botón `A`, junto al de guardar): tras dos segundos sin
@@ -63,6 +71,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 | Acción | Atajo |
 | --- | --- |
 | Abrir | `Ctrl+O` |
+| Buscar, siguiente, anterior y cerrar | `Ctrl+F`, `Intro`, `Mayús+Intro`, `Esc` |
 | Guardar | `Ctrl+S` |
 | Deshacer y rehacer | `Ctrl+Z`, `Ctrl+Mayús+Z` |
 | Alternar vista y código | `Ctrl+E` |
@@ -71,7 +80,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 | Mostrar u ocultar el índice | `Ctrl+I` |
 | Caracteres no imprimibles | `Ctrl+F10` |
 | Números de línea | `F11` |
-| Acerca de VisorMD | `F1` |
+| Ayuda | `F1` |
 
 ```bash
 visormd documento.md
@@ -90,14 +99,17 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/__main__.py` | Arranque |
 | `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
 | `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
+| `src/visormd/github.py` | Ampliaciones del conversor para el Markdown de GitHub |
 | `src/visormd/editor.py` | Editor, números de línea y caracteres no imprimibles |
 | `src/visormd/acerca.py`, `revision.py` | Cuadro «Acerca de» y commit instalado |
+| `src/visormd/buscar.py` | Búsqueda en la vista y en el editor |
 | `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |
 | `src/visormd/indice.py` | Sangrado y marcas de error del índice |
 | `src/visormd/enlaces.py` | Enlaces usados y rotos, y destino al pasar el ratón |
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |
 | `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |
+| `recursos/documentos/` | Documento de sintaxis Markdown del menú |
 | `instalar.sh`, `datos/` | Instalación, entrada de menú y plantilla de Dolphin |
 | `tests/` | Pruebas |
 
@@ -106,7 +118,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 - El documento no ejecuta código: la política de contenido solo admite estilos e
   imágenes, y la vista no navega fuera del propio documento.
 - Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se
-  abren en VisorMD; los web, de correo y a otros ficheros, en el programa del sistema.
+  abren en VisorMD, salvo los ocultos; los web, de correo y a otros ficheros, en el programa del sistema.
 - Un enlace no abre ficheros que puedan ejecutar o instalar algo: lanzadores, scripts,
   programas y paquetes. Los ficheros con permiso de ejecución solo se abren si son
   PDF, imágenes, audio, vídeo, documentos de ofimática o texto.
@@ -117,9 +129,8 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 
 ## Limitaciones
 
-- Dialecto de `python-markdown` (tablas, bloques de código, listas estrictas e
-  índice), no CommonMark ni GitHub: sin tachado, listas de tareas ni salto con
-  barra invertida.
+- El conversor es `python-markdown`, no CommonMark: cubre lo más habitual de GitHub,
+  sin diagramas, fórmulas, coloreado del código ni emojis por nombre.
 - Solo ficheros UTF-8.
 
 ## Desarrollo

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .acerca import Acerca
 from .aviso import Aviso
+from .buscar import Busqueda
 from .conversor import convertir, lineas_titulos, vallas_abiertas
 from .editor import Editor
 from .enlaces import Enlaces
@@ -21,6 +22,16 @@ from .qt import (QAction, QApplication, QEvent, QColor, QDesktopServices, QFileD
                  QWebEngineView, QWidget)
 from .tema import colores, css, estilo
 
+
+
+def incluido(nombre, en_repositorio):
+    """Un documento de VisorMD: junto al programa instalado o en su sitio del repositorio."""
+    junto = Path(__file__).with_name(nombre)
+    return next((r for r in (junto, Path(__file__).parents[2] / en_repositorio) if r.is_file()), junto).resolve()
+
+
+AYUDA = incluido("AYUDA.md", "AYUDA.md")
+SINTAXIS = incluido("sintaxis.md", "recursos/documentos/sintaxis.md")
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
 LETRA_EDITOR = 11  # puntos, al 100 %
@@ -41,12 +52,23 @@ REVISION_DISCO = 1500  # milisegundos entre comprobaciones del fichero abierto
 ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
 
 
-def se_abre(ruta):
-    """True si un enlace a este fichero se abre aquí: Markdown, o texto sin extensión (LICENSE)."""
+def oculto(ruta, carpeta):
+    """True si el fichero, o alguna carpeta del camino desde el documento, está oculto."""
+    camino = os.path.relpath(ruta.resolve(), carpeta.resolve())  # sigue los enlaces simbólicos
+    return any(parte.startswith(".") and parte not in (".", "..") for parte in Path(camino).parts)
+
+
+def se_abre(ruta, carpeta):
+    """True si un enlace a este fichero se abre aquí: Markdown, o texto sin extensión (LICENSE).
+
+    Sin extensión no se abren los ocultos: un documento ajeno podría apuntar a la configuración.
+    """
     if not ruta.is_file():
         return False
     if ruta.suffix:
         return ruta.suffix.lower() in EXTENSIONES_MD
+    if oculto(ruta, carpeta):
+        return False
     try:
         datos = ruta.read_bytes()
         datos.decode("utf-8")
@@ -188,6 +210,8 @@ class Ventana(QMainWindow):
         self.accion(barra, "Abrir", "abrir", QKeySequence.StandardKey.Open, self.elegir)
         # Atrás y adelante entre documentos enlazados: solo en la vista y si hay recorrido
         self.anteriores, self.siguientes = [], []  # (ruta, altura de lectura)
+        self.cursores = {}  # dónde estaba el editor en cada documento del recorrido
+        self.ayuda_abierta = False  # abierta como ayuda, no como un fichero cualquiera
         self.botones_recorrido, self.sobre = {}, None  # el que está bajo el puntero
         self.alturas = {}  # dónde se dejó cada documento del recorrido
         hueco = QWidget()
@@ -313,74 +337,69 @@ class Ventana(QMainWindow):
             edicion.style().polish(edicion)
 
         self.modo.toggled.connect(encajar)
-        hueco_copia = separar(accion_copiar)
 
-        # Caracteres no imprimibles: solo tiene sentido en modo código
-        boton = self.boton("marcas", "Caracteres no imprimibles (Ctrl+F10)", lambda: self.marcas.trigger())
-        boton.setCheckable(True)
-        self.marcas = QAction("Caracteres no imprimibles", self, checkable=True)
-        self.marcas.setShortcut(QKeySequence("Ctrl+F10"))
+        # Menú de tres puntos: opciones que no necesitan estar siempre a la vista
+        self.marcas = self.opcion("Caracteres no imprimibles", "Ctrl+F10")
         self.marcas.toggled.connect(self.ver_marcas)
-        self.marcas.toggled.connect(boton.setChecked)
-        self.addAction(self.marcas)
-        self.accion_marcas = barra.insertWidget(hueco_copia, boton)
-
-        self.ajuste = self.boton("ajuste", "Ajuste de línea", lambda: None)
-        self.ajuste.setCheckable(True)
+        self.ajuste = self.opcion("Ajuste de línea")
         self.ajuste.setChecked(True)
-        accion_ajuste = barra.insertWidget(hueco_copia, self.ajuste)
         self.ajuste.toggled.connect(self.ver_ajuste)
-        self.modo.toggled.connect(accion_ajuste.setVisible)
-        self.modo.toggled.connect(self.accion_marcas.setVisible)
-        self.modo.toggled.connect(self.marcas.setEnabled)
-
-        boton_numeros = self.boton("numeros", "Números de línea (F11)", lambda: self.numeros.trigger())
-        boton_numeros.setCheckable(True)
-        self.numeros = QAction("Números de línea", self, checkable=True)
-        self.numeros.setShortcut(QKeySequence("F11"))
+        self.numeros = self.opcion("Números de línea", "F11")
         self.numeros.toggled.connect(self.editor.ver_numeros)
-        self.numeros.toggled.connect(boton_numeros.setChecked)
-        self.addAction(self.numeros)
-        self.accion_numeros = barra.insertWidget(self.accion_marcas, boton_numeros)
-        self.modo.toggled.connect(self.accion_numeros.setVisible)
-        self.modo.toggled.connect(self.numeros.setEnabled)
-
-        self.errores = self.boton("errores", "Errores de estructura", lambda: None)
-        self.errores.setCheckable(True)
-        accion_errores = barra.insertWidget(self.accion_numeros, self.errores)
+        self.errores = self.opcion("Errores de estructura")
         self.errores.toggled.connect(self.avisar_errores)
-        self.modo.toggled.connect(accion_errores.setVisible)
         self.modo.toggled.connect(self.avisar_errores)
+        for accion in (self.numeros, self.ajuste, self.marcas, self.errores):
+            self.modo.toggled.connect(accion.setVisible)  # solo al editar
 
-        # Tamaño de letra: en los dos modos, junto al tema
-        separar_tamano = QWidget()
-        separar_tamano.setFixedWidth(8)
-        barra.addWidget(separar_tamano)
-        tamano = QWidget(objectName="segmento")
-        tamano.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        par_tamano = QHBoxLayout(tamano)
-        par_tamano.setContentsMargins(2, 2, 2, 2)
-        par_tamano.setSpacing(2)
-        par_tamano.addWidget(self.boton("menos", "Reducir letra (Ctrl+-)", lambda: self.ampliar(-1)))
-        par_tamano.addWidget(self.boton("mas", "Aumentar letra (Ctrl++)", lambda: self.ampliar(1)))
-        barra.addWidget(tamano)
-        for atajos, funcion in ((("Ctrl++", "Ctrl+="), lambda: self.ampliar(1)),
-                                (("Ctrl+-",), lambda: self.ampliar(-1)),
-                                (("Ctrl+0",), lambda: self.poner_escala(100))):
-            accion = QAction(self)
-            accion.setShortcuts([QKeySequence(a) for a in atajos])
-            accion.triggered.connect(lambda _=False, f=funcion: f())
-            self.addAction(accion)
-        ayuda = QAction(self)
-        ayuda.setShortcut(QKeySequence("F1"))
-        ayuda.triggered.connect(lambda _=False: self.acerca())
-        self.addAction(ayuda)
+        self.aumentar = self.entrada("Aumentar letra", ("Ctrl++", "Ctrl+="), lambda: self.ampliar(1))
+        self.reducir = self.entrada("Reducir letra", ("Ctrl+-",), lambda: self.ampliar(-1))
+        normal = self.entrada("Letra al 100 %", ("Ctrl+0",), lambda: self.poner_escala(100))
+        self.accion_tema = self.entrada("Tema claro", (), self.alternar_tema)
+        ayuda = self.entrada("Ayuda", ("F1",), self.abrir_ayuda)
+        sintaxis = self.entrada("Sintaxis Markdown", (), lambda: self.abrir_ayuda(SINTAXIS))
+        acerca = self.entrada("Acerca de VisorMD", (), self.acerca)
+        self.botones.update({"mas": self.aumentar, "menos": self.reducir, "normal": normal, "numeros": self.numeros,
+                             "ajuste": self.ajuste, "marcas": self.marcas, "errores": self.errores,
+                             "ayuda": ayuda, "sintaxis": sintaxis, "acerca": acerca})  # para que su icono cambie con el tema
+
+        menu = QMenu(self)
+        menu.setObjectName("menu")
+        for grupo in ((self.aumentar, self.reducir, normal),
+                      (self.numeros, self.ajuste, self.marcas, self.errores),
+                      (self.accion_tema,), (ayuda, sintaxis, acerca)):
+            menu.addActions(grupo)
+            menu.addSeparator()  # los de un grupo oculto se funden
+        separacion = QWidget()
+        separacion.setFixedWidth(8)
+        barra.addWidget(separacion)
+        self.busqueda = Busqueda(self, documento)
+        lupa = QAction(icono("buscar"), "Buscar", self, checkable=True)
+        lupa.setToolTip("Buscar (Ctrl+F)")
+        lupa.triggered.connect(lambda ver: self.busqueda.abrir() if ver else self.busqueda.cerrar())
+        # El atajo va aparte: con la búsqueda abierta vuelve al campo, no la cierra
+        atajo = QAction(self)
+        atajo.setShortcut(QKeySequence(QKeySequence.StandardKey.Find))
+        atajo.triggered.connect(lambda _=False: self.busqueda.abrir())
+        self.addAction(atajo)
+        self.botones["buscar"] = lupa
+        boton_lupa = QToolButton()
+        boton_lupa.setIconSize(QSize(20, 20))
+        boton_lupa.setDefaultAction(lupa)
+        barra.addWidget(boton_lupa)
+        boton_menu = self.boton("menu", "Menú", lambda: None)
+        boton_menu.setObjectName("tres_puntos")
+        boton_menu.setMenu(menu)
+        boton_menu.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        barra.addWidget(boton_menu)
+        self.menu = menu
         # Ctrl + rueda, sobre el texto, el índice o la vista (esta, al cargarse)
         for zona in (self.editor.viewport(), self.indice.viewport()):
             zona.installEventFilter(self)
         self.vista.loadFinished.connect(lambda *_: self.preparar_vista())
-        self.boton_tema = self.boton("sol", "", self.alternar_tema)
-        barra.addWidget(self.boton_tema)
+        self.vista.loadFinished.connect(lambda ok: ok and self.busqueda.repetir())
+        self.modo.toggled.connect(lambda *_: QTimer.singleShot(0, self.busqueda.repetir))
+        self.editor.textChanged.connect(self.busqueda.repetir_al_escribir)
         self.aplicar_tema(self.oscuro)
         QGuiApplication.styleHints().colorSchemeChanged.connect(
             lambda *_: self.aplicar_tema(self.tema_elegido()))
@@ -436,10 +455,12 @@ class Ventana(QMainWindow):
         for nombre, boton in self.botones.items():
             boton.setIcon(icono(nombre, oscuro))
         self.avisar_cambios()
-        self.boton_tema.setIcon(icono("sol" if oscuro else "luna", oscuro))
-        self.boton_tema.setToolTip("Tema claro" if oscuro else "Tema oscuro")
+        self.accion_tema.setText("Tema claro" if oscuro else "Tema oscuro")
+        self.accion_tema.setIcon(icono("sol" if oscuro else "luna", oscuro))
         for _, item in self.titulos:
             self.pintar(item)
+        if hasattr(self, "busqueda"):
+            self.busqueda.repetir()  # las marcas del editor llevan el color del tema
 
     def pintar(self, item):
         """Cuanto más hondo el título en el índice, más apagado su color."""
@@ -457,6 +478,22 @@ class Ventana(QMainWindow):
         accion.triggered.connect(lambda _=False: funcion())
         barra.addAction(accion)
         self.botones[nombre] = accion
+        return accion
+
+    def entrada(self, texto, atajos, funcion):
+        """Entrada del menú con su atajo, que funciona también con el menú cerrado."""
+        accion = QAction(texto, self)
+        accion.setShortcuts([QKeySequence(a) for a in atajos])
+        accion.triggered.connect(lambda _=False: funcion())
+        self.addAction(accion)
+        return accion
+
+    def opcion(self, texto, atajo=""):
+        """Entrada del menú que se activa y desactiva."""
+        accion = QAction(texto, self, checkable=True)
+        if atajo:
+            accion.setShortcut(QKeySequence(atajo))
+        self.addAction(accion)
         return accion
 
     def boton(self, nombre, ayuda, funcion):
@@ -480,8 +517,8 @@ class Ventana(QMainWindow):
     def poner_escala(self, escala):
         """Tamaño de letra de la vista, el editor y el índice."""
         self.escala = max(ESCALA_MINIMA, min(ESCALA_MAXIMA, escala))
-        self.botones["menos"].setEnabled(self.escala > ESCALA_MINIMA)
-        self.botones["mas"].setEnabled(self.escala < ESCALA_MAXIMA)
+        self.reducir.setEnabled(self.escala > ESCALA_MINIMA)
+        self.aumentar.setEnabled(self.escala < ESCALA_MAXIMA)
         self.vista.setZoomFactor(self.escala / 100)
         fuente = self.editor.font()
         fuente.setPointSizeF(LETRA_EDITOR * self.escala / 100)
@@ -851,7 +888,10 @@ class Ventana(QMainWindow):
 
     def abrir(self, ruta):
         """Abre un documento elegido fuera de la vista: empieza un recorrido nuevo."""
-        if self.descartar_cambios() and self.cargar(ruta):
+        if not self.descartar_cambios():
+            return
+        self.ayuda_abierta = False
+        if self.cargar(ruta):
             self.alturas.clear()
             self.anteriores.clear()
             self.siguientes.clear()
@@ -868,12 +908,18 @@ class Ventana(QMainWindow):
             QDesktopServices.openUrl(url)
         elif url.isLocalFile():
             destino = Path(url.toLocalFile())
-            valido = se_abre(destino)
+            valido = se_abre(destino, self.carpeta())
             if valido:
                 QTimer.singleShot(0, lambda: self.seguir_enlace(destino))
             elif se_abre_fuera(destino):
                 valido = abrir_fuera(destino)
         self.enlaces.anotar(url, valido)
+
+    def abrir_ayuda(self, documento=AYUDA):
+        """La ayuda, como un documento enlazado: «Atrás» devuelve al que se estaba leyendo."""
+        self.ayuda_abierta = True
+        if self.ruta != documento:
+            self.seguir_enlace(documento)
 
     def altura_lectura(self):
         return self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página
@@ -920,16 +966,30 @@ class Ventana(QMainWindow):
         except (OSError, UnicodeDecodeError) as error:
             QMessageBox.warning(self, "VisorMD", f"No se puede abrir {ruta}:\n{error}")
             return False
+        if self.ruta:
+            self.cursores[self.ruta] = self.estado_editor()
         self.ruta = ruta.resolve()
         self.mtime = self.ruta.stat().st_mtime_ns
         self.salto = "\r\n" if b"\r\n" in datos else "\n"
+        self.busqueda.cerrar()
         self.editor.setPlainText(texto.replace("\r\n", "\n"))
         self.editor.document().setModified(False)
+        if altura is not None and self.ruta in self.cursores:  # al volver, el editor como estaba
+            posicion, desplazado = self.cursores[self.ruta]
+            cursor = self.editor.textCursor()
+            cursor.setPosition(min(posicion, self.editor.document().characterCount() - 1))
+            self.editor.setTextCursor(cursor)
+            self.editor.verticalScrollBar().setValue(desplazado)
         self.editor_dejado = self.estado_editor()
         self.destino = None
         self.aviso.hide()
+        # Las ayudas son de solo lectura: se muestra en la vista y sin paso al editor
+        solo_lectura = self.ayuda_abierta and self.ruta in (AYUDA, SINTAXIS)
+        self.editor.setReadOnly(solo_lectura)
+        self.modo.setEnabled(not solo_lectura)
+        self.botones["codigo"].setEnabled(not solo_lectura)
         # Un documento vacío se abre para escribir; los demás, en el modo que se recuerda
-        self.fijar_modo(self.codigo_preferido or not texto.strip())
+        self.fijar_modo(not solo_lectura and (self.codigo_preferido or not texto.strip()))
         self.altura_pendiente = altura
         self.mostrar()
         self.indice_para(not self.titulos)
