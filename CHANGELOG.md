@@ -1,22 +1,26 @@
 # Cambios
 
-## Posterior a 1.2.0
+## 1.3.0
 
-- Los enlaces pulsados cambian de color, los rotos se distinguen y al pasar el ratón por ellos, o por atrás y adelante, se muestra el destino.
+### Mejoras
+
 - Botones atrás y adelante en la vista para recorrer los documentos enlazados.
+- Los enlaces pulsados cambian de color y los rotos se distinguen.
+- El destino se muestra al pasar el ratón por un enlace, o por atrás y adelante.
 - Un documento vacío se abre en modo texto y sin índice, también al iniciar sin archivo.
-- La barra de desplazamiento del índice ocupa todo el alto, sin hueco sobre la flecha.
-- Filas del índice más juntas, con los fondos de los elementos separados, y barra de desplazamiento junto a la línea de división.
-- El fondo de los elementos del índice no llega hasta la barra de desplazamiento.
-- La barra de desplazamiento del índice, igual que la del editor y la vista.
-- «Acerca de» indica el commit instalado y su fecha.
-- El instalador instala las bibliotecas también en openSUSE.
-- El instalador ya no muestra avisos de `xdg-mime` y comprueba la asociación de los
-  `.md`.
+- Índice con filas más juntas, fondos separados y la misma barra de desplazamiento que el
+  editor y la vista.
 - En el visor no se muestran los botones de guardado si no hay cambios pendientes.
 - Caracteres no imprimibles en un tono atenuado.
 - Tamaño de letra ajustable, del 80 al 150 %.
-- «Acerca de» con la versión, la ayuda, la licencia y el repositorio (`F1`).
+- «Acerca de» con la versión, el commit instalado, la ayuda, la licencia y el
+  repositorio (`F1`).
+- El instalador instala las bibliotecas también en openSUSE.
+
+### Correcciones
+
+- El instalador ya no muestra avisos de `xdg-mime` y comprueba la asociación de los
+  `.md`.
 
 ## 1.2.0
 
