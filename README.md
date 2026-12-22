@@ -8,6 +8,7 @@
 
 - Tablas cuidadas y bloques de código con botones de edición.
 - Índice lateral para saltar a cada título, al leer y al editar.
+- Navegación entre documentos enlazados, con atrás y adelante.
 - Edición en el mismo programa, con guardado automático opcional, números de línea
   y caracteres no imprimibles.
 - Tema claro y oscuro.
@@ -34,6 +35,10 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   se mantiene el sitio, con precisión de sección.
 - **Índice:** salta a cada título en ambos modos y se actualiza al escribir. El
   sangrado y el color siguen el nivel escrito.
+- **Enlaces:** los botones atrás y adelante recorren los documentos enlazados y
+  recuperan la posición de lectura. Al pasar el ratón por un enlace, o por esos
+  botones, se muestra el destino. Los enlaces pulsados cambian de color, y los rotos
+  se distinguen.
 - **Errores de estructura:** botón opcional que señala en el índice, con un punto
   ámbar, los saltos de nivel, los títulos vacíos y los bloques de código sin cerrar.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
@@ -61,6 +66,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 | Guardar | `Ctrl+S` |
 | Deshacer y rehacer | `Ctrl+Z`, `Ctrl+Mayús+Z` |
 | Alternar vista y código | `Ctrl+E` |
+| Documento anterior y siguiente | `Alt+←`, `Alt+→` |
 | Aumentar, reducir y restablecer la letra | `Ctrl++`, `Ctrl+-`, `Ctrl+0` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
 | Caracteres no imprimibles | `Ctrl+F10` |

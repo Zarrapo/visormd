@@ -11,6 +11,7 @@ solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pen
 | --- | --- | --- |
 | Índice | Muestra u oculta el índice | `Ctrl+I` |
 | Abrir | Abre un documento | `Ctrl+O` |
+| Atrás, adelante | Recorre los documentos enlazados; en modo vista, tras seguir un enlace | `Alt+←`, `Alt+→` |
 | Guardar | Guarda; el punto ámbar indica cambios pendientes | `Ctrl+S` |
 | `A` | Guardado automático | |
 | Deshacer, rehacer | Historial del documento abierto | `Ctrl+Z`, `Ctrl+Mayús+Z` |
@@ -48,10 +49,10 @@ activados, un punto ámbar señala:
 - Tras seguir un enlace a otro `.md`, los botones atrás y adelante (`Alt+←`, `Alt+→`)
   recorren los documentos visitados. Al volver a uno, con los botones o con un enlace,
   se recupera la posición de lectura. Abrir otro archivo vacía el recorrido.
-- Al pasar el ratón por un enlace, o por atrás y adelante, se muestra el destino. Los enlaces pulsados cambian a
-  violeta, y a ámbar los que no llevan a nada: un archivo que no existe o que no es `.md`,
-  o un apartado que no está en el documento. Los enlaces web no se comprueban. Los colores
-  se conservan hasta cerrar la ventana.
+- Al pasar el ratón por un enlace, o por atrás y adelante, se muestra el destino.
+- Los enlaces pulsados cambian a violeta, y a ámbar los que no llevan a nada: un archivo
+  que no existe o que no es `.md`, o un apartado que no está en el documento. Los enlaces
+  web no se comprueban. Los colores se conservan hasta cerrar la ventana.
 
 ## Ficheros
 
