@@ -1,5 +1,6 @@
 """Conversión de Markdown a HTML."""
 
+import functools
 import html
 import re
 
@@ -10,45 +11,67 @@ from .iconos import ICONO_COPIAR
 from .tema import css
 
 
+# Dónde puede empezar un título: con «#», también dentro de una cita o de una lista
+_ALMOHADILLA = re.compile(r"(?:[ \t]*>)*[ \t]*(?:(?:[-*+]|\d+\.)[ \t]+)*#{1,6}[ \t]*")
+_SUBRAYADO = re.compile(r"(?:[ \t]*>)*[ \t]*(?:=+|-+)[ \t]*$")
+
+
+def _candidatas(lineas):
+    """(número de línea, columna de la marca) de lo que podría ser un título."""
+    for n, linea in enumerate(lineas):
+        almohadilla = _ALMOHADILLA.match(linea)
+        if almohadilla:
+            yield n, almohadilla.end()
+        elif linea.strip() and n + 1 < len(lineas) and _SUBRAYADO.match(lineas[n + 1]):
+            yield n, len(linea.rstrip())
+
+
+@functools.lru_cache(maxsize=4)
 def lineas_titulos(texto):
-    """Número de línea (desde 0) de cada título del texto, en orden."""
-    return _recorrer(texto)[0]
+    """Número de línea (desde 0) de cada título, en el orden del índice.
+
+    Decide el propio conversor, para no tener dos criterios: se marca cada línea que podría ser un
+    título y se mira qué marcas acaban dentro de uno.
+    """
+    lineas = texto.split("\n")
+    marcadas = list(lineas)
+    for n, columna in _candidatas(lineas):
+        marcadas[n] = f"{lineas[n][:columna]}\ue000{n}\ue001{lineas[n][columna:]}"
+    cuerpo = _conversor().convert("\n".join(marcadas))
+    halladas = []
+    for titulo in re.findall(r"<h[1-6] id=.*?</h[1-6]>", cuerpo, re.S):
+        marca = re.search("\ue000(\\d+)\ue001", titulo)
+        if marca:
+            halladas.append(int(marca.group(1)))
+    return tuple(halladas)
+
+
+def firma_titulos(texto):
+    """Lo que decide los títulos: comparar esto evita convertir el documento a cada pulsación."""
+    lineas = texto.split("\n")
+    firma = [(lineas[n], lineas[n + 1][:1] if n + 1 < len(lineas) else "") for n, _ in _candidatas(lineas)]
+    # Lo que puede convertir un título en texto, o al revés
+    firma += [linea for linea in lineas if linea.lstrip(" >").startswith(("```", "~~~", "<"))
+              or "-->" in linea]
+    return firma + vallas_abiertas(texto)
 
 
 def vallas_abiertas(texto):
     """Números de línea de los bloques de código que no se cierran."""
-    return _recorrer(texto)[1]
-
-
-def _recorrer(texto):
-    lineas, abiertas, valla, anterior, libre = [], [], None, "", True
-    todas = texto.split("\n")
+    abiertas, valla = [], None
+    todas = [re.sub(r"^(?: {0,3}> ?)+", "", linea) for linea in texto.split("\n")]
     for n, linea in enumerate(todas):
         if valla:
-            if re.sub(r"^(?: {0,3}> ?)+", "", linea).rstrip() == valla:
+            if linea.rstrip() == valla:
                 valla = None
-            anterior = ""
             continue
-        sin_cita = re.sub(r"^(?: {0,3}> ?)+", "", linea)
-        abre = re.match(r"(`{3,}|~{3,})", sin_cita)
+        abre = re.match(r"(`{3,}|~{3,})", linea)
         if abre:
-            if any(re.sub(r"^(?: {0,3}> ?)+", "", otra).rstrip() == abre.group(1) for otra in todas[n + 1:]):
-                valla, anterior, libre = abre.group(1), "", True
-                continue
-            abiertas.append(n)  # sin cierre no es un bloque: lo que sigue se formatea
-        if re.match(r"#{1,6}", sin_cita):
-            lineas.append(n)
-            anterior, libre = "", True
-            continue
-        elif anterior and re.fullmatch(r"(=+|-+) *", sin_cita):
-            lineas.append(n - 1)  # título subrayado
-            anterior, libre = "", True
-            continue
-        else:
-            # Solo la primera línea de un bloque puede ser un título subrayado
-            anterior = sin_cita if sin_cita.strip() and libre else ""
-        libre = not sin_cita.strip()
-    return lineas, abiertas
+            if any(otra.rstrip() == abre.group(1) for otra in todas[n + 1:]):
+                valla = abre.group(1)
+            else:
+                abiertas.append(n)  # sin cierre no es un bloque: lo que sigue se formatea
+    return abiertas
 
 
 def lineas_con_salto(texto):
@@ -81,10 +104,15 @@ def tiene_apartado(texto, ancla):
     return any(html.unescape(v) == ancla for v in re.findall(r'\s(?:id|name)="([^"]*)"', cuerpo))
 
 
+def _conversor():
+    return markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc", "footnotes", GitHub()],
+                             extension_configs={"toc": {"slugify": numeradas()},
+                                                "footnotes": {"BACKLINK_TITLE": "Volver al texto"}})
+
+
 def convertir(texto, oscuro=True):
     """Devuelve (documento HTML, índice de títulos, contenido de cada caja de código)."""
-    md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc", "footnotes", GitHub()],
-                           extension_configs={"toc": {"slugify": numeradas()}, "footnotes": {"BACKLINK_TITLE": "Volver al texto"}})
+    md = _conversor()
     cuerpo = md.convert(texto)
     bloques = []
 

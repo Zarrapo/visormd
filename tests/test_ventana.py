@@ -277,7 +277,7 @@ class Pruebas(unittest.TestCase):
             v.vista.page().runJavaScript(f"document.links[{n}].click()")
             esperar(1.0)
 
-        with mock.patch("visormd.ventana.QDesktopServices.openUrl") as abrir:
+        with mock.patch("visormd.navegacion.QDesktopServices.openUrl") as abrir:
             for n in (1, 2, 3, 4):
                 pulsar(n)
         abrir.assert_called_once()
@@ -305,7 +305,7 @@ class Pruebas(unittest.TestCase):
         v = self.nueva()
         v.poner_modo(False)
         for nombre in ("binario", "foto.png"):
-            with mock.patch("visormd.ventana.abrir_fuera", return_value=True):
+            with mock.patch("visormd.navegacion.abrir_fuera", return_value=True):
                 self.seguir_enlace(v, carpeta / nombre)
             self.assertEqual(v.ruta, self.doc.resolve(), nombre)
         self.seguir_enlace(v, carpeta / "LICENSE")
@@ -314,7 +314,7 @@ class Pruebas(unittest.TestCase):
     def test_los_demas_ficheros_se_abren_en_su_aplicacion_salvo_los_ejecutables(self):
         carpeta = Path(self.carpeta.name)
         for nombre in ("nota.txt", "guion.sh", "lanzador.desktop", "programa.dat", "foto.png",
-                       "informe.pdf"):
+                       "informe.pdf", "macro.xlsm", "desconocido.xyz"):
             (carpeta / nombre).write_text("texto\n", encoding="utf-8")
         (carpeta / "programa.dat").write_bytes(b"\x00\x01\x02\x03")  # ni documento ni texto
         for nombre in ("programa.dat", "nota.txt", "foto.png", "informe.pdf", "guion.sh"):
@@ -322,12 +322,13 @@ class Pruebas(unittest.TestCase):
         (carpeta / "disfrazado.txt").symlink_to(carpeta / "guion.sh")
         v = self.nueva()
         v.poner_modo(False)
-        with mock.patch("visormd.ventana.abrir_fuera", return_value=True) as abrir:
+        with mock.patch("visormd.navegacion.abrir_fuera", return_value=True) as abrir:
             for nombre in ("nota.txt", "foto.png", "informe.pdf"):  # documentos, aun ejecutables
                 self.seguir_enlace(v, carpeta / nombre)
                 abrir.assert_called_once_with(carpeta / nombre)
                 abrir.reset_mock()
-            for nombre in ("guion.sh", "lanzador.desktop", "programa.dat", "disfrazado.txt", "falta.txt"):
+            for nombre in ("guion.sh", "lanzador.desktop", "programa.dat", "disfrazado.txt", "falta.txt",
+                           "macro.xlsm", "desconocido.xyz"):  # lo que no está en la lista no se abre
                 self.seguir_enlace(v, carpeta / nombre)
                 self.assertEqual(v.enlaces.estado[v.enlaces.clave(QUrl.fromLocalFile(str(carpeta / nombre)))],
                                  "roto", nombre)
@@ -343,7 +344,7 @@ class Pruebas(unittest.TestCase):
         (carpeta / "NOTAS").symlink_to(carpeta / ".bashrc")
         v = self.nueva()
         v.poner_modo(False)
-        with mock.patch("visormd.ventana.abrir_fuera") as abrir:
+        with mock.patch("visormd.navegacion.abrir_fuera") as abrir:
             for nombre in (".bashrc", ".ssh/clave", "NOTAS"):
                 self.seguir_enlace(v, carpeta / nombre)
                 self.assertEqual(v.ruta, self.doc.resolve(), nombre)

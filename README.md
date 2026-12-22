@@ -101,8 +101,11 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | Componente | Función |
 | --- | --- |
 | `src/visormd/__main__.py` | Arranque |
-| `src/visormd/ventana.py` | Ventana, barra, índice, modos, ficheros y preferencias |
-| `src/visormd/conversor.py` | Markdown a HTML, posición de los títulos y saltos de línea |
+| `src/visormd/ventana.py` | Ventana, barra, índice, modos y preferencias |
+| `src/visormd/disco.py` | Abrir, guardar y seguir los cambios del fichero |
+| `src/visormd/navegacion.py` | Enlaces, apartados y recorrido de atrás y adelante |
+| `src/visormd/destinos.py`, `documentos.py` | Qué abre un enlace, y la ayuda y la sintaxis |
+| `src/visormd/conversor.py` | Markdown a HTML, líneas de los títulos y saltos de línea |
 | `src/visormd/github.py` | Ampliaciones del conversor para el Markdown de GitHub |
 | `src/visormd/editor.py` | Editor, números de línea y caracteres no imprimibles |
 | `src/visormd/acerca.py`, `revision.py` | Cuadro «Acerca de» y commit instalado |
@@ -115,7 +118,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |
 | `recursos/documentos/`, `recursos/imagenes/` | Documento de sintaxis Markdown del menú e imágenes de ejemplo |
 | `instalar.sh`, `datos/` | Instalación, entrada de menú y plantilla de Dolphin |
-| `tests/` | Pruebas |
+| `tests/`, `.github/workflows/` | Pruebas, y su ejecución automática en GitHub |
 
 ## Criterios de diseño
 
@@ -123,9 +126,10 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
   imágenes, y la vista no navega fuera del propio documento.
 - Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se
   abren en VisorMD, salvo los ocultos; los web, de correo y a otros ficheros, en el programa del sistema.
-- Un enlace no abre ficheros que puedan ejecutar o instalar algo: lanzadores, scripts,
-  programas y paquetes. Los ficheros con permiso de ejecución solo se abren si son
-  PDF, imágenes, audio, vídeo, documentos de ofimática o texto.
+- En otra aplicación, un enlace solo abre tipos conocidos que no ejecutan ni instalan
+  nada: texto, ofimática, PDF, imágenes, audio, vídeo y archivos comprimidos. Los
+  ficheros con permiso de ejecución han de ser además documentos, imágenes o texto.
+- El índice toma los títulos del propio conversor, para coincidir con la vista.
 - Las imágenes `http` y `https` se cargan al abrir el documento, por lo que su
   servidor registra la consulta.
 - Los documentos de gran tamaño llegan a la vista a través de un fichero temporal,
@@ -147,6 +151,9 @@ variable `VISORMD_QT=pyqt6` fuerza PyQt6.
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+`tests/referencia/` contiene documentos de muestra y su conversión aprobada. Tras un
+cambio buscado, se regenera con `VISORMD_ACTUALIZAR=1` y se revisa la diferencia.
 
 ## Licencia
 

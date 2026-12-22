@@ -22,6 +22,10 @@ class Conversor(unittest.TestCase):
         self.assertIn("default-src 'none'", documento)
 
 
+def planos(titulos):
+    return [t for p in titulos for t in (p, *planos(p["children"]))]
+
+
 def cuerpo(texto):
     return convertir(texto)[0].split("<body>")[1]
 
@@ -58,7 +62,7 @@ class ComoEnGitHub(unittest.TestCase):
         for texto in ("> ```sh\n> ls\n> ```", "> [!TIP]\n> ```\n> ls\n> ```", "  ```\n  ls\n  ```",
                       "- a\n  - b\n    ~~~\n    ls\n    ~~~"):
             self.assertEqual(convertir(texto)[2], ["ls"], texto)
-        self.assertEqual(lineas_titulos("> ```\n> # no\n> ```\n# si"), [3])
+        self.assertEqual(lineas_titulos("> ```\n> # no\n> ```\n# si"), (3,))
 
     def test_lo_dudoso_se_deja_como_esta(self):
         self.assertEqual(convertir("    ```\n    x\n    ```")[2], ["```\nx\n```"])  # ejemplo literal
@@ -83,6 +87,11 @@ class ComoEnGitHub(unittest.TestCase):
         self.assertTrue(tiene_apartado("## Más información", "más-información"))
         self.assertTrue(tiene_apartado('<a name="x"></a>', "x"))
         self.assertFalse(tiene_apartado("## Uno", "dos"))
+
+    def test_el_indice_y_la_vista_coinciden_en_los_titulos(self):
+        for texto in ("<!--\n# no\n-->\n# si", "```shell script\n# si\n```", "> ## si\n\n# si",
+                      "Uno\n===\n\n- a\n---", "  ## no\n\n- # tampoco"):
+            self.assertEqual(len(lineas_titulos(texto)), len(planos(convertir(texto)[1])), texto)
 
     def test_anclas_con_tildes(self):
         self.assertIn('id="características-y-más"', cuerpo("## Características y más"))

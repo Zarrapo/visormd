@@ -1,0 +1,27 @@
+name: Pruebas
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        qt: [pyside6, pyqt6]
+    env:
+      VISORMD_QT: ${{ matrix.qt }}
+      QTWEBENGINE_DISABLE_SANDBOX: "1"  # el aislamiento del motor web no arranca en el ejecutor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Bibliotecas del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 libxkbfile1 libnss3 \
+            libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2t64
+      - run: pip install markdown PySide6 PyQt6 PyQt6-WebEngine
+      - run: python3 -m unittest discover -s tests

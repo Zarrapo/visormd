@@ -1,5 +1,16 @@
 # Cambios
 
+## Posterior a 1.4.0
+
+### Mejoras
+
+- Un enlace solo abre en otra aplicación tipos conocidos como seguros.
+
+### Correcciones
+
+- El índice muestra los mismos títulos que la vista, y al pulsarlo en modo código va
+  a la línea correcta.
+
 ## 1.4.0
 
 ### Mejoras
