@@ -31,10 +31,10 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 ## Funciones
 
 - **Modos:** vista y código. Un documento vacío, o la aplicación abierta sin
-  documento, empiezan en código y, el documento vacío, sin índice; los demás, en el último modo elegido. Al cambiar
+  documento, empiezan en código; los demás, en el último modo elegido. Al cambiar
   se mantiene el sitio, con precisión de sección.
 - **Índice:** salta a cada título en ambos modos y se actualiza al escribir. El
-  sangrado y el color siguen el nivel escrito.
+  sangrado y el color siguen el nivel escrito. En los documentos sin títulos se oculta.
 - **Enlaces:** los botones atrás y adelante recorren los documentos enlazados y
   recuperan la posición de lectura. Al pasar el ratón por un enlace, o por esos
   botones, se muestra el destino. Los enlaces pulsados cambian de color, y los rotos
@@ -106,7 +106,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 - El documento no ejecuta código: la política de contenido solo admite estilos e
   imágenes, y la vista no navega fuera del propio documento.
 - Los enlaces web y de correo se abren en el programa del sistema; los enlaces a
-  otros `.md`, en VisorMD.
+  otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, en VisorMD.
 - Las imágenes `http` y `https` se cargan al abrir el documento, por lo que su
   servidor registra la consulta.
 - El arranque define de antemano las variables de entorno que el motor web añadiría

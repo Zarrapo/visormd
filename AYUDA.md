@@ -31,6 +31,8 @@ Otros atajos: `Ctrl+0` restablece el tamaño de letra, `Ctrl` y la rueda lo camb
 
 ## Índice
 
+En un documento sin títulos el índice se oculta, y reaparece al escribir el primero.
+
 El sangrado corresponde al número de `#` de cada título. Con los errores de estructura
 activados, un punto ámbar señala:
 
@@ -45,13 +47,13 @@ activados, un punto ámbar señala:
 - Cada bloque de código tiene un icono para copiar su contenido.
 - El menú contextual copia la selección o la dirección de un enlace.
 - Los enlaces web y de correo se abren en el programa del sistema; los enlaces a otros
-  `.md`, en VisorMD.
+  `.md` y a ficheros de texto sin extensión, como `LICENSE`, en VisorMD.
 - Tras seguir un enlace a otro `.md`, los botones atrás y adelante (`Alt+←`, `Alt+→`)
   recorren los documentos visitados. Al volver a uno, con los botones o con un enlace,
   se recupera la posición de lectura. Abrir otro archivo vacía el recorrido.
 - Al pasar el ratón por un enlace, o por atrás y adelante, se muestra el destino.
 - Los enlaces pulsados cambian a violeta, y a ámbar los que no llevan a nada: un archivo
-  que no existe o que no es `.md`, o un apartado que no está en el documento. Los enlaces
+  que no existe o que VisorMD no abre, o un apartado que no está en el documento. Los enlaces
   web no se comprueban. Los colores se conservan hasta cerrar la ventana.
 
 ## Ficheros

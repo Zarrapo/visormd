@@ -29,6 +29,20 @@ REVISION_DISCO = 1500  # milisegundos entre comprobaciones del fichero abierto
 ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
 
 
+def se_abre(ruta):
+    """True si un enlace a este fichero se abre aquí: Markdown, o texto sin extensión (LICENSE)."""
+    if not ruta.is_file():
+        return False
+    if ruta.suffix:
+        return ruta.suffix.lower() in EXTENSIONES_MD
+    try:
+        datos = ruta.read_bytes()
+        datos.decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return b"\0" not in datos
+
+
 def firma_titulos(texto):
     """Las líneas que forman los títulos: comparar esto evita convertir todo el documento."""
     lineas = texto.split("\n")
@@ -483,11 +497,11 @@ class Ventana(QMainWindow):
         self.indice_previo = None  # la elección del usuario prevalece
         self.indice.setVisible(self.indice.isHidden())
 
-    def indice_para(self, vacio):
-        """Un documento vacío se abre para escribir, sin índice; el estado anterior se recupera después."""
-        if vacio and self.indice_previo is None:
+    def indice_para(self, sin_titulos):
+        """Un documento sin títulos se muestra sin índice; el estado anterior se recupera después."""
+        if sin_titulos and self.indice_previo is None:
             self.indice_previo = not self.indice.isHidden()
-        if vacio:
+        if sin_titulos:
             self.indice.setVisible(False)
         elif self.indice_previo is not None:
             self.indice.setVisible(self.indice_previo)
@@ -648,6 +662,8 @@ class Ventana(QMainWindow):
             if "Bloque de código sin cerrar" not in causas:
                 item.setData(0, ROL_AVISO, causas + ["Bloque de código sin cerrar"])
         self.avisar_errores()
+        if self.titulos and self.indice_previo is not None:
+            self.indice_para(False)  # se ha escrito el primer título
 
     def ver_errores(self):
         """Las marcas solo acompañan al texto: la vista representa el código tal cual."""
@@ -813,7 +829,7 @@ class Ventana(QMainWindow):
             QDesktopServices.openUrl(url)
         elif url.isLocalFile():
             destino = Path(url.toLocalFile())
-            valido = destino.suffix.lower() in EXTENSIONES_MD and destino.is_file()
+            valido = se_abre(destino)
             if valido:
                 QTimer.singleShot(0, lambda: self.seguir_enlace(destino))
         self.enlaces.anotar(url, valido)
@@ -871,11 +887,11 @@ class Ventana(QMainWindow):
         self.editor_dejado = self.estado_editor()
         self.destino = None
         self.aviso.hide()
-        # Un documento vacío se abre para escribir, sin índice; los demás, como se recuerda
+        # Un documento vacío se abre para escribir; los demás, en el modo que se recuerda
         self.fijar_modo(self.codigo_preferido or not texto.strip())
-        self.indice_para(not texto.strip())
         self.altura_pendiente = altura
         self.mostrar()
+        self.indice_para(not self.titulos)
         return True
 
     def guardar(self):

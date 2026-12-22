@@ -297,6 +297,19 @@ class Pruebas(unittest.TestCase):
         v.vista.page().linkHovered.emit("")
         self.assertFalse(v.enlaces.destino.isVisible())
 
+    def test_los_ficheros_de_texto_sin_extension_se_abren(self):
+        carpeta = Path(self.carpeta.name)
+        (carpeta / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+        (carpeta / "binario").write_bytes(b"\x7fELF\0\1")
+        (carpeta / "foto.png").write_text("texto", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        for nombre in ("binario", "foto.png"):
+            self.seguir_enlace(v, carpeta / nombre)
+            self.assertEqual(v.ruta, self.doc.resolve(), nombre)
+        self.seguir_enlace(v, carpeta / "LICENSE")
+        self.assertEqual(v.ruta, (carpeta / "LICENSE").resolve())
+
     def test_atras_y_adelante_muestran_su_destino(self):
         otro = Path(self.carpeta.name, "otro.md")
         otro.write_text("# Otro\n", encoding="utf-8")
@@ -329,6 +342,23 @@ class Pruebas(unittest.TestCase):
         aviso.assert_called_once()
         self.assertEqual(v.ruta, destino.resolve())
         self.assertFalse(v.acciones_recorrido[1].isVisible())
+
+    def test_un_documento_sin_titulos_se_muestra_sin_indice(self):
+        sin = Path(self.carpeta.name, "LICENSE")
+        sin.write_text("MIT License\n", encoding="utf-8")
+        v = self.nueva()
+        v.indice.setVisible(True)
+        v.poner_modo(False)
+        v.abrir(sin)
+        self.assertTrue(v.indice.isHidden())
+        self.assertFalse(v.modo.isChecked())  # sigue en la vista: no está vacío
+        v.abrir(self.doc)
+        self.assertFalse(v.indice.isHidden())
+        v.abrir(sin)
+        v.poner_modo(True)
+        v.editor.appendPlainText("\n# Primer título")
+        esperar(1.0)
+        self.assertFalse(v.indice.isHidden())
 
     def test_las_marcas_solo_estan_en_codigo_y_no_modifican_el_documento(self):
         v = self.nueva()

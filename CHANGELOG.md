@@ -1,5 +1,10 @@
 # Cambios
 
+## Posterior a 1.3.0
+
+- El índice se oculta en los documentos sin títulos.
+- Los enlaces a ficheros de texto sin extensión, como `LICENSE`, se abren en VisorMD.
+
 ## 1.3.0
 
 ### Mejoras
