@@ -454,6 +454,10 @@ class Pruebas(unittest.TestCase):
         v.botones["sintaxis"].trigger()
         esperar(1.0)
         self.assertEqual(v.ruta.name, "sintaxis.md")
+        r = []
+        v.vista.page().runJavaScript("document.querySelector('img[alt=\"Modo oscuro\"]').naturalWidth", 0, r.append)
+        esperar(0.3)
+        self.assertEqual(r[0], 1210)  # la imagen de la carpeta vecina se ve
         self.assertFalse(v.modo.isEnabled())
         self.assertTrue(v.editor.isReadOnly())
         v.botones["ayuda"].trigger()
@@ -463,6 +467,73 @@ class Pruebas(unittest.TestCase):
         v.botones["atras"].trigger()
         self.assertEqual(v.ruta, self.doc.resolve())
         self.assertTrue(v.modo.isEnabled())
+
+    def saltos(self):
+        relleno = "relleno\n\n" * 60
+        self.doc.write_text("# Uno\n\n[a](#dos-á) [b](otro.md#destino) [c](otro.md#falta) [d](" + self.doc.name + "#dos-á) [e](#x)\n\n"
+                            + relleno + "## Dos á\n\n" + relleno + '<a name="x"></a>\n\n' + relleno, encoding="utf-8")
+        (self.doc.parent / "otro.md").write_text("# Otro\n\n" + relleno + "## Destino\n\n" + relleno, encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        esperar(1.0)
+
+        def js(codigo):
+            r = []
+            v.vista.page().runJavaScript(codigo, 0, r.append)
+            esperar(0.3)
+            return r[0]
+
+        def pulsar(texto):
+            js(f"Array.from(document.links).find(a => a.textContent === '{texto}').click()")
+            esperar(1.0)
+
+        def arriba(selector):  # distancia del destino al borde superior de la vista
+            return abs(js(f"document.querySelector('{selector}').getBoundingClientRect().top"))
+
+        return v, js, pulsar, arriba
+
+    def test_atras_devuelve_al_punto_desde_el_que_se_salto(self):
+        v, js, pulsar, arriba = self.saltos()
+        pulsar("a")
+        self.assertLess(arriba("h2"), 40)
+        v.botones["atras"].trigger()
+        esperar(0.5)
+        self.assertEqual(js("scrollY"), 0)
+        v.botones["adelante"].trigger()
+        esperar(0.5)
+        self.assertLess(arriba("h2"), 40)
+        v.botones["atras"].trigger()
+        esperar(0.5)
+        pulsar("e")  # ancla escrita con «name»
+        self.assertLess(arriba("a[name=x]"), 40)
+
+    def test_enlace_a_un_apartado_de_otro_documento(self):
+        v, js, pulsar, arriba = self.saltos()
+        pulsar("b")
+        self.assertEqual(v.ruta.name, "otro.md")
+        self.assertLess(arriba("h2"), 40)
+        v.botones["atras"].trigger()
+        esperar(1.0)
+        pulsar("c")  # el apartado no está: se abre el documento y el enlace queda roto
+        v.botones["atras"].trigger()
+        esperar(1.0)
+        self.assertEqual(js("Array.from(document.links).find(a => a.textContent === 'c').className"), "roto")
+        pulsar("d")  # el documento se nombra a sí mismo
+        self.assertEqual(v.ruta, self.doc.resolve())
+        self.assertLess(arriba("h2"), 40)
+
+    def test_un_documento_grande_se_ve(self):
+        self.doc.write_text("# Grande\n\n[a](#fin)\n\n" + ("palabra " * 40 + "\n\n") * 7000 + "## Fin\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        esperar(3.0)
+        r = []
+        v.vista.page().runJavaScript("JSON.stringify([(document.querySelector('h1')||{}).textContent, "
+                                     "document.links[0] && document.links[0].href])", 0, r.append)
+        esperar(0.5)
+        titulo, enlace = json.loads(r[0])
+        self.assertEqual(titulo, "Grande")
+        self.assertIn(self.doc.parent.name, enlace)  # las rutas relativas parten de la carpeta del documento
 
     def test_atras_y_adelante_muestran_su_destino(self):
         otro = Path(self.carpeta.name, "otro.md")

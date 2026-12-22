@@ -23,6 +23,21 @@ def ancla(titulo, separador):
     return re.sub(r"[^\w\- ]", "", titulo.lower()).replace(" ", separador)
 
 
+def numeradas():
+    """Como «ancla», y numera los títulos repetidos como GitHub: titulo, titulo-1, titulo-2."""
+    vistas = {}
+
+    def anclar(titulo, separador):
+        base = candidata = ancla(titulo, separador)
+        while candidata in vistas:
+            vistas[base] += 1
+            candidata = f"{base}{separador}{vistas[base]}"
+        vistas[candidata] = 0
+        return candidata
+
+    return anclar
+
+
 class Vallas(Preprocessor):
     """Bloques de código que no empiezan en la primera columna: en listas, citas o con sangría.
 
@@ -143,7 +158,8 @@ class Bloques(Preprocessor):
                         niveles.pop()
                     linea = " " * (4 * len(niveles)) + linea[sangria:]
                     niveles.append(elemento.end())
-                    desplazar = 0
+                    # Las líneas que continúan el elemento se mueven con él
+                    desplazar = 4 * (len(niveles) - 1) - sangria
             elif niveles and en_blanco and sangria >= niveles[0]:
                 # Otro párrafo del elemento: se lleva, entero, a la sangría que espera el conversor
                 hondo = sum(columna <= sangria for columna in niveles)

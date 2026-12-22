@@ -38,14 +38,6 @@ class Enlaces:
         self.estado[self.clave(url)] = "usado" if valido else "roto"
         self.pintar()
 
-    def anotar_apartado(self, url):
-        """Anota un salto dentro del documento: roto si el apartado no está."""
-        if not self.es_apartado(url):
-            return
-        url = QUrl(url)  # la respuesta llega después: se guarda una copia
-        self.ventana.vista.page().runJavaScript(f"!!document.getElementById({json.dumps(url.fragment())})", 0,
-                                                lambda existe: self.anotar(url, existe))
-
     def pintar(self):
         pagina = self.ventana.vista.page()
 

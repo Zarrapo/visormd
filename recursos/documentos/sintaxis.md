@@ -85,11 +85,21 @@ Un documento vecino y un apartado del propio documento, con el título en minús
 
 ## Imágenes
 
+Una imagen de una carpeta, con la ruta relativa a la del documento:
+
 ```markdown
-![Descripción](imagenes/foto.jpg)
+![Modo oscuro](../imagenes/Sintaxis.png)
 ```
 
-La ruta es relativa a la carpeta del documento.
+![Modo oscuro](../imagenes/Sintaxis.png)
+
+Una imagen de internet, que se descarga al abrir el documento:
+
+```markdown
+![Captura Ayuda](https://md.ordiales.ovh/images/markdown/VisorMD/Ayuda_Sintaxis_01.png)
+```
+
+![Captura Ayuda](https://md.ordiales.ovh/images/markdown/VisorMD/Ayuda_Sintaxis_01.png)
 
 ## Citas y alertas
 

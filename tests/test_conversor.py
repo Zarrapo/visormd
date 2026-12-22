@@ -1,7 +1,7 @@
 import unittest
 
 import comun  # noqa: F401  (añade src a la ruta)
-from visormd.conversor import convertir, lineas_con_salto, lineas_titulos
+from visormd.conversor import convertir, lineas_con_salto, lineas_titulos, tiene_apartado
 
 
 class Conversor(unittest.TestCase):
@@ -65,6 +65,24 @@ class ComoEnGitHub(unittest.TestCase):
         self.assertEqual(convertir("````\n  ```\n  x\n  ```\n````")[2], ["  ```\n  x\n  ```"])
         self.assertEqual(convertir("- a\n\n  ```\n  sin cierre")[2], [])
         self.assertEqual(convertir("> ```\n> x\nfuera\n```")[2], [])
+
+    def test_titulos_repetidos_como_en_github(self):
+        _, titulos, _ = convertir("## A\n## A\n## A\n## A-1\n")
+        self.assertEqual([t["id"] for t in titulos], ["a", "a-1", "a-2", "a-1-1"])
+
+    def test_el_boton_de_copiar_no_se_confunde_con_un_titulo(self):
+        html = cuerpo("## C0\n\n```\nx\n```")
+        self.assertIn('id="c0"', html)
+        self.assertIn('id="copiar:0"', html)
+
+    def test_una_almohadilla_al_continuar_un_elemento_no_es_un_titulo(self):
+        for texto in ("  * a\n\n  * b (PR\n    #1589).", "* t\n\n  * a (PR\n    #15)."):
+            self.assertEqual(convertir(texto)[1], [], texto)
+
+    def test_apartados_de_otro_documento(self):
+        self.assertTrue(tiene_apartado("## Más información", "más-información"))
+        self.assertTrue(tiene_apartado('<a name="x"></a>', "x"))
+        self.assertFalse(tiene_apartado("## Uno", "dos"))
 
     def test_anclas_con_tildes(self):
         self.assertIn('id="características-y-más"', cuerpo("## Características y más"))

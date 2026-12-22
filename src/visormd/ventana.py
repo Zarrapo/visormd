@@ -4,12 +4,13 @@ import html
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 from .acerca import Acerca
 from .aviso import Aviso
 from .buscar import Busqueda
-from .conversor import convertir, lineas_titulos, vallas_abiertas
+from .conversor import convertir, lineas_titulos, tiene_apartado, vallas_abiertas
 from .editor import Editor
 from .enlaces import Enlaces
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
@@ -24,14 +25,14 @@ from .tema import colores, css, estilo
 
 
 
-def incluido(nombre, en_repositorio):
+def incluido(instalado, en_repositorio):
     """Un documento de VisorMD: junto al programa instalado o en su sitio del repositorio."""
-    junto = Path(__file__).with_name(nombre)
+    junto = Path(__file__).parent / instalado
     return next((r for r in (junto, Path(__file__).parents[2] / en_repositorio) if r.is_file()), junto).resolve()
 
 
 AYUDA = incluido("AYUDA.md", "AYUDA.md")
-SINTAXIS = incluido("sintaxis.md", "recursos/documentos/sintaxis.md")
+SINTAXIS = incluido("documentos/sintaxis.md", "recursos/documentos/sintaxis.md")
 EXTENSIONES_MD = {".md", ".markdown"}
 ANCHO_INDICE = 220
 LETRA_EDITOR = 11  # puntos, al 100 %
@@ -49,6 +50,19 @@ TIPOS_DOCUMENTO = ("application/pdf", "text/plain", "image/", "audio/", "video/"
                    "application/msword", "application/vnd.oasis.opendocument.",
                    "application/vnd.openxmlformats-officedocument.")
 REVISION_DISCO = 1500  # milisegundos entre comprobaciones del fichero abierto
+# setHtml no admite más de 2 MB una vez codificado (hasta el triple): a partir de aquí, por fichero
+MAXIMO_DIRECTO = 600_000
+# Los saltos dentro del documento se atienden aquí, para saber desde dónde se dan. El documento no
+# puede ejecutar código, así que el aviso solo puede venir de esta función
+ESCUCHAR_SALTOS = """document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    console.log('visormd:apartado:' + scrollY + ':' + a.href);
+}, true)"""
+# Lleva a un título o a un ancla escrita en HTML, y dice si existe
+SALTAR = """(n => { const d = document.getElementById(n) || document.getElementsByName(n)[0];
+    if (d) d.scrollIntoView(); return !!d; })(%s)"""
 ROL_NIVEL = Qt.ItemDataRole.UserRole + 1  # profundidad del título en el índice
 
 
@@ -127,12 +141,23 @@ class Pagina(QWebEnginePage):
         if tipo != QWebEnginePage.NavigationType.NavigationTypeLinkClicked:
             # Solo se carga el propio documento (setHtml). Una recarga o un formulario
             # escritos en el .md llevarían a otra página, sin la protección de esta.
-            return tipo == QWebEnginePage.NavigationType.NavigationTypeTyped and url.scheme() == "data"
+            return tipo == QWebEnginePage.NavigationType.NavigationTypeTyped and (
+                url.scheme() == "data" or url == self.ventana.url_vista)
         if url.scheme() == "copiar":
-            self.ventana.copiar(int(url.path()))
+            numero = url.path()  # un documento puede escribir «copiar:» con cualquier cosa
+            if numero.isdigit() and int(numero) < len(self.ventana.bloques):
+                self.ventana.copiar(int(numero))
         else:
             self.ventana.abrir_enlace(url)
         return False
+
+
+    def javaScriptConsoleMessage(self, nivel, mensaje, linea, origen):
+        if mensaje.startswith("visormd:apartado:"):
+            altura, direccion = mensaje.split(":", 2)[2].split(":", 1)
+            self.ventana.saltar(QUrl(direccion), float(altura))
+        else:
+            super().javaScriptConsoleMessage(nivel, mensaje, linea, origen)
 
 
 class Ventana(QMainWindow):
@@ -142,6 +167,8 @@ class Ventana(QMainWindow):
         self.mtime = None
         self.salto = "\n"
         self.bloques = []
+        self.temporal, self.url_vista, self.cargas = None, QUrl(), 0  # para documentos grandes
+        self.ancla_pendiente = None  # apartado al que ir cuando cargue el documento enlazado
         self.botones = {}  # nombre del icono -> acción o botón que lo lleva
         self.preferencias = QSettings("VisorMD", "VisorMD")
         self.oscuro = self.tema_elegido()
@@ -171,9 +198,8 @@ class Ventana(QMainWindow):
         self.vista.loadFinished.connect(lambda ok: ok and self.situar_vista())
         self.enlaces = Enlaces(self)
         self.vista.loadFinished.connect(lambda ok: ok and self.enlaces.pintar())
+        self.vista.loadFinished.connect(lambda ok: ok and self.vista.page().runJavaScript(ESCUCHAR_SALTOS))
         self.vista.page().linkHovered.connect(self.enlaces.sobrevolar)
-        # Los saltos dentro del documento los resuelve el motor web sin consultar a Pagina
-        self.vista.page().urlChanged.connect(self.enlaces.anotar_apartado)
         self.editor = Editor(objectName="editor")
         fuente = QFont("JetBrains Mono", LETRA_EDITOR)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
@@ -673,10 +699,27 @@ class Ventana(QMainWindow):
         self.vista_dejada = 0
         self.enlaces.destino.hide()
         documento, titulos, self.bloques = convertir(self.mostrado, self.oscuro)
-        self.vista.setHtml(documento, QUrl.fromLocalFile(str(self.carpeta()) + "/"))
+        self.cargar_vista(documento)
         self.firma = firma_titulos(self.mostrado)
         self.indexar(titulos, self.mostrado)
         self.titulo()
+
+    def cargar_vista(self, documento):
+        base = QUrl.fromLocalFile(str(self.carpeta()) + "/")
+        if len(documento.encode()) <= MAXIMO_DIRECTO:
+            self.url_vista = QUrl()
+            self.vista.setHtml(documento, base)
+            return
+        if not self.temporal:
+            self.temporal = tempfile.TemporaryDirectory(prefix="visormd-")  # solo del usuario
+        for anterior in Path(self.temporal.name).iterdir():
+            anterior.unlink()
+        self.cargas += 1  # cada vez otro nombre: repetirlo sería una recarga
+        fichero = Path(self.temporal.name) / f"{self.cargas}.html"
+        direccion = html.escape(base.toEncoded().data().decode())
+        fichero.write_text(documento.replace("<head>", f'<head><base href="{direccion}">', 1), encoding="utf-8")
+        self.url_vista = QUrl.fromLocalFile(str(fichero))
+        self.vista.load(self.url_vista)
 
     def actualizar_indice(self):
         """Rehace el índice solo si los títulos han cambiado; la vista no se toca."""
@@ -796,6 +839,9 @@ class Ventana(QMainWindow):
 
     def situar_vista(self):
         altura, self.altura_pendiente = self.altura_pendiente, None
+        ancla, self.ancla_pendiente = self.ancla_pendiente, None
+        if ancla:
+            self.vista.page().runJavaScript(SALTAR % json.dumps(ancla))
         if altura is not None:
             self.vista.page().runJavaScript(f"window.scrollTo(0, {altura}); scrollY", 0, self.anotar_vista)
         destino, self.destino = self.destino, None
@@ -864,9 +910,9 @@ class Ventana(QMainWindow):
     def copiar(self, n):
         QGuiApplication.clipboard().setText(self.bloques[n])
         pagina = self.vista.page()
-        pagina.runJavaScript(f"document.getElementById('c{n}').innerHTML = {ICONO_HECHO!r}")
+        pagina.runJavaScript(f"document.getElementById('copiar:{n}').innerHTML = {ICONO_HECHO!r}")
         QTimer.singleShot(1200, lambda: pagina.runJavaScript(
-            f"var b = document.getElementById('c{n}'); if (b) b.innerHTML = {ICONO_COPIAR!r}"))
+            f"var b = document.getElementById('copiar:{n}'); if (b) b.innerHTML = {ICONO_COPIAR!r}"))
 
     def descartar_cambios(self):
         """True si se puede abandonar el texto actual."""
@@ -900,20 +946,40 @@ class Ventana(QMainWindow):
     def abrir_enlace(self, url):
         """Abre lo pulsado en la vista y lo anota como usado o, si no lleva a nada, como roto."""
         if self.enlaces.es_apartado(url):
-            self.ir_a(url.fragment())
-            self.enlaces.anotar_apartado(url)
+            self.saltar(url)
             return
         valido = url.scheme() in ("http", "https", "mailto")
         if valido:
             QDesktopServices.openUrl(url)
         elif url.isLocalFile():
             destino = Path(url.toLocalFile())
+            ancla = url.fragment()
             valido = se_abre(destino, self.carpeta())
+            if valido and ancla and destino.resolve() == self.ruta:
+                self.saltar(url)  # el documento se nombra a sí mismo
+                return
             if valido:
-                QTimer.singleShot(0, lambda: self.seguir_enlace(destino))
+                if ancla:
+                    valido = tiene_apartado(destino.read_text(encoding="utf-8", errors="replace"), ancla)
+                QTimer.singleShot(0, lambda: self.seguir_enlace(destino, ancla))
             elif se_abre_fuera(destino):
                 valido = abrir_fuera(destino)
         self.enlaces.anotar(url, valido)
+
+    def saltar(self, url, desde=None):
+        """Va a un apartado del documento; «Atrás» devuelve al punto desde el que se saltó."""
+        if desde is None:
+            desde = self.altura_lectura()
+        url, ruta = QUrl(url), self.ruta
+
+        def anotar(existe):
+            self.enlaces.anotar(url, existe)
+            if existe and ruta and ruta == self.ruta:
+                self.anteriores.append((ruta, desde))
+                self.siguientes.clear()
+                self.actualizar_recorrido()
+
+        self.vista.page().runJavaScript(SALTAR % json.dumps(url.fragment()), 0, anotar)
 
     def abrir_ayuda(self, documento=AYUDA):
         """La ayuda, como un documento enlazado: «Atrás» devuelve al que se estaba leyendo."""
@@ -924,19 +990,29 @@ class Ventana(QMainWindow):
     def altura_lectura(self):
         return self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página
 
-    def seguir_enlace(self, ruta):
+    def seguir_enlace(self, ruta, ancla=""):
         altura = self.altura_lectura()
         if not self.descartar_cambios():
             return
         origen = self.ruta  # tras guardar: un documento nuevo ya tiene nombre
         self.alturas[origen] = altura
-        if self.cargar(ruta, self.alturas.get(ruta.resolve())) and origen and origen != self.ruta:
+        self.ancla_pendiente = ancla or None
+        cargado = self.cargar(ruta, None if ancla else self.alturas.get(ruta.resolve()))
+        if cargado and ancla and self.modo.isChecked():
+            self.ir_a_linea(ancla)
+        if cargado and origen and origen != self.ruta:
             self.anteriores.append((origen, altura))
             self.siguientes.clear()
             self.actualizar_recorrido()
 
     def navegar(self, atras):
         desde, hacia = (self.anteriores, self.siguientes) if atras else (self.siguientes, self.anteriores)
+        if desde and desde[-1][0] == self.ruta:  # un salto dentro del documento: sin recargarlo
+            _, altura = desde.pop()
+            hacia.append((self.ruta, self.altura_lectura()))
+            self.vista.page().runJavaScript(f"window.scrollTo(0, {altura}); scrollY", 0, self.anotar_vista)
+            self.actualizar_recorrido()
+            return
         if not desde or not self.descartar_cambios():
             return
         actual = (self.ruta, self.altura_lectura())

@@ -5,7 +5,7 @@ import re
 
 import markdown
 
-from .github import GitHub, ancla
+from .github import GitHub, numeradas
 from .iconos import ICONO_COPIAR
 from .tema import css
 
@@ -75,16 +75,23 @@ def lineas_con_salto(texto):
     return con_salto
 
 
+def tiene_apartado(texto, ancla):
+    """True si el documento tiene un destino con ese nombre: un título o un ancla escrita en HTML."""
+    cuerpo = convertir(texto)[0].split("<body>", 1)[1]
+    return any(html.unescape(v) == ancla for v in re.findall(r'\s(?:id|name)="([^"]*)"', cuerpo))
+
+
 def convertir(texto, oscuro=True):
     """Devuelve (documento HTML, índice de títulos, contenido de cada caja de código)."""
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc", "footnotes", GitHub()],
-                           extension_configs={"toc": {"slugify": ancla}, "footnotes": {"BACKLINK_TITLE": "Volver al texto"}})
+                           extension_configs={"toc": {"slugify": numeradas()}, "footnotes": {"BACKLINK_TITLE": "Volver al texto"}})
     cuerpo = md.convert(texto)
     bloques = []
 
     def caja(m):
         bloques.append(html.unescape(m.group(1)).rstrip("\n"))
-        return (f'<div class="caja"><a class="copiar" id="c{len(bloques) - 1}" title="Copiar" '
+        # Con «:», que ningún título conserva: «## C0» no puede llamarse igual que un botón
+        return (f'<div class="caja"><a class="copiar" id="copiar:{len(bloques) - 1}" title="Copiar" '
                 f'href="copiar:{len(bloques) - 1}">{ICONO_COPIAR}</a><pre><code>{m.group(1)}</code></pre></div>')
 
     cuerpo = re.sub(r"<pre><code[^>]*>(.*?)</code></pre>", caja, cuerpo, flags=re.S)

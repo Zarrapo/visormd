@@ -50,7 +50,7 @@ En los últimos ensayos, el tono se vuelve sereno. Si de joven le ocupaba aprend
 
 ## Imagen descargada
 
-![Retrato de Michel de Montaigne](imagenes/montaigne.jpg)
+![Retrato de Michel de Montaigne](recursos/imagenes/montaigne.jpg)
 
 *Retrato anónimo, Wikimedia Commons (dominio público).*
 

@@ -11,6 +11,7 @@
 - Índice lateral para saltar a cada título, al leer y al editar.
 - Navegación entre documentos enlazados, con atrás y adelante.
 - Búsqueda de texto en la vista y en el editor.
+- Ayuda y guía de sintaxis Markdown dentro de la aplicación.
 - Edición en el mismo programa, con guardado automático opcional, números de línea
   y caracteres no imprimibles.
 - Tema claro y oscuro.
@@ -37,16 +38,19 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   se mantiene el sitio, con precisión de sección.
 - **Índice:** salta a cada título en ambos modos y se actualiza al escribir. El
   sangrado y el color siguen el nivel escrito. En los documentos sin títulos se oculta.
-- **Enlaces:** los botones atrás y adelante recorren los documentos enlazados y
+- **Enlaces:** llevan a otros documentos y a sus apartados. Los botones atrás y
+  adelante recorren los documentos enlazados y los saltos dentro de cada uno, y
   recuperan la posición de lectura. Al pasar el ratón por un enlace, o por esos
   botones, se muestra el destino. Los enlaces pulsados cambian de color, y los rotos
   se distinguen.
+- **Markdown:** tablas y listas sin línea en blanco delante, tareas, tachado,
+  direcciones sin formato, notas al pie, alertas y bloques de código en listas y citas.
 - **Búsqueda:** franja al pie del documento que resalta las coincidencias y las recorre,
   sin distinguir mayúsculas.
 - **Menú:** el botón de tres puntos reúne el tamaño de letra, el tema, las opciones del
   modo código, la ayuda, la sintaxis Markdown y «Acerca de». La ayuda y la sintaxis se
-  leen en la propia aplicación, sin
-  posibilidad de editarlas, y «Atrás» devuelve al documento anterior.
+  leen en la propia aplicación, sin posibilidad de editarlas, y «Atrás» devuelve al
+  documento anterior.
 - **Errores de estructura:** opción del menú que señala en el índice, con un punto
   ámbar, los saltos de nivel, los títulos vacíos y los bloques de código sin cerrar.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
@@ -54,7 +58,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 - **Edición:** deshacer, rehacer, copiar, pegar, seleccionar todo, números de línea,
   caracteres no imprimibles (con `↵` en los saltos de línea de Markdown) y ajuste de
   línea.
-- **Tamaño de letra:** del 80 al 150 % en la vista, el editor y el índice, con los
+- **Tamaño de letra:** del 80 al 150 % en la vista, el editor y el índice, con el
   menú, los atajos o `Ctrl` y la rueda.
 - **Guardado:** punto en el botón de guardar mientras hay cambios pendientes (en modo
   vista, el botón solo aparece entonces) y confirmación antes de sobrescribir un fichero modificado por otro programa.
@@ -109,7 +113,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |
 | `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |
-| `recursos/documentos/` | Documento de sintaxis Markdown del menú |
+| `recursos/documentos/`, `recursos/imagenes/` | Documento de sintaxis Markdown del menú e imágenes de ejemplo |
 | `instalar.sh`, `datos/` | Instalación, entrada de menú y plantilla de Dolphin |
 | `tests/` | Pruebas |
 
@@ -124,6 +128,8 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
   PDF, imágenes, audio, vídeo, documentos de ofimática o texto.
 - Las imágenes `http` y `https` se cargan al abrir el documento, por lo que su
   servidor registra la consulta.
+- Los documentos de gran tamaño llegan a la vista a través de un fichero temporal,
+  porque el motor web limita a 2 MB lo que se le entrega directamente.
 - El arranque define de antemano las variables de entorno que el motor web añadiría
   con sus hilos en marcha, causa de cierres ocasionales.
 

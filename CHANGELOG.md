@@ -1,6 +1,6 @@
 # Cambios
 
-## Posterior a 1.3.0
+## 1.4.0
 
 ### Mejoras
 
@@ -22,6 +22,12 @@
 ### Correcciones
 
 - La cita que sigue a una alerta se muestra aparte y no dentro de ella.
+- Los enlaces a un apartado de otro documento llevan a ese apartado.
+- «Atrás» vuelve al punto de partida tras saltar a un apartado.
+- Los documentos grandes se muestran en la vista en lugar de quedar en blanco.
+- Los títulos repetidos se numeran como en GitHub y las anclas `<a name>` funcionan.
+- Una línea de una lista que empieza por `#` ya no aparece como título.
+- «Copiar» no altera un título llamado como `C0`, y un enlace `copiar:` no válido se ignora.
 
 ## 1.3.0
 
