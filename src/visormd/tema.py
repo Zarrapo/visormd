@@ -14,7 +14,7 @@ OSCURO = {
     "codigo": "#2a2b2e", "cabecera": "#242528", "fila": "#2b2d30",
     "fila_hover": "#202124", "caja": "#222326", "copiar": "#a9abb0",
     "copiar_texto": "#fff", "copiar_hover": "#34363a", "esquema": "dark", "barra": "#9f9f9f", "barra_fondo": "#2c2c2c",
-    "tema": "oscuro", "tenue": "#5c6068", "enlace": "#7aa8f0", "marca": "#d9a04a",
+    "tema": "oscuro", "visitado": "#b794f6", "tenue": "#5c6068", "enlace": "#7aa8f0", "marca": "#d9a04a",
 }
 
 CLARO = {
@@ -26,7 +26,7 @@ CLARO = {
     "codigo": "#eeeef1", "cabecera": "#f3f4f6", "fila": "#e6e7ea",
     "fila_hover": "#f8f9fa", "caja": "#f6f7f8", "copiar": "#6b6e75",
     "copiar_texto": "#111", "copiar_hover": "#e4e5e8", "esquema": "light", "barra": "#8b8b8b", "barra_fondo": "#fcfcfc",
-    "tema": "claro", "tenue": "#b4b8c0", "enlace": "#1f5fbf", "marca": "#b4761f",
+    "tema": "claro", "visitado": "#7b3fb0", "tenue": "#b4b8c0", "enlace": "#1f5fbf", "marca": "#b4761f",
 }
 
 # Barra, índice y editor
@@ -43,6 +43,8 @@ QTreeWidget#indice::item:hover { background: $item_hover; }
 QTreeWidget#indice::item:selected { background: $item_marcado; color: $item_texto; }
 QTreeWidget#indice::branch, QTreeWidget#indice::branch:selected, QTreeWidget#indice::branch:hover { background: $fondo; border-image: none; image: none; }
 QSplitter#division::handle { background: $asa; width: 1px; }
+QLabel#destino { background: $segmento; color: $texto; border: 1px solid $borde; border-left: 0; border-bottom: 0;
+                 border-top-right-radius: 6px; padding: 3px 9px; font-size: 12px; }
 QDialog#acerca { background: $fondo; }
 QDialog#acerca QLabel { color: $texto; }
 QDialog#acerca QLabel#nombre { font-size: 19px; font-weight: 600; }
@@ -81,6 +83,7 @@ h1 { color: $item_texto; } h2 { color: $indice2; } h3, h4, h5, h6 { color: $indi
 body > :first-child { margin-top: 0; }
 h1, h2, h3, h4, h5, h6 { scroll-margin-top: 16px; }
 a { color: $enlace; text-decoration: none; } a:hover { text-decoration: underline; }
+a.usado { color: $visitado; } a.roto { color: $marca; text-decoration: underline; }
 hr { border: 0; border-top: 1px solid $linea; margin: 36px 6px; }
 img { max-width: 100%; }
 blockquote { margin: 1em 0; padding: 0 16px; border-left: 3px solid $cita_linea; color: $cita; }

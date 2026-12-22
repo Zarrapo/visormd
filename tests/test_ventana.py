@@ -1,9 +1,11 @@
+import json
 import os
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 # Sin pantalla y con las preferencias en una carpeta temporal, para no tocar las reales
 CONFIG = tempfile.TemporaryDirectory()
@@ -14,7 +16,7 @@ os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 import comun  # noqa: E402,F401  (añade src a la ruta)
 from visormd import __version__  # noqa: E402
 from visormd.revision import revision  # noqa: E402
-from visormd.qt import QApplication, QEvent, QLabel, Qt, QUrl  # noqa: E402
+from visormd.qt import QApplication, QEvent, QLabel, QMessageBox, Qt, QUrl, QWebEnginePage  # noqa: E402
 from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
 from visormd.tema import colores  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
@@ -197,6 +199,136 @@ class Pruebas(unittest.TestCase):
         v.botones["indice"].trigger()
         v.abrir(self.doc)  # oculto por el usuario: sigue oculto
         self.assertTrue(v.indice.isHidden())
+
+    def seguir_enlace(self, v, destino):
+        """Como un clic en un enlace de la vista."""
+        v.vista.page().acceptNavigationRequest(
+            QUrl.fromLocalFile(str(destino)), QWebEnginePage.NavigationType.NavigationTypeLinkClicked, True)
+        esperar(1.0)
+
+    def test_atras_y_adelante_entre_documentos_enlazados(self):
+        origen, destino = Path(self.carpeta.name, "origen.md"), Path(self.carpeta.name, "destino.md")
+        origen.write_text("# Origen\n\n" + "párrafo\n\n" * 200, encoding="utf-8")
+        destino.write_text("# Destino\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        v.abrir(origen)
+        esperar(1.0)
+        atras, adelante = v.botones["atras"], v.botones["adelante"]
+        grupo = v.acciones_recorrido[1]
+        self.assertFalse(grupo.isVisible())  # sin recorrido no hay botones
+        v.vista.page().runJavaScript("window.scrollTo(0, 600)")
+        esperar(0.5)
+        altura = v.altura_lectura()
+        self.assertGreater(altura, 0)
+        self.seguir_enlace(v, destino)
+        self.assertEqual(v.ruta, destino.resolve())
+        self.assertEqual((grupo.isVisible(), atras.isEnabled(), adelante.isEnabled()), (True, True, False))
+        v.poner_modo(True)  # en código no hay navegación
+        self.assertEqual((grupo.isVisible(), atras.isEnabled()), (False, False))
+        v.poner_modo(False)
+        atras.trigger()
+        esperar(1.0)
+        self.assertEqual(v.ruta, origen.resolve())
+        self.assertAlmostEqual(v.altura_lectura(), altura, delta=2)  # donde se había dejado
+        self.assertEqual((atras.isEnabled(), adelante.isEnabled()), (False, True))
+        adelante.trigger()
+        self.assertEqual(v.ruta, destino.resolve())
+        v.abrir(self.doc)  # abrir otro archivo empieza de nuevo
+        self.assertFalse(grupo.isVisible())
+        self.assertEqual((v.anteriores, v.siguientes), ([], []))
+
+    def test_un_enlace_a_un_documento_visitado_recupera_su_posicion(self):
+        uno, dos = Path(self.carpeta.name, "uno.md"), Path(self.carpeta.name, "dos.md")
+        uno.write_text("# Uno\n\n" + "párrafo\n\n" * 200 + "[a dos](dos.md)\n", encoding="utf-8")
+        dos.write_text("# Dos\n\n[a uno](uno.md)\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        v.abrir(uno)
+        esperar(1.0)
+        v.vista.page().runJavaScript("window.scrollTo(0, 600)")
+        esperar(0.5)
+        altura = v.altura_lectura()
+        self.assertGreater(altura, 0)
+        for _ in range(2):  # con un clic de verdad, y de vuelta por un enlace, no con «Atrás»
+            v.vista.page().runJavaScript("document.links[document.links.length - 1].click()")
+            esperar(1.5)
+        self.assertAlmostEqual(v.altura_lectura(), altura, delta=2)
+        v.abrir(self.doc)  # recorrido nuevo: se empieza por el principio
+        self.seguir_enlace(v, uno)
+        self.assertEqual(v.altura_lectura(), 0)
+
+    def test_los_enlaces_pulsados_cambian_de_color_y_muestran_su_destino(self):
+        Path(self.carpeta.name, "otro.md").write_text("# Otro\n", encoding="utf-8")
+        self.doc.write_text("# Uno\n\n[bien](otro.md) [falta](no.md) [apartado](#nada) [título](#uno) "
+                            "[web](https://example.org/a) [sin pulsar](mas.md)\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        esperar(1.0)
+
+        def clases():
+            resultado = []
+            v.vista.page().runJavaScript("JSON.stringify(Array.from(document.links, a => a.className))",
+                                         0, resultado.append)
+            esperar(0.5)
+            return json.loads(resultado[0])
+
+        def pulsar(n):
+            v.vista.page().runJavaScript(f"document.links[{n}].click()")
+            esperar(1.0)
+
+        with mock.patch("visormd.ventana.QDesktopServices.openUrl") as abrir:
+            for n in (1, 2, 3, 4):
+                pulsar(n)
+        abrir.assert_called_once()
+        self.assertEqual(clases(), ["", "roto", "roto", "usado", "usado", ""])
+        pulsar(0)
+        v.botones["atras"].trigger()
+        esperar(1.0)
+        self.assertEqual(clases(), ["usado", "roto", "roto", "usado", "usado", ""])  # al volver se conservan
+        Path(self.carpeta.name, "no.md").write_text("# Ya está\n", encoding="utf-8")
+        pulsar(1)  # el roto que ya existe se abre y deja de estar roto
+        v.botones["atras"].trigger()
+        esperar(1.0)
+        self.assertEqual(clases()[1], "usado")
+        v.vista.page().linkHovered.emit(QUrl.fromLocalFile(str(Path.home() / "a" / "<b>.md")).toString())
+        self.assertTrue(v.enlaces.destino.isVisible())
+        self.assertEqual(v.enlaces.destino.text(), "~/a/<b>.md")
+        v.vista.page().linkHovered.emit("")
+        self.assertFalse(v.enlaces.destino.isVisible())
+
+    def test_atras_y_adelante_muestran_su_destino(self):
+        otro = Path(self.carpeta.name, "otro.md")
+        otro.write_text("# Otro\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        self.seguir_enlace(v, otro)
+        atras, adelante = v.botones_recorrido
+        etiqueta = v.enlaces.destino
+        app.sendEvent(atras, QEvent(QEvent.Type.Enter))
+        self.assertTrue(etiqueta.isVisible())
+        self.assertTrue(etiqueta.text().endswith("doc.md"), etiqueta.text())
+        atras.click()  # sin destino en ese sentido: desaparece
+        esperar(1.0)
+        self.assertFalse(etiqueta.isVisible())
+        app.sendEvent(atras, QEvent(QEvent.Type.Leave))
+        app.sendEvent(adelante, QEvent(QEvent.Type.Enter))
+        self.assertTrue(etiqueta.text().endswith("otro.md"), etiqueta.text())
+        app.sendEvent(adelante, QEvent(QEvent.Type.Leave))
+        self.assertFalse(etiqueta.isVisible())
+
+    def test_atras_descarta_un_documento_que_ya_no_existe(self):
+        destino = Path(self.carpeta.name, "destino.md")
+        destino.write_text("# Destino\n", encoding="utf-8")
+        v = self.nueva()
+        v.poner_modo(False)
+        self.seguir_enlace(v, destino)
+        self.doc.unlink()
+        with mock.patch.object(QMessageBox, "warning") as aviso:
+            v.botones["atras"].trigger()
+        aviso.assert_called_once()
+        self.assertEqual(v.ruta, destino.resolve())
+        self.assertFalse(v.acciones_recorrido[1].isVisible())
 
     def test_las_marcas_solo_estan_en_codigo_y_no_modifican_el_documento(self):
         v = self.nueva()

@@ -8,6 +8,7 @@ from .acerca import Acerca
 from .aviso import Aviso
 from .conversor import convertir, lineas_titulos, vallas_abiertas
 from .editor import Editor
+from .enlaces import Enlaces
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
 from .indice import ROL_AVISO, ROL_SALTO, Arbol, Sangrado
 from .posicion import MEDIR, interpolar, puntos
@@ -54,14 +55,8 @@ class Pagina(QWebEnginePage):
             return tipo == QWebEnginePage.NavigationType.NavigationTypeTyped and url.scheme() == "data"
         if url.scheme() == "copiar":
             self.ventana.copiar(int(url.path()))
-        elif url.isLocalFile():
-            destino = Path(url.toLocalFile())
-            if url.hasFragment() and destino == self.ventana.carpeta():
-                self.ventana.ir_a(url.fragment())
-            elif destino.suffix.lower() in EXTENSIONES_MD and destino.is_file():
-                QTimer.singleShot(0, lambda: self.ventana.abrir(destino))
-        elif url.scheme() in ("http", "https", "mailto"):
-            QDesktopServices.openUrl(url)
+        else:
+            self.ventana.abrir_enlace(url)
         return False
 
 
@@ -97,7 +92,13 @@ class Ventana(QMainWindow):
         self.vista.customContextMenuRequested.connect(self.abrir_menu)
         self.vista.page().scrollPositionChanged.connect(self.seguir)
         self.vista.loadFinished.connect(self.seguir)
-        self.vista.loadFinished.connect(lambda *_: self.situar_vista())
+        # Al pulsar un enlace llega antes un final fallido, el de la navegación rechazada
+        self.vista.loadFinished.connect(lambda ok: ok and self.situar_vista())
+        self.enlaces = Enlaces(self)
+        self.vista.loadFinished.connect(lambda ok: ok and self.enlaces.pintar())
+        self.vista.page().linkHovered.connect(self.enlaces.sobrevolar)
+        # Los saltos dentro del documento los resuelve el motor web sin consultar a Pagina
+        self.vista.page().urlChanged.connect(self.enlaces.anotar_apartado)
         self.editor = Editor(objectName="editor")
         fuente = QFont("JetBrains Mono", LETRA_EDITOR)
         fuente.setStyleHint(QFont.StyleHint.Monospace)
@@ -132,6 +133,35 @@ class Ventana(QMainWindow):
                                  self.alternar_indice)
         ver_indice.setToolTip("Índice (Ctrl+I)")
         self.accion(barra, "Abrir", "abrir", QKeySequence.StandardKey.Open, self.elegir)
+        # Atrás y adelante entre documentos enlazados: solo en la vista y si hay recorrido
+        self.anteriores, self.siguientes = [], []  # (ruta, altura de lectura)
+        self.botones_recorrido, self.sobre = {}, None  # el que está bajo el puntero
+        self.alturas = {}  # dónde se dejó cada documento del recorrido
+        hueco = QWidget()
+        hueco.setFixedWidth(8)
+        recorrido = QWidget(objectName="segmento")
+        recorrido.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        sentidos = QHBoxLayout(recorrido)
+        sentidos.setContentsMargins(2, 2, 2, 2)
+        sentidos.setSpacing(2)
+        for nombre, ayuda, atajo, atras in (("atras", "Atrás (Alt+←)", "Alt+Left", True),
+                                            ("adelante", "Adelante (Alt+→)", "Alt+Right", False)):
+            accion = QAction(icono(nombre), ayuda, self)
+            accion.setShortcut(QKeySequence(atajo))
+            accion.setToolTip(ayuda)
+            accion.setEnabled(False)
+            accion.triggered.connect(lambda _=False, a=atras: self.navegar(a))
+            self.addAction(accion)
+            self.botones[nombre] = accion
+            boton = QToolButton()
+            boton.setIconSize(QSize(20, 20))
+            boton.setDefaultAction(accion)
+            boton.installEventFilter(self)  # para mostrar a qué documento lleva
+            self.botones_recorrido[boton] = nombre
+            sentidos.addWidget(boton)
+        self.acciones_recorrido = (barra.addWidget(hueco), barra.addWidget(recorrido))
+        for accion in self.acciones_recorrido:
+            accion.setVisible(False)
         # Guardar y guardado automático, agrupados como el selector de modo
         guardar = QAction(icono("guardar"), "Guardar", self)
         guardar.setShortcut(QKeySequence(QKeySequence.StandardKey.Save))
@@ -196,6 +226,7 @@ class Ventana(QMainWindow):
                                        codigo.setChecked(self.modo.isChecked()))
         self.modo.toggled.connect(self.sincronizar)
         self.modo.toggled.connect(self.ajustar_guardado)
+        self.modo.toggled.connect(self.actualizar_recorrido)
         for accion in self.acciones_historial:
             self.modo.toggled.connect(accion.setVisible)
         self.sincronizar()
@@ -411,7 +442,19 @@ class Ventana(QMainWindow):
         if self.vista.focusProxy():  # es quien recibe el ratón
             self.vista.focusProxy().installEventFilter(self)
 
+    def mostrar_destino_recorrido(self):
+        """Bajo el puntero, atrás y adelante muestran su destino, como los enlaces."""
+        lista = self.anteriores if self.sobre == "atras" else self.siguientes
+        self.enlaces.sobrevolar(QUrl.fromLocalFile(str(lista[-1][0])).toString() if lista else "")
+
     def eventFilter(self, objeto, evento):
+        if objeto in self.botones_recorrido and evento.type() in (QEvent.Type.Enter, QEvent.Type.Leave):
+            entra = evento.type() == QEvent.Type.Enter
+            self.sobre = self.botones_recorrido[objeto] if entra else None
+            if entra:
+                self.mostrar_destino_recorrido()
+            else:
+                self.enlaces.destino.hide()
         if (evento.type() == QEvent.Type.Wheel
                 and evento.modifiers() & Qt.KeyboardModifier.ControlModifier):
             giro = evento.angleDelta().y()
@@ -538,6 +581,7 @@ class Ventana(QMainWindow):
     def mostrar(self):
         self.mostrado = self.editor.toPlainText()
         self.vista_dejada = 0
+        self.enlaces.destino.hide()
         documento, titulos, self.bloques = convertir(self.mostrado, self.oscuro)
         self.vista.setHtml(documento, QUrl.fromLocalFile(str(self.carpeta()) + "/"))
         self.firma = firma_titulos(self.mostrado)
@@ -751,14 +795,74 @@ class Ventana(QMainWindow):
             self.abrir(Path(nombre))
 
     def abrir(self, ruta):
+        """Abre un documento elegido fuera de la vista: empieza un recorrido nuevo."""
+        if self.descartar_cambios() and self.cargar(ruta):
+            self.alturas.clear()
+            self.anteriores.clear()
+            self.siguientes.clear()
+            self.actualizar_recorrido()
+
+    def abrir_enlace(self, url):
+        """Abre lo pulsado en la vista y lo anota como usado o, si no lleva a nada, como roto."""
+        if self.enlaces.es_apartado(url):
+            self.ir_a(url.fragment())
+            self.enlaces.anotar_apartado(url)
+            return
+        valido = url.scheme() in ("http", "https", "mailto")
+        if valido:
+            QDesktopServices.openUrl(url)
+        elif url.isLocalFile():
+            destino = Path(url.toLocalFile())
+            valido = destino.suffix.lower() in EXTENSIONES_MD and destino.is_file()
+            if valido:
+                QTimer.singleShot(0, lambda: self.seguir_enlace(destino))
+        self.enlaces.anotar(url, valido)
+
+    def altura_lectura(self):
+        return self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página
+
+    def seguir_enlace(self, ruta):
+        altura = self.altura_lectura()
         if not self.descartar_cambios():
             return
+        origen = self.ruta  # tras guardar: un documento nuevo ya tiene nombre
+        self.alturas[origen] = altura
+        if self.cargar(ruta, self.alturas.get(ruta.resolve())) and origen and origen != self.ruta:
+            self.anteriores.append((origen, altura))
+            self.siguientes.clear()
+            self.actualizar_recorrido()
+
+    def navegar(self, atras):
+        desde, hacia = (self.anteriores, self.siguientes) if atras else (self.siguientes, self.anteriores)
+        if not desde or not self.descartar_cambios():
+            return
+        actual = (self.ruta, self.altura_lectura())
+        self.alturas[actual[0]] = actual[1]
+        ruta, altura = desde[-1]
+        if self.cargar(ruta, altura):
+            desde.pop()
+            hacia.append(actual)
+        elif not ruta.is_file():
+            desde.pop()  # ya no existe: no se vuelve a ofrecer
+        self.actualizar_recorrido()
+
+    def actualizar_recorrido(self, *_):
+        vista = not self.modo.isChecked()
+        for accion in self.acciones_recorrido:
+            accion.setVisible(vista and bool(self.anteriores or self.siguientes))
+        self.botones["atras"].setEnabled(vista and bool(self.anteriores))
+        self.botones["adelante"].setEnabled(vista and bool(self.siguientes))
+        if self.sobre and vista:  # tras pulsarlo, el puntero sigue encima
+            self.mostrar_destino_recorrido()
+
+    def cargar(self, ruta, altura=None):
+        """Lee el documento y lo muestra, a la altura indicada. Devuelve si ha podido."""
         try:
             datos = ruta.read_bytes()
             texto = datos.decode("utf-8")
         except (OSError, UnicodeDecodeError) as error:
             QMessageBox.warning(self, "VisorMD", f"No se puede abrir {ruta}:\n{error}")
-            return
+            return False
         self.ruta = ruta.resolve()
         self.mtime = self.ruta.stat().st_mtime_ns
         self.salto = "\r\n" if b"\r\n" in datos else "\n"
@@ -770,7 +874,9 @@ class Ventana(QMainWindow):
         # Un documento vacío se abre para escribir, sin índice; los demás, como se recuerda
         self.fijar_modo(self.codigo_preferido or not texto.strip())
         self.indice_para(not texto.strip())
+        self.altura_pendiente = altura
         self.mostrar()
+        return True
 
     def guardar(self):
         if not self.editor.document().isModified():
@@ -849,7 +955,7 @@ class Ventana(QMainWindow):
             self.editor.document().setModified(False)
             return
         posicion, desplazado = self.estado_editor()
-        altura = self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página
+        altura = self.altura_lectura()
         self.editor.setPlainText(texto)
         self.editor.document().setModified(False)
         cursor = self.editor.textCursor()

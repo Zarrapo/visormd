@@ -11,6 +11,8 @@ ICONO_HECHO = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
 # Trazos de los iconos propios de la barra (lienzo de 24 x 24)
 TRAZOS = {
     "indice": '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
+    "atras": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    "adelante": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "abrir": '<path d="M3 7a2 2 0 0 1 2-2h4l2.5 2.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "guardar": '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
     "ver": '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',

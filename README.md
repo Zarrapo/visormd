@@ -88,6 +88,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/acerca.py`, `revision.py` | Cuadro «Acerca de» y commit instalado |
 | `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |
 | `src/visormd/indice.py` | Sangrado y marcas de error del índice |
+| `src/visormd/enlaces.py` | Enlaces usados y rotos, y destino al pasar el ratón |
 | `src/visormd/posicion.py` | Correspondencia de posiciones entre los dos modos |
 | `src/visormd/tema.py`, `iconos.py` | Temas claro y oscuro, e iconos |
 | `src/visormd/qt.py` | Elección entre PySide6 y PyQt6 |
