@@ -1,4 +1,4 @@
-# Instala en un escritorio con ejecutor propio. VISORMD_CLON, definida en el ejecutor,
+# Instala en los escritorios con ejecutor propio. VISORMD_CLON, definida en cada ejecutor,
 # es la copia del repositorio desde la que se instala.
 name: Instalar
 on:
@@ -7,7 +7,11 @@ on:
   workflow_dispatch:
 jobs:
   instalar:
-    runs-on: escritorio
+    runs-on: ${{ matrix.equipo }}
+    strategy:
+      fail-fast: false  # un equipo apagado o con fallos no detiene al otro
+      matrix:
+        equipo: [escritorio-tuxedo, escritorio-fedora]
     timeout-minutes: 10
     steps:
       - run: |
