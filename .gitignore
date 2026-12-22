@@ -2,5 +2,4 @@ __pycache__/
 *.directory
 EQUIPO-DESARROLLO.md
 
-Test.md
-test-montaigne.md.bak
+/recursos/test/
