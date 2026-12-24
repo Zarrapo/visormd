@@ -48,18 +48,16 @@ contenido, y con el botón derecho copias la selección o la dirección de un en
 ### Seguir enlaces
 
 - Al pasar el ratón por un enlace ves a dónde lleva.
-- Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se abren
-  en VisorMD, salvo los ocultos. Los web, de correo y a otros ficheros se abren en el
-  programa del sistema.
+- Los enlaces a otros `.md` y a ficheros de texto como `LICENSE` se abren en VisorMD. Los
+  web, de correo y a otros ficheros se abren en el programa del sistema.
 - Un enlace puede llevar a un apartado, del mismo documento o de otro (`otro.md#apartado`).
 - **Atrás** y **adelante** (`Alt+←`, `Alt+→`) te llevan por lo que has visitado y recuperan
   el punto de lectura. Al abrir otro archivo empiezas de nuevo.
-- Los enlaces que has pulsado cambian a violeta. En ámbar ves los que no llevan a nada: un
-  archivo que no existe o que VisorMD no abre, o un apartado que no está en el documento.
-  Los enlaces web no se comprueban. Los colores se conservan hasta cerrar la ventana.
-- Para protegerte, un enlace solo abre en otra aplicación texto, documentos de ofimática,
-  PDF, imágenes, audio, vídeo y archivos comprimidos. Los lanzadores, scripts, programas,
-  paquetes, documentos con macros y tipos desconocidos se marcan como rotos.
+- Los enlaces que has pulsado cambian a violeta. En ámbar ves los rotos, como los que
+  apuntan a un archivo o a un apartado que falta. Los colores se conservan hasta cerrar la
+  ventana.
+- Para protegerte, los enlaces abren en otra aplicación texto, documentos de ofimática,
+  PDF, imágenes, audio, vídeo y archivos comprimidos; el resto se marca como roto.
 
 ## Escribir en modo código
 
@@ -69,20 +67,20 @@ citas se resaltan, con sus signos atenuados. Para ver cómo queda, pasa al modo 
 
 ### Tablas
 
-Ves las columnas alineadas, sin que cambie el archivo. Con **Ajuste de línea** activado,
-solo en las tablas que caben en la ventana. Las de más de 500 filas no se alinean.
+Ves las columnas alineadas, y el archivo queda como estaba. Con **Ajuste de línea**
+activado, se alinean las tablas que caben en la ventana.
 
 ### Listas y citas
 
 Cuando escribes una lista o una cita, VisorMD añade por ti los signos del comienzo de
-línea, salvo dentro de un bloque de código.
+línea.
 
 | Tecla | Efecto |
 | --- | --- |
-| `Intro` | Empieza otro elemento con el mismo signo y sangría, o continúa la cita. Los números avanzan, sin cambiar los siguientes, y las tareas quedan sin marcar. A mitad de línea, el resto pasa al elemento nuevo |
+| `Intro` | Empieza otro elemento con el mismo signo y sangría, o continúa la cita. Los números avanzan y las tareas quedan sin marcar. A mitad de línea, el resto pasa al elemento nuevo |
 | `Intro` en un elemento vacío | Quita el signo y termina la lista |
 | `Mayús+Intro` | Salta de línea sin signo |
-| `Tab`, `Mayús+Tab` | Mete el elemento dentro del anterior, o lo saca. Solo mueve esa línea |
+| `Tab`, `Mayús+Tab` | Mete el elemento dentro del anterior, o lo saca |
 
 «Deshacer» (`Ctrl+Z`) revierte a la vez el salto y el signo.
 
@@ -121,7 +119,7 @@ distinguir mayúsculas; «2 de 5» indica que está marcada la segunda de cinco.
 ### Buscar y reemplazar
 
 Sirve para cambiar un texto por otro, por ejemplo un nombre que repites a lo largo del
-documento. Lo tienes solo en modo código, con el botón `</>`.
+documento. Lo tienes en modo código, con el botón `</>`.
 
 1. Abre la franja de búsqueda con la lupa o `Ctrl+F`.
 2. Pulsa el botón de dos flechas opuestas, a la izquierda del campo **Buscar**: debajo
@@ -158,7 +156,7 @@ modo código, y **Guardar** aparece también en modo vista si hay cambios pendie
 | Guardar | Disquete | Guarda los cambios; un punto ámbar indica que los hay | `Ctrl+S` |
 | Guardado automático | A en un círculo | Guarda por ti mientras trabajas | |
 | Deshacer, Rehacer | Flechas curvas | Deshace un cambio o lo recupera | `Ctrl+Z`, `Ctrl+Mayús+Z` |
-| Copiar | Dos hojas | Copia la selección o, sin ella, todo el documento | `Ctrl+C`, solo la selección |
+| Copiar | Dos hojas | Copia la selección o, sin ella, todo el documento | `Ctrl+C` (la selección) |
 | Pegar | Portapapeles | Inserta lo copiado donde tengas el cursor | `Ctrl+V` |
 | Seleccionar todo | Cuadro discontinuo | Selecciona el documento entero | `Ctrl+A` |
 | Vista, Código | Ojo y `</>` | Cambia de modo | `Ctrl+E` |
@@ -188,8 +186,8 @@ sintaxis son de solo lectura.
 
 ## Markdown
 
-En **Sintaxis Markdown**, en el menú, ves cómo se escribe cada elemento. Puedes usar lo
-más habitual de GitHub:
+En **Sintaxis Markdown**, en el menú, ves cómo se escribe cada elemento. Además de lo
+básico, puedes usar:
 
 - Listas y tablas sin línea en blanco delante, y listas anidadas con dos espacios.
 - Listas de tareas (`- [x]`), texto `~~tachado~~` y direcciones escritas sin formato.
@@ -201,8 +199,15 @@ más habitual de GitHub:
 - Bloques de código dentro de listas, citas y alertas, con su botón de copiar.
 - Salto de línea con dos espacios o `\` al final; con los caracteres no imprimibles,
   se señala con `↵` en lugar de `¶`.
+- Listas de definición: el término en una línea y, debajo, cada definición tras dos puntos
+  (`: texto`).
 
-También tienes listas de definición, que GitHub no admite: el término en una línea y,
-debajo, cada definición tras dos puntos (`: texto`).
+## ¿Te ha gustado?
 
-De momento no se muestran diagramas, fórmulas, coloreado del código ni emojis por nombre.
+Ojalá VisorMD te resulte cómodo. Si echas algo en falta, tienes una idea o algo falla,
+[cuéntalo aquí](https://github.com/Zarrapo/visormd/issues).
+
+VisorMD es un proyecto libre, con licencia MIT: puedes usarlo, ver cómo está hecho y
+adaptarlo a tu gusto. Está alojado en [GitHub](https://github.com/Zarrapo/visormd), y si
+te gusta, puedes [dejarle una estrella](https://github.com/Zarrapo/visormd) con el botón
+**Star**, arriba a la derecha: ayuda a que otras personas lo encuentren y anima a seguir.
