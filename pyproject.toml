@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "visormd"
 version = "1.4.1"
-description = "Visor y editor minimalista de Markdown"
+description = "Visor y editor de Markdown"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
