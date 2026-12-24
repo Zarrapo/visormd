@@ -1,18 +1,13 @@
-# Instala en los escritorios con ejecutor propio. VISORMD_CLON, definida en cada ejecutor,
-# es la copia del repositorio desde la que se instala.
-name: Instalar
+# Instala en el escritorio Tuxedo, con ejecutor propio. VISORMD_CLON, definida en el ejecutor,
+# es la copia del repositorio desde la que se instala. Hay un flujo igual por equipo.
+name: Instalar en Tuxedo
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
 jobs:
   instalar:
-    runs-on: ${{ matrix.equipo }}
-    strategy:
-      fail-fast: false  # un equipo apagado o con fallos no detiene al otro
-      matrix:
-        equipo: [escritorio-tuxedo, escritorio-fedora]
+    runs-on: escritorio-tuxedo
     timeout-minutes: 10
     steps:
       - run: |

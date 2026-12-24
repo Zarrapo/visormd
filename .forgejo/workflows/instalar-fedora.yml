@@ -1,0 +1,19 @@
+# Instala en el escritorio Fedora, con ejecutor propio. VISORMD_CLON, definida en el ejecutor,
+# es la copia del repositorio desde la que se instala. Hay un flujo igual por equipo.
+name: Instalar en Fedora
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  instalar:
+    runs-on: escritorio-fedora
+    timeout-minutes: 10
+    steps:
+      - run: |
+          set -e
+          cd "$VISORMD_CLON"
+          git fetch "${{ github.server_url }}/${{ github.repository }}.git" "${{ github.ref }}"
+          git merge --ff-only FETCH_HEAD
+          ./instalar.sh --no-asociar
+          echo "Instalado: $(cat "$HOME/.local/share/visormd/app/visormd/revision")"
