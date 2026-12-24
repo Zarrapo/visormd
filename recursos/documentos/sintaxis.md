@@ -64,6 +64,20 @@ Otro párrafo
 - [x] Hecha
 - [ ] Pendiente
 
+## Definiciones
+
+```markdown
+Término
+: Su definición
+: Otra definición
+```
+
+Término
+: Su definición
+: Otra definición
+
+GitHub no admite estas listas.
+
 ## Enlaces
 
 ```markdown

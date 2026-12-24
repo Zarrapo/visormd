@@ -105,7 +105,8 @@ def tiene_apartado(texto, ancla):
 
 
 def _conversor():
-    return markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc", "footnotes", GitHub()],
+    return markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc", "footnotes",
+                                         "def_list", GitHub()],
                              extension_configs={"toc": {"slugify": numeradas()},
                                                 "footnotes": {"BACKLINK_TITLE": "Volver al texto"}})
 

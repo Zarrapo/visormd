@@ -1,5 +1,13 @@
 # Cambios
 
+## Posterior a 1.4.1
+
+### Mejoras
+
+- Listas de definición: el término en una línea y cada definición, debajo, tras
+  dos puntos.
+- Resaltado de Markdown en el editor.
+
 ## 1.4.1
 
 ### Mejoras

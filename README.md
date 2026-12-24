@@ -8,6 +8,7 @@
 
 - Tablas cuidadas y bloques de código con botones de edición.
 - Lo más habitual del Markdown de GitHub: tareas, tachado, alertas y notas al pie.
+- Listas de definición.
 - Índice lateral para saltar a cada título, al leer y al editar.
 - Navegación entre documentos enlazados, con atrás y adelante.
 - Búsqueda de texto en la vista y en el editor.
@@ -45,6 +46,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   se distinguen.
 - **Markdown:** tablas y listas sin línea en blanco delante, tareas, tachado,
   direcciones sin formato, notas al pie, alertas y bloques de código en listas y citas.
+  También listas de definición.
 - **Búsqueda:** franja al pie del documento que resalta las coincidencias y las recorre,
   sin distinguir mayúsculas.
 - **Menú:** el botón de tres puntos reúne el tamaño de letra, el tema, las opciones del
@@ -55,6 +57,8 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   ámbar, los saltos de nivel, los títulos vacíos y los bloques de código sin cerrar.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
   seleccionar y copiar la dirección de un enlace.
+- **Resaltado en el editor:** títulos, negrita, cursiva, código, enlaces, listas y
+  citas, con las marcas atenuadas.
 - **Edición:** deshacer, rehacer, copiar, pegar, seleccionar todo, números de línea,
   caracteres no imprimibles (con `↵` en los saltos de línea de Markdown) y ajuste de
   línea.
@@ -108,6 +112,7 @@ con el Qt del sistema, PyQt6. La vista usa Qt WebEngine; la conversión a HTML,
 | `src/visormd/conversor.py` | Markdown a HTML, líneas de los títulos y saltos de línea |
 | `src/visormd/github.py` | Ampliaciones del conversor para el Markdown de GitHub |
 | `src/visormd/editor.py` | Editor, números de línea y caracteres no imprimibles |
+| `src/visormd/resaltado.py` | Resaltado de Markdown en el editor |
 | `src/visormd/acerca.py`, `revision.py` | Cuadro «Acerca de» y commit instalado |
 | `src/visormd/buscar.py` | Búsqueda en la vista y en el editor |
 | `src/visormd/aviso.py` | Franja de aviso de cambios en el disco |

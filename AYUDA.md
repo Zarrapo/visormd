@@ -78,6 +78,12 @@ activados, un punto ámbar señala:
   que no existe o que VisorMD no abre, o un apartado que no está en el documento. Los enlaces
   web no se comprueban. Los colores se conservan hasta cerrar la ventana.
 
+## Modo código
+
+El editor resalta títulos, negrita, cursiva, tachado, código, enlaces, listas y citas,
+y atenúa las marcas. Es una ayuda para escribir: el resultado definitivo es el del modo
+vista.
+
 ## Ficheros
 
 - El guardado automático actúa tras dos segundos sin escribir y al cambiar de ventana,
@@ -99,5 +105,8 @@ VisorMD admite lo más habitual de GitHub:
   (`#más-información`).
 - Bloques de código dentro de listas, citas y alertas, con su botón de copiar.
 - Salto de línea con dos espacios o `\` al final; en modo código, `¶` lo señala con `↵`.
+
+Además, listas de definición, que GitHub no admite: el término en una línea y, debajo,
+cada definición tras dos puntos (`: texto`).
 
 No admite diagramas, fórmulas, coloreado del código ni emojis por nombre.

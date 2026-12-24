@@ -16,7 +16,7 @@ os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 import comun  # noqa: E402,F401  (añade src a la ruta)
 from visormd import __version__  # noqa: E402
 from visormd.revision import revision  # noqa: E402
-from visormd.qt import QApplication, QEvent, QLabel, QMessageBox, Qt, QUrl, QWebEnginePage  # noqa: E402
+from visormd.qt import QApplication, QEvent, QLabel, QMessageBox, Qt, QTextCharFormat, QUrl, QWebEnginePage  # noqa: E402
 from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
 from visormd.tema import colores  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
@@ -601,12 +601,41 @@ class Pruebas(unittest.TestCase):
         esperar(0.3)  # el coloreado de los espacios llega después
         self.assertFalse(v.editor.document().isModified())
         self.assertFalse(v.editor.document().isUndoAvailable())
-        self.assertIs(v.editor.espacios.document(), v.editor.document())
+        self.assertIs(v.editor.resaltado.document(), v.editor.document())
         v.aplicar_tema(not v.oscuro)
         v.aplicar_tema(not v.oscuro)
         esperar(0.2)
         self.assertEqual(v.editor.toPlainText(), "# Título\n\nTexto\n")
         v.marcas.trigger()
+
+    def test_el_editor_resalta_el_markdown(self):
+        v = self.nueva()
+        v.poner_modo(True)
+        v.editor.setPlainText("# T\n**n** `**c**` 😀 [e](u_r_l)\n```\n**x**\n```\n```\n**y**")
+        v.editor.document().setModified(False)
+        esperar(0.3)
+        tono = colores(v.oscuro)
+
+        def formato(linea, texto, desde=0):
+            bloque = v.editor.document().findBlockByNumber(linea)
+            sitio = len(bloque.text()[:bloque.text().index(texto, desde)].encode("utf-16-le")) // 2
+            for r in bloque.layout().formats():
+                if r.start <= sitio < r.start + r.length:
+                    return QTextCharFormat(r.format)  # copia: la original desaparece con la lista
+
+        self.assertEqual(formato(0, "T").foreground().color().name(), tono["item_texto"])
+        self.assertEqual(formato(1, "n").fontWeight(), 700)
+        self.assertEqual(formato(1, "c").background().color().name(), tono["codigo"])
+        self.assertLess(formato(1, "c").fontWeight(), 700)  # dentro del código no hay negrita
+        self.assertEqual(formato(1, "e").foreground().color().name(), tono["enlace"])
+        self.assertEqual(formato(3, "x").background().color().name(), tono["caja"])
+        self.assertEqual(formato(6, "y").fontWeight(), 700)  # un bloque sin cierre no lo es
+        v.editor.appendPlainText("```")  # al cerrarlo, lo anterior pasa a ser código
+        esperar(0.3)
+        self.assertEqual(formato(6, "y").background().color().name(), tono["caja"])
+        v.editor.document().setModified(False)
+        v.aplicar_tema(not v.oscuro)
+        self.assertFalse(v.editor.document().isModified())
 
     def test_al_cambiar_de_modo_se_mantiene_el_sitio(self):
         secciones = "".join(f"## Parte {i}\n\n" + "texto\n\n" * 20 for i in range(6))

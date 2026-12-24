@@ -104,6 +104,7 @@ blockquote.alerta { border-left-color: var(--alerta); color: inherit; }
 blockquote.alerta .titulo { color: var(--alerta); font-weight: 600; margin-bottom: .3em; }
 .nota { --alerta: #4f8ff7; } .consejo { --alerta: #3fa45b; } .importante { --alerta: #9a6ee8; }
 .aviso { --alerta: #c9922e; } .precaucion { --alerta: #e0605e; }
+dt { font-weight: 600; margin-top: .8em; } dd { margin: 0 0 0 2em; }
 .footnote { font-size: .9em; color: $cita; }
 a.usado { color: $visitado; } a.roto { color: $marca; text-decoration: underline; }
 hr { border: 0; border-top: 1px solid $linea; margin: 36px 6px; }

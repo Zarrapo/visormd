@@ -1,7 +1,8 @@
-"""Editor de texto, con números de línea y caracteres no imprimibles."""
+"""Editor de texto, con números de línea, caracteres no imprimibles y resaltado de Markdown."""
 
 from .conversor import lineas_con_salto
-from .qt import QColor, QPainter, QPlainTextEdit, QSyntaxHighlighter, Qt, QTextCharFormat, QTextCursor, QWidget
+from .qt import QColor, QPainter, QPlainTextEdit, Qt, QTextCursor, QWidget
+from .resaltado import Resaltado
 from .tema import colores
 
 
@@ -15,21 +16,6 @@ class Numeros(QWidget):
         self.parent().pintar_numeros(self)
 
 
-class Espacios(QSyntaxHighlighter):
-    """Atenúa espacios y tabuladores: Qt dibuja sus marcas con el color del carácter."""
-
-    def __init__(self, editor):
-        super().__init__(editor)
-        self.editor = editor
-
-    def highlightBlock(self, texto):
-        formato = QTextCharFormat()
-        formato.setForeground(QColor(colores(self.editor.oscuro)["tenue"]))
-        for i, caracter in enumerate(texto):
-            if caracter in " \t":
-                self.setFormat(i, 1, formato)
-
-
 class Editor(QPlainTextEdit):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -38,7 +24,7 @@ class Editor(QPlainTextEdit):
         self.aire_abajo = 0  # lo que ocupa la franja de búsqueda
         self.saltos = None  # se calcula al pintar y se descarta al cambiar el texto
         self.textChanged.connect(self.olvidar_saltos)
-        self.espacios = Espacios(self)  # sin documento mientras no se piden las marcas
+        self.resaltado = Resaltado(self)
         self.numeros = Numeros(self)
         self.numeros.hide()
         self.con_numeros = False
@@ -53,13 +39,12 @@ class Editor(QPlainTextEdit):
 
     def poner_marcas(self, ver):
         self.marcas = ver
-        self.espacios.setDocument(self.document() if ver else None)
+        self.resaltado.repintar()
         self.viewport().update()
 
     def poner_tema(self, oscuro):
         self.oscuro = oscuro
-        if self.marcas:
-            self.espacios.rehighlight()
+        self.resaltado.repintar()
         self.numeros.update()
 
     def reservar_abajo(self, alto):

@@ -122,6 +122,12 @@ class ComoEnGitHub(unittest.TestCase):
         self.assertEqual(cuerpo("> [!NOTE]\n> a\n>\n> sigue").count("<blockquote"), 1)
         self.assertEqual(cuerpo("> uno\n\n> dos").count("<blockquote"), 1)  # sin alerta, como hasta ahora
 
+    def test_listas_de_definicion(self):
+        html = cuerpo("Término\n: Una\n:   Otra\n")
+        self.assertIn("<dt>Término</dt>", html)
+        self.assertEqual(html.count("<dd>"), 2)
+        self.assertNotIn("<dl>", cuerpo("| a |\n| :--- |\n| b |"))
+
     def test_una_raya_no_es_una_lista(self):
         self.assertIn("<hr />", cuerpo("texto\n\n* * *\n"))
         self.assertNotIn("<li>", cuerpo("- - -"))
