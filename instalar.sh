@@ -163,7 +163,7 @@ instalar() {
     mkdir -p "$destino/app/visormd" "$(dirname "$orden")" "$(dirname "$menu")" "$(dirname "$icono")"
     rm -f "$destino/app/visormd/"*.py "$destino/app/visormd/revision"
     cp "$origen/src/visormd/"*.py "$origen/src/visormd/"*.svg "$destino/app/visormd/"
-    cp "$origen/AYUDA.md" "$destino/app/visormd/"
+    cp "$origen/AYUDA.md" "$origen/CHANGELOG.md" "$destino/app/visormd/"
     # La sintaxis y sus imágenes conservan sus carpetas, para que las rutas relativas sirvan
     mkdir -p "$destino/app/visormd/documentos" "$destino/app/visormd/imagenes"
     cp "$origen/recursos/documentos/sintaxis.md" "$destino/app/visormd/documentos/"

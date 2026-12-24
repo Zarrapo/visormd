@@ -117,10 +117,10 @@ class Busqueda(QFrame):
         self.campo.textChanged.connect(lambda *_: self.buscar())
         self.campo.returnPressed.connect(lambda: self.avanzar(
             -1 if QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier else 1))
-        # Esc cierra esté donde esté el foco, y solo mientras la franja está abierta
+        # Esc actúa esté donde esté el foco, con la franja abierta o en la ayuda
         self.escape = QAction(ventana)
         self.escape.setShortcut(QKeySequence("Esc"))
-        self.escape.triggered.connect(lambda _=False: self.cerrar())
+        self.escape.triggered.connect(lambda _=False: ventana.escapar())
         self.escape.setEnabled(False)
         ventana.addAction(self.escape)
         ventana.paginas.installEventFilter(self)  # para seguir su tamaño y su sitio
@@ -155,20 +155,15 @@ class Busqueda(QFrame):
         """La flecha y la fila de reemplazar, solo sobre un documento que se está editando."""
         editable = self.editable()
         self.flecha.setVisible(editable)
-        def dibujo(nombre, control):
-            lado = round(control.iconSize().width() * self.devicePixelRatioF())
-            control.setIcon(icono(nombre, self.ventana.oscuro, lado=lado))
-
+        for control in (self.adorno, *self.fila_reemplazar):
+            control.setVisible(editable and self.desplegado)
         adorno = icono("reemplazar", color=colores(self.ventana.oscuro)["indice3"])
         self.adorno.setPixmap(adorno.pixmap(QSize(18, 18), self.devicePixelRatioF()))
         for borrado in self.borrados:
-            borrado.setIcon(icono("borrar", lado=round(16 * self.devicePixelRatioF()),
-                                  color=colores(self.ventana.oscuro)["indice3"]))
-        dibujo("plegar" if self.desplegado else "reemplazar", self.flecha)
+            borrado.setIcon(icono("borrar", color=colores(self.ventana.oscuro)["indice3"]))
+        self.flecha.setIcon(icono("plegar" if self.desplegado else "reemplazar", self.ventana.oscuro))
         for nombre, control in self.iconos.items():
-            dibujo(nombre, control)
-        for control in (self.adorno, *self.fila_reemplazar):
-            control.setVisible(editable and self.desplegado)
+            control.setIcon(icono(nombre, self.ventana.oscuro))
         self.layout().activate()
         self.adjustSize()
 
@@ -181,7 +176,7 @@ class Busqueda(QFrame):
         self.show()
         self.raise_()
         self.ventana.botones["buscar"].setChecked(True)
-        self.escape.setEnabled(True)
+        self.ventana.ajustar_escape()
         self.colocar()
         self.campo.setFocus()
         self.campo.selectAll()
@@ -193,7 +188,7 @@ class Busqueda(QFrame):
         self.hide()
         self.desplegado = False
         self.ventana.botones["buscar"].setChecked(False)
-        self.escape.setEnabled(False)
+        self.ventana.ajustar_escape()
         self.borrar()
         (self.ventana.editor if self.ventana.modo.isChecked() else self.ventana.vista).setFocus()
 

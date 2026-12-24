@@ -5,6 +5,8 @@
 ### Mejoras
 
 - Ayuda reescrita, con una introducción y cada apartado explicado desde el principio.
+- **Novedades** en el menú, con los cambios de cada versión.
+- `Esc` cierra la ayuda, la sintaxis y las novedades.
 
 ### Correcciones
 

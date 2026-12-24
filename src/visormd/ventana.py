@@ -10,7 +10,7 @@ from .aviso import Aviso
 from .buscar import Busqueda
 from .conversor import convertir, firma_titulos, lineas_titulos, vallas_abiertas
 from .disco import Disco
-from .documentos import SINTAXIS
+from .documentos import SINTAXIS, NOVEDADES
 from .editor import Editor
 from .enlaces import Enlaces
 from .iconos import ICONO_COPIAR, ICONO_HECHO, icono
@@ -263,16 +263,17 @@ class Ventana(Disco, Navegacion, QMainWindow):
         self.accion_tema = self.entrada("Tema claro", (), self.alternar_tema)
         ayuda = self.entrada("Ayuda", ("F1",), self.abrir_ayuda)
         sintaxis = self.entrada("Sintaxis Markdown", (), lambda: self.abrir_ayuda(SINTAXIS))
+        novedades = self.entrada("Novedades", (), lambda: self.abrir_ayuda(NOVEDADES))
         acerca = self.entrada("Acerca de VisorMD", (), self.acerca)
         self.botones.update({"mas": self.aumentar, "menos": self.reducir, "normal": normal, "numeros": self.numeros,
                              "ajuste": self.ajuste, "tablas": self.tablas, "marcas": self.marcas, "errores": self.errores,
-                             "ayuda": ayuda, "sintaxis": sintaxis, "acerca": acerca})  # para que su icono cambie con el tema
+                             "ayuda": ayuda, "sintaxis": sintaxis, "novedades": novedades, "acerca": acerca})  # para que su icono cambie con el tema
 
         menu = QMenu(self)
         menu.setObjectName("menu")
         for grupo in ((self.aumentar, self.reducir, normal),
                       (self.numeros, self.ajuste, self.tablas, self.marcas, self.errores),
-                      (self.accion_tema,), (ayuda, sintaxis, acerca)):
+                      (self.accion_tema,), (ayuda, sintaxis, novedades, acerca)):
             menu.addActions(grupo)
             menu.addSeparator()  # los de un grupo oculto se funden
         separacion = QWidget()

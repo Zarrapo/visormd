@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .conversor import tiene_apartado
 from .destinos import abrir_fuera, se_abre, se_abre_fuera
-from .documentos import AYUDA, SINTAXIS
+from .documentos import AYUDA, INCLUIDOS
 from .qt import QDesktopServices, QTimer, QUrl, QWebEnginePage, QWebEngineSettings
 
 
@@ -111,12 +111,22 @@ class Navegacion:
         actual = (self.ruta, self.altura_lectura())
         while self.anteriores:
             ruta, altura = self.anteriores.pop()
-            if ruta not in (AYUDA, SINTAXIS) and ruta.is_file() and self.cargar(ruta, altura):
+            if ruta not in INCLUIDOS and ruta.is_file() and self.cargar(ruta, altura):
                 self.siguientes.append(actual)
                 break
         else:
             self.quedar_sin_documento()
         self.actualizar_recorrido()
+
+    def escapar(self):
+        """Esc: cierra la búsqueda y, sin ella, la ayuda."""
+        if not self.busqueda.isHidden():
+            self.busqueda.cerrar()
+        elif self.en_ayuda():
+            self.salir_de_ayuda()
+
+    def ajustar_escape(self):
+        self.busqueda.escape.setEnabled(not self.busqueda.isHidden() or self.en_ayuda())
 
     def altura_lectura(self):
         return self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página

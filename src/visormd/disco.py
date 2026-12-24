@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from .documentos import AYUDA, SINTAXIS
+from .documentos import INCLUIDOS
 from .qt import QFileDialog, QIODevice, QMessageBox, QSaveFile
 
 
@@ -64,7 +64,7 @@ class Disco:
         self.destino = None
         self.aviso.hide()
         # Las ayudas son de solo lectura: se muestra en la vista y sin paso al editor
-        solo_lectura = self.ayuda_abierta and self.ruta in (AYUDA, SINTAXIS)
+        solo_lectura = self.en_ayuda()
         self.editor.setReadOnly(solo_lectura)
         self.modo.setEnabled(not solo_lectura)
         self.botones["codigo"].setEnabled(not solo_lectura)
@@ -73,6 +73,7 @@ class Disco:
         self.altura_pendiente = altura
         self.mostrar()
         self.indice_para(not self.titulos)
+        self.ajustar_escape()
         return True
 
     def quedar_sin_documento(self):
@@ -89,6 +90,10 @@ class Disco:
         self.fijar_modo(True)
         self.mostrar()
         self.indice_para(True)
+        self.ajustar_escape()
+
+    def en_ayuda(self):
+        return self.ayuda_abierta and self.ruta in INCLUIDOS
 
     def guardar(self):
         if not self.editor.document().isModified():

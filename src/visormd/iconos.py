@@ -28,7 +28,7 @@ TRAZOS = {
     # Entradas del menú
     "mas": '<path d="M3 19L8.5 5 14 19M5 14h7M16 12h6M19 9v6"/>',
     "menos": '<path d="M3 19L8.5 5 14 19M5 14h7M16 12h6"/>',
-    "normal": '<path d="M4 19L10 5l6 14M6 14h8M19 11v8"/>',
+    "normal": '<path d="M5 19l7-14 7 14M7.5 14h9"/>',
     "numeros": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M5.5 7.5h1M5.5 12h1M5.5 16.5h1M12 8h6M12 12h6M12 16h4"/>',
     "tablas": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
     "ajuste": '<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15.5 15.5L13 18l2.5 2.5M4 18h5"/>',
@@ -38,6 +38,7 @@ TRAZOS = {
     "luna": '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
     "ayuda": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
     "sintaxis": '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5.5 15V9l3 3.5 3-3.5v6M17 9v6M14.5 12.5L17 15l2.5-2.5"/>',
+    "novedades": '<path d="M11 4l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2zM19 3v4M17 5h4"/>',
     "acerca": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
     "abrir": '<path d="M3 7a2 2 0 0 1 2-2h4l2.5 2.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "guardar": '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
@@ -53,35 +54,41 @@ TRAZOS = {
 }
 
 
-def icono(nombre, oscuro=True, aviso=False, lado=48, color=None):
-    """Icono de la barra; con «aviso», lleva un punto ámbar en la esquina (solo con el lado de serie).
+# Lados en píxeles: los de la barra, el menú y la franja (16, 18 y 20) a las escalas habituales.
+# Con el exacto, Qt no reduce el dibujo y las líneas finas no se emborronan
+LADOS = (16, 18, 20, 22, 24, 25, 27, 30, 32, 36, 40, 48)
 
-    Con «lado» igual a los píxeles que ocupa en pantalla, los trazos no se emborronan al reducirlo.
-    """
+
+def icono(nombre, oscuro=True, aviso=False, color=None):
+    """Icono de la barra; con «aviso», lleva un punto ámbar en la esquina."""
     color = color or ("#3fa45b" if nombre == "hecho" else "#e2e3e6" if oscuro else "#3c3e43")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" '
            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{TRAZOS[nombre].replace("currentColor", color)}</svg>')
-    imagen = QPixmap(lado, lado)
-    imagen.fill(Qt.GlobalColor.transparent)
-    pintor = QPainter(imagen)
-    QSvgRenderer(QByteArray(svg.encode())).render(pintor)
-    if aviso:
-        pintor.setRenderHint(QPainter.RenderHint.Antialiasing)
-        pintor.setPen(Qt.PenStyle.NoPen)
-        # Primero se borra alrededor, para que el punto no toque el dibujo
-        pintor.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
-        pintor.setBrush(QColor("black"))
-        pintor.drawEllipse(26, -2, 24, 24)
-        pintor.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-        pintor.setBrush(QColor("#d9a04a" if oscuro else "#b4761f"))
-        pintor.drawEllipse(30, 2, 16, 16)
-    pintor.end()
-    dibujo = QIcon(imagen)
-    tenue = QPixmap(imagen.size())  # botón sin nada que hacer
-    tenue.fill(Qt.GlobalColor.transparent)
-    pintor = QPainter(tenue)
-    pintor.setOpacity(0.3)
-    pintor.drawPixmap(0, 0, imagen)
-    pintor.end()
-    dibujo.addPixmap(tenue, QIcon.Mode.Disabled)
+    trazado = QSvgRenderer(QByteArray(svg.encode()))
+    dibujo = QIcon()
+    for lado in LADOS:
+        imagen = QPixmap(lado, lado)
+        imagen.fill(Qt.GlobalColor.transparent)
+        pintor = QPainter(imagen)
+        trazado.render(pintor)
+        if aviso:
+            pintor.scale(lado / 48, lado / 48)  # el punto se mide sobre un lienzo de 48
+            pintor.setRenderHint(QPainter.RenderHint.Antialiasing)
+            pintor.setPen(Qt.PenStyle.NoPen)
+            # Primero se borra alrededor, para que el punto no toque el dibujo
+            pintor.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+            pintor.setBrush(QColor("black"))
+            pintor.drawEllipse(26, -2, 24, 24)
+            pintor.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+            pintor.setBrush(QColor("#d9a04a" if oscuro else "#b4761f"))
+            pintor.drawEllipse(30, 2, 16, 16)
+        pintor.end()
+        dibujo.addPixmap(imagen)
+        tenue = QPixmap(imagen.size())  # botón sin nada que hacer
+        tenue.fill(Qt.GlobalColor.transparent)
+        pintor = QPainter(tenue)
+        pintor.setOpacity(0.3)
+        pintor.drawPixmap(0, 0, imagen)
+        pintor.end()
+        dibujo.addPixmap(tenue, QIcon.Mode.Disabled)
     return dibujo

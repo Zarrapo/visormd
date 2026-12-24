@@ -358,7 +358,7 @@ class Pruebas(unittest.TestCase):
         entradas = lambda: [a.text() for a in v.menu.actions() if a.isVisible() and not a.isSeparator()]
         v.poner_modo(False)
         self.assertEqual(entradas(), ["Aumentar letra", "Reducir letra", "Letra al 100 %", v.accion_tema.text(),
-                                      "Ayuda", "Sintaxis Markdown", "Acerca de VisorMD"])
+                                      "Ayuda", "Sintaxis Markdown", "Novedades", "Acerca de VisorMD"])
         v.poner_modo(True)
         for opcion in ("Números de línea", "Ajuste de línea", "Caracteres no imprimibles", "Errores de estructura"):
             self.assertIn(opcion, entradas())
@@ -469,6 +469,20 @@ class Pruebas(unittest.TestCase):
         v.anteriores.append((AYUDA, 0))  # como tras pulsar un enlace interno
         v.abrir_ayuda()
         self.assertEqual(v.ruta, self.doc.resolve())
+
+    def test_las_novedades_se_leen_como_la_ayuda_y_esc_sale(self):
+        v = self.nueva()
+        v.poner_modo(False)
+        for nombre, fichero in (("novedades", "CHANGELOG.md"), ("ayuda", "AYUDA.md")):
+            v.botones[nombre].trigger()
+            self.assertEqual(v.ruta.name, fichero)
+            self.assertTrue(v.editor.isReadOnly() and v.busqueda.escape.isEnabled())
+            v.busqueda.abrir()
+            v.busqueda.escape.trigger()  # primero, la búsqueda
+            self.assertEqual(v.ruta.name, fichero)
+            v.busqueda.escape.trigger()
+            self.assertEqual(v.ruta, self.doc.resolve())
+            self.assertFalse(v.busqueda.escape.isEnabled())
 
     def test_f1_sale_de_la_ayuda_abierta_sin_documento(self):
         v = Ventana()

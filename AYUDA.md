@@ -3,7 +3,7 @@
 ## Introducción
 
 > `F1` cierra esta ayuda y te devuelve al trabajo en curso; la puedes volver a abrir con
-> la misma tecla.
+> la misma tecla. `Esc` también la cierra.
 
 Con VisorMD puedes leer y escribir documentos Markdown (ficheros `.md`): texto corriente
 en el que unos signos indican títulos, listas, enlaces o tablas. Cada documento lo puedes
@@ -177,8 +177,9 @@ Las encuentras en el botón de tres puntos. Las de edición aparecen en modo có
 | Caracteres no imprimibles | Muestra espacios, tabuladores y finales de línea; en modo código | `Ctrl+F10` |
 | Errores de estructura | Señala en el índice los títulos y bloques mal escritos; en modo código | |
 | Tema claro u oscuro | Cambia los colores de la aplicación | |
-| Ayuda | Este documento; `F1` otra vez vuelve al trabajo en curso | `F1` |
+| Ayuda | Este documento; `F1` o `Esc` vuelven al trabajo en curso | `F1` |
 | Sintaxis Markdown | Cómo se escribe cada elemento y cómo se ve | |
+| Novedades | Los cambios de cada versión; `Esc` vuelve al trabajo en curso | |
 | Acerca de VisorMD | Versión instalada y enlaces del proyecto | |
 
 También cambias el tamaño de la letra con `Ctrl` y la rueda del ratón. La ayuda y la

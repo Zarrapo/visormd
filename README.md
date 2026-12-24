@@ -50,7 +50,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 - **Búsqueda:** franja al pie del documento que resalta las coincidencias y las recorre,
   sin distinguir mayúsculas. En el modo código también las reemplaza, una a una o todas.
 - **Menú:** el botón de tres puntos reúne el tamaño de letra, el tema, las opciones del
-  modo código, la ayuda, la sintaxis Markdown y «Acerca de». La ayuda y la sintaxis se
+  modo código, la ayuda, la sintaxis Markdown, las novedades y «Acerca de». La ayuda y la sintaxis se
   leen en la propia aplicación, sin posibilidad de editarlas, y «Atrás» devuelve al
   documento anterior.
 - **Ventana estrecha:** el índice se oculta y vuelve al ensancharla.
@@ -97,6 +97,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 | Caracteres no imprimibles | `Ctrl+F10` |
 | Números de línea | `F11` |
 | Ayuda, y volver desde ella | `F1` |
+| Cerrar la ayuda o las novedades | `Esc` |
 
 ```bash
 visormd documento.md
