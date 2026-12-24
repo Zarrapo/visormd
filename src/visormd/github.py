@@ -15,6 +15,7 @@ _SEPARADOR = re.compile(r" {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 
 
 _CITA = re.compile(r"(?: {0,3}> ?)+")
+_VACIO = re.compile(r"-[ \t]*$")  # un elemento de lista sin texto, todavía
 _APERTURA = re.compile(r"( *)(`{3,}(?=[^`]*$)|~{3,})")
 
 
@@ -134,6 +135,7 @@ class Bloques(Preprocessor):
                     valla = None
                 en_blanco = False
                 continue
+            linea = self.vacio(linea, salida)
             if not linea.strip():
                 salida.append(linea)
                 en_blanco, desplazar = True, 0
@@ -177,6 +179,23 @@ class Bloques(Preprocessor):
             salida.append(linea)
             en_blanco = False
         return salida
+
+    @staticmethod
+    def vacio(linea, anteriores):
+        """Un «-» solo bajo una lista es otro elemento; el conversor lo toma por subrayado de título."""
+        cita = _CITA.match(linea)
+        prefijo = cita.group(0) if cita else ""
+        if not _VACIO.match(linea[len(prefijo):]):
+            return linea
+        for anterior in reversed(anteriores):
+            cita = _CITA.match(anterior)
+            inicio = cita.end() if cita else 0
+            if anterior[:inicio].count(">") != prefijo.count(">") or not anterior[inicio:].strip():
+                break
+            elemento = _ELEMENTO.match(anterior[inicio:])
+            if elemento:  # con «*» no puede ser un subrayado; bajo una numerada quedaría como texto
+                return prefijo.rstrip() if elemento.group(2)[0].isdigit() else prefijo + "* "
+        return linea
 
 
 class Direccion(InlineProcessor):

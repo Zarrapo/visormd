@@ -49,6 +49,12 @@ class ComoEnGitHub(unittest.TestCase):
         self.assertNotIn("<h1", html)
         self.assertEqual(html.count("<li>"), 1)
 
+    def test_un_elemento_vacio_no_convierte_en_titulo_el_anterior(self):
+        for texto in ("- uno\n- ", "> - uno\n> - ", "1. uno\n- "):
+            self.assertNotIn("<h2", cuerpo(texto), texto)
+        self.assertIn("<li></li>", cuerpo("- uno\n- "))
+        self.assertIn("<h2", cuerpo("texto\n- "))  # fuera de una lista sí es un título
+
     def test_bloque_de_codigo_dentro_de_una_lista(self):
         texto = "1. uno\n\n   ```sh\n   ls\n\n   # comentario\n     dentro\n   ```\n2. dos\n"
         documento, titulos, bloques = convertir(texto)

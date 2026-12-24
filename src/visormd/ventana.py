@@ -287,6 +287,10 @@ class Ventana(Disco, Navegacion, QMainWindow):
         atajo.setShortcut(QKeySequence(QKeySequence.StandardKey.Find))
         atajo.triggered.connect(lambda _=False: self.busqueda.abrir())
         self.addAction(atajo)
+        atajo = QAction(self)
+        atajo.setShortcut(QKeySequence("Ctrl+H"))
+        atajo.triggered.connect(lambda _=False: self.busqueda.abrir(reemplazar=True))
+        self.addAction(atajo)
         self.botones["buscar"] = lupa
         boton_lupa = QToolButton()
         boton_lupa.setIconSize(QSize(20, 20))

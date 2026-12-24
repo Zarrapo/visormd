@@ -1,12 +1,14 @@
-"""Franja de búsqueda al pie del documento, en la vista y en el editor.
+"""Franja de búsqueda al pie del documento, en la vista y en el editor; en este, también reemplaza.
 
 Mientras está abierta se reserva su altura al final del documento, para que no tape nada.
 """
 
 import json
 
-from .qt import (QAction, QApplication, QColor, QEvent, QFrame, QHBoxLayout, QKeySequence, QLabel, QLineEdit, Qt,
-                 QTextCharFormat, QTextCursor, QTextEdit, QToolButton)
+from .iconos import icono
+from .qt import (QAction, QApplication, QColor, QEvent, QFrame, QGridLayout, QHBoxLayout, QKeySequence, QLabel, QLineEdit, QSize,
+                 Qt, QTextCharFormat, QTextCursor,
+                 QTextEdit, QToolButton)
 from .tema import colores
 
 # Marca las coincidencias en la vista y devuelve cuántas hay y la primera a la vista. La búsqueda
@@ -40,6 +42,8 @@ _SENALAR = """((n, alto) => {
 })(%d, %d)"""
 _BORRAR = "document.documentElement.style.paddingBottom = ''; window.CSS && CSS.highlights.clear()"
 _MARGEN = 10  # de la franja al borde
+# De los campos: un texto pegado por error, repetido por «Todo», dejaba la aplicación sin respuesta
+_MAXIMO = 100
 
 
 class Busqueda(QFrame):
@@ -48,21 +52,68 @@ class Busqueda(QFrame):
         self.ventana = ventana
         self.coincidencias, self.actual = [], 0  # en el editor, los cursores; en la vista, cuántas
         self.total = 0
-        self.campo = QLineEdit()
-        self.campo.setFixedWidth(210)
+        self.campo = QLineEdit(placeholderText="Buscar")
+        self.campo.setFixedWidth(240)
+        self.nuevo = QLineEdit(placeholderText="Reemplazar por")
         self.cuenta = QLabel()
-        fila = QHBoxLayout(self)
-        fila.setContentsMargins(6, 5, 6, 5)
-        fila.setSpacing(6)
-        fila.addWidget(self.campo)
-        fila.addWidget(self.cuenta)
-        for texto, ayuda, funcion in (("↑", "Anterior (Mayús+Intro)", lambda: self.avanzar(-1)),
-                                      ("↓", "Siguiente (Intro)", lambda: self.avanzar(1)),
-                                      ("✕", "Cerrar (Esc)", self.cerrar)):
-            boton = QToolButton(text=texto)
-            boton.setToolTip(ayuda)
-            boton.clicked.connect(lambda _=False, f=funcion: f())
-            fila.addWidget(boton)
+        rejilla = QGridLayout(self)
+        rejilla.setContentsMargins(6, 5, 6, 5)
+        rejilla.setSpacing(6)
+
+        def boton(texto, ayuda, funcion, destino=None, *sitio):
+            nuevo = QToolButton(text=texto)
+            nuevo.setToolTip(ayuda)
+            nuevo.clicked.connect(lambda _=False: funcion())
+            (rejilla if destino is None else destino).addWidget(nuevo, *sitio)
+            return nuevo
+
+        self.borrados = []  # el retroceso de cada campo, solo mientras tiene texto
+        for campo in (self.campo, self.nuevo):
+            borrado = campo.addAction(icono("borrar"), QLineEdit.ActionPosition.TrailingPosition)
+            borrado.setToolTip("Borrar")
+            borrado.setVisible(False)
+            borrado.triggered.connect(lambda _=False, c=campo: (c.clear(), c.setFocus()))
+            campo.textChanged.connect(lambda texto, a=borrado: a.setVisible(bool(texto)))
+            campo.setMaxLength(_MAXIMO)
+            campo.textChanged.connect(lambda texto, c=campo: self.avisar_lleno(c))
+            self.borrados.append(borrado)
+        self.desplegado = False
+        self.flecha = boton("", "Reemplazar (Ctrl+H)", self.alternar, None, 0, 0)
+        rejilla.addWidget(self.campo, 0, 1)
+        rejilla.addWidget(self.cuenta, 0, 2)
+        grupo = QHBoxLayout()
+        grupo.setSpacing(1)  # la línea que separa las dos flechas
+        rejilla.addLayout(grupo, 0, 3)
+        self.iconos = {"anterior": boton("", "Anterior (Mayús+Intro)", lambda: self.avanzar(-1), grupo),
+                       "siguiente": boton("", "Siguiente (Intro)", lambda: self.avanzar(1), grupo),
+                       "cerrar": boton("", "Cerrar (Esc)", self.cerrar, None, 0, 4)}
+        for control in (self.flecha, *self.iconos.values()):
+            control.setIconSize(QSize(16, 16))
+        self.flecha.setIconSize(QSize(18, 18))
+        self.nuevo.setFixedWidth(240)
+        self.nuevo.returnPressed.connect(lambda: (
+            self.reemplazar_todo if QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier
+            else self.reemplazar)())
+        rejilla.addWidget(self.nuevo, 1, 1)
+        acciones = QHBoxLayout()
+        acciones.setSpacing(1)
+        rejilla.addLayout(acciones, 1, 3)  # bajo las flechas
+        sustituir = boton("", "Reemplazar (Intro)", self.reemplazar, acciones)
+        todo = boton("", "Reemplazar todo (Mayús+Intro)", self.reemplazar_todo, acciones)
+        self.fila_reemplazar = [self.nuevo, sustituir, todo]
+        self.iconos.update(sustituir=sustituir, sustituir_todo=todo)
+        self.adorno = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)  # junto al campo; no se pulsa
+        rejilla.addWidget(self.adorno, 1, 0)
+        for control in (self.flecha, self.iconos["cerrar"]):
+            control.setFixedWidth(32)
+        for control in (sustituir, todo):
+            control.setIconSize(QSize(18, 18))
+        # Cada pareja, unida sobre un fondo común
+        for izquierdo, derecho in ((self.iconos["anterior"], self.iconos["siguiente"]), (sustituir, todo)):
+            izquierdo.setObjectName("izquierdo")
+            derecho.setObjectName("derecho")
+            for control in (izquierdo, derecho):
+                control.setFixedWidth(32)  # los dos grupos, del mismo ancho
         self.campo.textChanged.connect(lambda *_: self.buscar())
         self.campo.returnPressed.connect(lambda: self.avanzar(
             -1 if QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier else 1))
@@ -74,6 +125,12 @@ class Busqueda(QFrame):
         ventana.addAction(self.escape)
         ventana.paginas.installEventFilter(self)  # para seguir su tamaño y su sitio
         self.hide()
+
+    def avisar_lleno(self, campo):
+        """Al llegar al máximo, lo que se escriba o pegue de más se pierde: se marca el borde."""
+        campo.setProperty("lleno", len(campo.text()) >= _MAXIMO)
+        campo.style().unpolish(campo)
+        campo.style().polish(campo)
 
     def eventFilter(self, objeto, evento):
         if evento.type() in (QEvent.Type.Resize, QEvent.Type.Move):
@@ -91,7 +148,36 @@ class Busqueda(QFrame):
     def alto_reservado(self):
         return self.height() + 2 * _MARGEN
 
-    def abrir(self):
+    def editable(self):
+        return self.ventana.modo.isChecked() and not self.ventana.editor.isReadOnly()
+
+    def disponer(self):
+        """La flecha y la fila de reemplazar, solo sobre un documento que se está editando."""
+        editable = self.editable()
+        self.flecha.setVisible(editable)
+        def dibujo(nombre, control):
+            lado = round(control.iconSize().width() * self.devicePixelRatioF())
+            control.setIcon(icono(nombre, self.ventana.oscuro, lado=lado))
+
+        adorno = icono("reemplazar", color=colores(self.ventana.oscuro)["indice3"])
+        self.adorno.setPixmap(adorno.pixmap(QSize(18, 18), self.devicePixelRatioF()))
+        for borrado in self.borrados:
+            borrado.setIcon(icono("borrar", lado=round(16 * self.devicePixelRatioF()),
+                                  color=colores(self.ventana.oscuro)["indice3"]))
+        dibujo("plegar" if self.desplegado else "reemplazar", self.flecha)
+        for nombre, control in self.iconos.items():
+            dibujo(nombre, control)
+        for control in (self.adorno, *self.fila_reemplazar):
+            control.setVisible(editable and self.desplegado)
+        self.layout().activate()
+        self.adjustSize()
+
+    def alternar(self):
+        self.desplegado = not self.desplegado
+        self.buscar(mover=False)
+
+    def abrir(self, reemplazar=False):
+        self.desplegado = self.desplegado or reemplazar and self.editable()
         self.show()
         self.raise_()
         self.ventana.botones["buscar"].setChecked(True)
@@ -105,6 +191,7 @@ class Busqueda(QFrame):
         if self.isHidden():
             return
         self.hide()
+        self.desplegado = False
         self.ventana.botones["buscar"].setChecked(False)
         self.escape.setEnabled(False)
         self.borrar()
@@ -128,6 +215,7 @@ class Busqueda(QFrame):
     def buscar(self, mover=True):
         texto = self.campo.text()
         self.borrar()
+        self.disponer()
         if self.ventana.modo.isChecked():
             self.ventana.editor.reservar_abajo(self.alto_reservado())
         if not texto:
@@ -156,6 +244,27 @@ class Busqueda(QFrame):
             self.actual = (self.actual + paso) % self.total
             self.senalar(True)
 
+    def reemplazar(self):
+        """Sustituye la coincidencia marcada y pasa a la siguiente."""
+        if not (self.total and self.editable()):
+            return
+        cursor = QTextCursor(self.coincidencias[self.actual])
+        cursor.beginEditBlock()  # un paso propio al deshacer
+        cursor.insertText(self.nuevo.text())
+        cursor.endEditBlock()
+        self.ventana.editor.setTextCursor(cursor)  # se sigue detrás de lo escrito
+        self.buscar()
+
+    def reemplazar_todo(self):
+        if not (self.total and self.editable()):
+            return
+        hallados, texto = list(reversed(self.coincidencias)), self.nuevo.text()
+        conjunto = self.ventana.editor.textCursor()
+        conjunto.beginEditBlock()  # se deshace de una vez
+        for hallado in hallados:
+            QTextCursor(hallado).insertText(texto)
+        conjunto.endEditBlock()
+
     def senalar(self, mover):
         if not self.ventana.modo.isChecked():
             self.ventana.vista.page().runJavaScript(_SENALAR % (self.actual, self.alto_reservado()))
@@ -180,6 +289,9 @@ class Busqueda(QFrame):
             editor.ensureCursorVisible()
 
     def poner_cuenta(self):
+        # Sin coincidencias, lo que actúa sobre ellas queda atenuado
+        for control in (self.iconos["anterior"], self.iconos["siguiente"], *self.fila_reemplazar[1:]):
+            control.setEnabled(bool(self.total))
         actual = self.actual + 1 if self.total else 0
         self.cuenta.setText(f"{actual} de {self.total}" if self.campo.text() else "")
         self.colocar()

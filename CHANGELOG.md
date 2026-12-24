@@ -5,10 +5,15 @@
 ### Mejoras
 
 - Interlineado de la vista más compacto.
+- Listas en el editor: `Intro` continúa listas, tareas y citas, `Mayús+Intro` salta
+  sin marca, y `Tab` y `Mayús+Tab` anidan y desanidan.
+- `F1` en la ayuda vuelve al documento anterior.
+- Reemplazar en el modo código, una coincidencia o todas (`Ctrl+H`).
 
 ### Correcciones
 
 - El índice y el documento no se pueden plegar arrastrando el separador.
+- Un elemento de lista vacío ya no convierte en título el anterior.
 
 ## 1.5.0
 

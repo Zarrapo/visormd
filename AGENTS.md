@@ -5,7 +5,13 @@ código y los criterios de diseño constan en [README.md](README.md).
 
 ## Pruebas
 
-Las pruebas deben pasar con las dos bibliotecas de Qt:
+Mientras se ajusta un cambio, solo las pruebas afectadas:
+
+```bash
+python3 -m unittest discover -s tests -k nombre_de_la_prueba
+```
+
+Antes de cada commit, la batería completa con las dos bibliotecas de Qt:
 
 ```bash
 python3 -m unittest discover -s tests

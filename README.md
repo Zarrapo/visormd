@@ -48,7 +48,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   direcciones sin formato, notas al pie, alertas y bloques de código en listas y citas.
   También listas de definición.
 - **Búsqueda:** franja al pie del documento que resalta las coincidencias y las recorre,
-  sin distinguir mayúsculas.
+  sin distinguir mayúsculas. En el modo código también las reemplaza, una a una o todas.
 - **Menú:** el botón de tres puntos reúne el tamaño de letra, el tema, las opciones del
   modo código, la ayuda, la sintaxis Markdown y «Acerca de». La ayuda y la sintaxis se
   leen en la propia aplicación, sin posibilidad de editarlas, y «Atrás» devuelve al
@@ -62,6 +62,8 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   citas, con las marcas atenuadas.
 - **Tablas en el editor:** separadores atenuados, cabecera destacada y columnas
   alineadas en pantalla, sin modificar el archivo.
+- **Listas en el editor:** `Intro` continúa listas, tareas y citas, y en un elemento
+  vacío las termina; `Tab` y `Mayús+Tab` anidan y desanidan.
 - **Edición:** deshacer, rehacer, copiar, pegar, seleccionar todo, números de línea,
   caracteres no imprimibles (con `↵` en los saltos de línea de Markdown) y ajuste de
   línea.
@@ -83,15 +85,18 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 | --- | --- |
 | Abrir | `Ctrl+O` |
 | Buscar, siguiente, anterior y cerrar | `Ctrl+F`, `Intro`, `Mayús+Intro`, `Esc` |
+| Reemplazar en modo código: abrir, una y todas | `Ctrl+H`, `Intro`, `Mayús+Intro` |
 | Guardar | `Ctrl+S` |
 | Deshacer y rehacer | `Ctrl+Z`, `Ctrl+Mayús+Z` |
+| Continuar una lista o cita, y saltar de línea sin marca | `Intro`, `Mayús+Intro` |
+| Anidar y desanidar un elemento de lista | `Tab`, `Mayús+Tab` |
 | Alternar vista y código | `Ctrl+E` |
 | Documento anterior y siguiente | `Alt+←`, `Alt+→` |
 | Aumentar, reducir y restablecer la letra | `Ctrl++`, `Ctrl+-`, `Ctrl+0` |
 | Mostrar u ocultar el índice | `Ctrl+I` |
 | Caracteres no imprimibles | `Ctrl+F10` |
 | Números de línea | `F11` |
-| Ayuda | `F1` |
+| Ayuda, y volver desde ella | `F1` |
 
 ```bash
 visormd documento.md

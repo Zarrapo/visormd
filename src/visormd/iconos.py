@@ -10,6 +10,16 @@ ICONO_HECHO = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
 
 # Trazos de los iconos propios de la barra (lienzo de 24 x 24)
 TRAZOS = {
+    "reemplazar": '<path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/>',
+    "borrar": '<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17.5 9.5l-5 5M12.5 9.5l5 5"/>',
+    # Coordenadas para 18 px de lado, con las rectas sobre la rejilla de píxeles
+    "sustituir": '<path d="M2.67 12h12M10 7.33L14.67 12 10 16.67M20 4v16"/>',
+    "sustituir_todo": ('<path d="M2.67 6.67h12M10.67 2.67l4 4-4 4M2.67 17.33h12M10.67 13.33l4 4-4 4'
+                       'M20 2.67v18.67"/>'),
+    "anterior": '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    "siguiente": '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    "cerrar": '<path d="M18 6L6 18M6 6l12 12"/>',
+    "plegar": '<path d="M6 15l6-6 6 6"/>',
     "indice": '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
     "atras": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "adelante": '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -43,12 +53,15 @@ TRAZOS = {
 }
 
 
-def icono(nombre, oscuro=True, aviso=False):
-    """Icono de la barra; con «aviso», lleva un punto ámbar en la esquina."""
-    color = "#3fa45b" if nombre == "hecho" else "#e2e3e6" if oscuro else "#3c3e43"
+def icono(nombre, oscuro=True, aviso=False, lado=48, color=None):
+    """Icono de la barra; con «aviso», lleva un punto ámbar en la esquina (solo con el lado de serie).
+
+    Con «lado» igual a los píxeles que ocupa en pantalla, los trazos no se emborronan al reducirlo.
+    """
+    color = color or ("#3fa45b" if nombre == "hecho" else "#e2e3e6" if oscuro else "#3c3e43")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" '
            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{TRAZOS[nombre].replace("currentColor", color)}</svg>')
-    imagen = QPixmap(48, 48)
+    imagen = QPixmap(lado, lado)
     imagen.fill(Qt.GlobalColor.transparent)
     pintor = QPainter(imagen)
     QSvgRenderer(QByteArray(svg.encode())).render(pintor)

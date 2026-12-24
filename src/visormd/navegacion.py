@@ -96,10 +96,12 @@ class Navegacion:
         self.vista.page().runJavaScript(SALTAR % json.dumps(url.fragment()), 0, anotar)
 
     def abrir_ayuda(self, documento=AYUDA):
-        """La ayuda, como un documento enlazado: «Atrás» devuelve al que se estaba leyendo."""
+        """La ayuda, como un documento enlazado: «Atrás», o pedirla otra vez, devuelve al que se leía."""
         if self.ruta != documento:
             self.ayuda_abierta = True
             self.seguir_enlace(documento)
+        elif documento == AYUDA and not self.modo.isChecked() and self.anteriores:
+            self.navegar(True)
         else:  # ya está delante, quizá abierto como fichero y en modo código
             self.fijar_modo(False)
             self.mostrar()

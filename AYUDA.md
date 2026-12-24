@@ -34,7 +34,7 @@ solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pen
 | Caracteres no imprimibles | Muestra espacios, tabuladores y finales de línea; en modo código | `Ctrl+F10` |
 | Errores de estructura | Marca en el índice los errores de títulos y bloques; en modo código | |
 | Tema claro u oscuro | Cambia el tema | |
-| Ayuda | Este documento, de solo lectura; «Atrás» devuelve al anterior | `F1` |
+| Ayuda | Este documento, de solo lectura; «Atrás», o `F1` otra vez, devuelve al anterior | `F1` |
 | Sintaxis Markdown | Cómo se escribe cada elemento y cómo se ve; de solo lectura | |
 | Acerca de VisorMD | Versión, commit instalado y enlaces | |
 
@@ -43,8 +43,13 @@ solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pen
 ## Búsqueda
 
 `Intro` y `Mayús+Intro` recorren las coincidencias. La franja se cierra con `Esc`,
-con ✕ o con el botón Buscar. No distingue mayúsculas
-y no reemplaza texto.
+con ✕ o con el botón Buscar. No distingue mayúsculas. Los campos admiten 100 caracteres;
+al alcanzarlos, el borde se muestra en ámbar.
+
+En el modo código, la flecha de la izquierda, o `Ctrl+H`, despliega el reemplazo:
+el botón de una flecha (o `Intro` en el segundo campo) sustituye la coincidencia marcada y
+pasa a la siguiente, y el de dos flechas (o `Mayús+Intro`), todas. Con el campo vacío se eliminan. Se revierte con
+«Deshacer».
 
 ## Índice
 
@@ -90,6 +95,17 @@ vista.
 
 En las tablas, las columnas se alinean sin modificar el archivo. Con **Ajuste de línea**
 activado, solo las tablas que caben en el ancho de la ventana. Las de más de 500 filas no se alinean.
+
+En las listas y las citas, fuera de los bloques de código:
+
+| Tecla | Efecto |
+| --- | --- |
+| `Intro` | Añade un elemento con la misma marca y sangría. Las numeradas avanzan, sin renumerar las siguientes, y las tareas quedan sin marcar. A mitad de línea, el resto pasa al elemento nuevo |
+| `Intro` en un elemento vacío | Quita la marca y termina la lista |
+| `Mayús+Intro` | Salta de línea sin marca |
+| `Tab`, `Mayús+Tab` | Anida y desanida el elemento |
+
+`Ctrl+Z` deshace a la vez el salto y la marca.
 
 ## Ficheros
 

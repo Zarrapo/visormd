@@ -16,7 +16,7 @@ os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu"
 import comun  # noqa: E402,F401  (añade src a la ruta)
 from visormd import __version__  # noqa: E402
 from visormd.revision import revision  # noqa: E402
-from visormd.qt import QApplication, QEvent, QLabel, QMessageBox, Qt, QTextCharFormat, QUrl, QWebEnginePage  # noqa: E402
+from visormd.qt import QApplication, QEvent, QKeyEvent, QLabel, QMessageBox, Qt, QTextCharFormat, QTextCursor, QUrl, QWebEnginePage  # noqa: E402
 from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
 from visormd.tema import colores  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
@@ -452,6 +452,15 @@ class Pruebas(unittest.TestCase):
         self.assertFalse(v.editor.isReadOnly())
         v.poner_modo(True)
         self.assertEqual(v.editor.textCursor().position(), 200)
+
+    def test_pedir_la_ayuda_estando_en_ella_vuelve(self):
+        v = self.nueva()
+        v.poner_modo(False)
+        v.abrir_ayuda()
+        esperar(1.0)
+        v.abrir_ayuda()
+        esperar(1.0)
+        self.assertEqual(v.ruta, self.doc.resolve())
 
     def test_pedir_la_ayuda_abierta_como_fichero_la_muestra_en_modo_vista(self):
         v = self.nueva()
@@ -1000,6 +1009,94 @@ class Pruebas(unittest.TestCase):
             for y in (0, alto // 2, alto - 1):
                 self.assertEqual(color(ancho - 1, y), paleta["barra_fondo"], f"barra, fila {y}")
             self.assertEqual(color(zona.right() + 1, alto // 2), paleta["barra_fondo"], "sin hueco con el contenido")
+    def test_reemplazar_en_el_editor(self):
+        v = self.nueva()
+        v.poner_modo(True)
+        v.editor.setPlainText("uno Uno uno")
+        b = v.busqueda
+        b.abrir()
+        self.assertFalse(b.nuevo.isVisible())  # por defecto, solo buscar
+        b.flecha.click()
+        self.assertTrue(b.nuevo.isVisible())
+        self.assertFalse(b.iconos["siguiente"].isEnabled() or b.fila_reemplazar[1].isEnabled())
+        b.campo.setText("uno")
+        self.assertTrue(b.iconos["siguiente"].isEnabled() and b.fila_reemplazar[1].isEnabled())
+        b.nuevo.setText("unos")
+        b.reemplazar()
+        self.assertEqual((v.editor.toPlainText(), b.cuenta.text()), ("unos Uno uno", "2 de 3"))
+        b.reemplazar_todo()
+        self.assertEqual(v.editor.toPlainText(), "unoss unos unos")
+        v.editor.undo()
+        self.assertEqual(v.editor.toPlainText(), "unos Uno uno")
+        b.nuevo.setText("")
+        mayusculas = Qt.KeyboardModifier.ShiftModifier
+        with mock.patch.object(QApplication, "keyboardModifiers", return_value=mayusculas):
+            b.nuevo.returnPressed.emit()
+        self.assertEqual(v.editor.toPlainText(), "s  ")
+        b.campo.setText("x" * 500)
+        self.assertEqual((len(b.campo.text()), b.campo.property("lleno")), (100, True))
+        b.borrados[0].trigger()
+        self.assertFalse(b.campo.property("lleno"))
+        self.assertEqual((b.campo.text(), b.borrados[0].isVisible()), ("", False))
+        b.cerrar()
+        b.abrir(reemplazar=True)
+        self.assertTrue(b.nuevo.isVisible())
+        v.poner_modo(False)
+        esperar(0.5)
+        self.assertFalse(b.nuevo.isVisible() or b.flecha.isVisible())
+
+    def teclear(self, v, texto, tecla, mayusculas=False, columna=None):
+        """Pone el texto, pulsa la tecla al final (o en esa columna de la última línea) y devuelve el resultado."""
+        v.editor.setPlainText(texto)
+        cursor = v.editor.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        if columna is not None:
+            cursor.setPosition(cursor.block().position() + columna)
+        v.editor.setTextCursor(cursor)
+        modificador = Qt.KeyboardModifier.ShiftModifier if mayusculas else Qt.KeyboardModifier.NoModifier
+        app.sendEvent(v.editor, QKeyEvent(QEvent.Type.KeyPress, tecla, modificador))
+        return v.editor.toPlainText()
+
+    def test_intro_continua_las_listas_y_las_citas(self):
+        v = self.nueva()
+        v.poner_modo(True)
+        intro = Qt.Key.Key_Return
+        for antes, despues in (
+                ("* a", "* a\n* "), ("  - a", "  - a\n  - "), ("+ a", "+ a\n+ "), ("9. a", "9. a\n10. "),
+                ("1) a", "1) a\n2) "), ("- [x] a", "- [x] a\n- [ ] "), ("> a", "> a\n> "), ("> - a", "> - a\n> - "),
+                ("- a\n- ", "- a\n"), ("- [ ] ", ""), ("> a\n> ", "> a\n"), ("> - ", "> "),
+                ("a", "a\n"), ("---", "---\n"), ("```\n- a", "```\n- a\n- "), ("```\n- a\n```", "```\n- a\n```\n")):
+            self.assertEqual(self.teclear(v, antes, intro), despues, antes)
+        self.assertEqual(self.teclear(v, "- uno dos", intro, columna=5), "- uno\n- dos")
+        self.assertEqual(self.teclear(v, "- a", intro, columna=0), "\n- a")
+        self.assertEqual(self.teclear(v, "```\n- a\n```\n```\n- b\n```".rsplit("\n", 1)[0], intro),
+                         "```\n- a\n```\n```\n- b\n- ")  # un bloque sin cierre no es código
+        v.editor.setPlainText("```\n- a\n```")
+        cursor = v.editor.textCursor()
+        cursor.setPosition(len("```\n- a"))
+        v.editor.setTextCursor(cursor)
+        app.sendEvent(v.editor, QKeyEvent(QEvent.Type.KeyPress, intro, Qt.KeyboardModifier.NoModifier))
+        self.assertEqual(v.editor.toPlainText(), "```\n- a\n\n```")
+        self.assertEqual(self.teclear(v, "- a", intro, mayusculas=True), "- a\n")
+        self.assertEqual(v.editor.blockCount(), 2)
+        self.teclear(v, "- a", intro)
+        v.editor.undo()
+        self.assertEqual(v.editor.toPlainText(), "- a")
+
+    def test_tabulador_anida_las_listas(self):
+        v = self.nueva()
+        v.poner_modo(True)
+        tab, atras = Qt.Key.Key_Tab, Qt.Key.Key_Backtab
+        self.assertEqual(self.teclear(v, "- a\n- b", tab), "- a\n  - b")
+        self.assertEqual(self.teclear(v, "1. a\n2. ", tab), "1. a\n   2. ")
+        self.assertEqual(self.teclear(v, "> - a\n> - b", tab), "> - a\n>   - b")
+        self.assertEqual(self.teclear(v, "- a", tab), "- a")  # el primero no tiene bajo qué anidarse
+        self.assertEqual(self.teclear(v, "- a\n  - b", tab), "- a\n  - b")
+        self.assertEqual(self.teclear(v, "- a\n  - b\n    - c", atras, mayusculas=True), "- a\n  - b\n  - c")
+        self.assertEqual(self.teclear(v, "- a\n  - b", atras, mayusculas=True), "- a\n- b")
+        v.editor.setPlainText("a")
+        self.assertFalse(v.editor.anidar(1))  # fuera de una lista, el de siempre
+
 
 if __name__ == "__main__":
     unittest.main()

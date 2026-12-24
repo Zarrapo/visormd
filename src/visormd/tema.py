@@ -46,9 +46,13 @@ QMenu#menu::item:disabled { color: $indice3; }
 QMenu#menu::separator { height: 1px; background: $linea; margin: 4px 6px; }
 QFrame#busqueda { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
 QFrame#busqueda QLabel { color: $texto; }
-QFrame#busqueda QLineEdit { background: $fondo; color: $texto; border: 0; border-radius: 5px; padding: 4px 8px; }
-QFrame#busqueda QToolButton { color: $texto; border: 0; border-radius: 5px; padding: 3px 7px; }
-QFrame#busqueda QToolButton:hover { background: $boton_hover; }
+QFrame#busqueda QLineEdit { background: $fondo; color: $texto; border: 1px solid transparent; border-radius: 5px; padding: 3px 7px; }
+QFrame#busqueda QLineEdit[lleno="true"] { border-color: $marca; }
+QFrame#busqueda QToolButton { background: $copiar_hover; color: $texto; border: 0; border-radius: 6px; padding: 3px 7px; }
+QFrame#busqueda QToolButton:hover { background: $boton_marcado; }
+QFrame#busqueda QToolButton:disabled:hover { background: $copiar_hover; }
+QFrame#busqueda QToolButton#izquierdo { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+QFrame#busqueda QToolButton#derecho { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 QWidget#segmento { background: $segmento; border: 1px solid $borde; border-radius: 8px; }
 QTreeWidget#indice { outline: 0; show-decoration-selected: 0; }
 QTreeWidget#indice::item { padding: 2px 8px; margin: 1px 8px 1px 0; border: 0; border-radius: 6px; }
