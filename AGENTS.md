@@ -11,7 +11,9 @@ Mientras se ajusta un cambio, solo las pruebas afectadas:
 python3 -m unittest discover -s tests -k nombre_de_la_prueba
 ```
 
-Antes de cada commit, la batería completa con las dos bibliotecas de Qt:
+Antes de cada commit, la batería completa con las dos bibliotecas de Qt. No se repite si
+desde la última pasada no ha cambiado el código ni las pruebas; si solo ha cambiado
+documentación que las pruebas leen, como `AYUDA.md`, bastan las pruebas afectadas.
 
 ```bash
 python3 -m unittest discover -s tests
