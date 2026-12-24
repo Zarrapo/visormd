@@ -2,6 +2,10 @@
 
 ## Posterior a 1.5.0
 
+### Mejoras
+
+- Interlineado de la vista más compacto.
+
 ### Correcciones
 
 - El índice y el documento no se pueden plegar arrastrando el separador.

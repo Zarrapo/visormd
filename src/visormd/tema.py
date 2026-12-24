@@ -89,7 +89,7 @@ $c QScrollBar::add-page:horizontal, $c QScrollBar::sub-page:horizontal { backgro
 _CSS = Template("""
 html { background: $fondo; color-scheme: $esquema; }
 body { max-width: 760px; margin: 0 auto; padding: 16px 40px 80px; color: $texto;
-       font: 15px/1.6 "Noto Sans", "Inter", sans-serif; overflow-wrap: break-word; }
+       font: 15px/1.5 "Noto Sans", "Inter", sans-serif; overflow-wrap: break-word; }
 h1, h2, h3, h4 { line-height: 1.3; margin: 1.6em 0 .5em; font-weight: 600; }
 h1 { font-size: 26px; } h2 { font-size: 21px; } h3 { font-size: 17px; } h4 { font-size: 15px; }
 h1 { color: $item_texto; } h2 { color: $indice2; } h3, h4, h5, h6 { color: $indice3; }
