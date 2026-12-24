@@ -89,7 +89,7 @@ y atenúa las marcas. Es una ayuda para escribir: el resultado definitivo es el 
 vista.
 
 En las tablas, las columnas se alinean sin modificar el archivo. Con **Ajuste de línea**
-activado, solo las tablas que caben en el ancho de la ventana.
+activado, solo las tablas que caben en el ancho de la ventana. Las de más de 500 filas no se alinean.
 
 ## Ficheros
 

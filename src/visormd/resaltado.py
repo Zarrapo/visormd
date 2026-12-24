@@ -25,6 +25,7 @@ _ENFASIS = (
 _NIVELES = {1: "item_texto", 2: "indice2"}  # los colores de la vista y del índice
 MARCA = "indice3"
 CABECERA, SEPARADOR, FILA = range(3)
+MAX_FILAS = 500  # alinear una tabla mayor se nota al escribir en ella
 
 
 def _barras(linea):
@@ -83,7 +84,11 @@ class Resaltado(QSyntaxHighlighter):
             self.abiertas = abiertas
             self.repintar()
         elif filas != antes:
-            self.repintar(set(filas) | set(antes) | {n + desplazadas for n in antes})
+            tocadas = set(filas) | set(antes)
+            if desplazadas:  # las filas han cambiado de número: se repintan todas
+                self.repintar(tocadas | {n + desplazadas for n in antes})
+            else:
+                self.repintar({n for n in tocadas if filas.get(n) != antes.get(n)})
 
     def medir(self, lineas, abiertas):
         """Las filas de las tablas y, si caben en la ventana, el hueco que iguala sus columnas."""
@@ -103,7 +108,7 @@ class Resaltado(QSyntaxHighlighter):
                                       for n in tabla)
             for orden, n in enumerate(tabla):
                 filas[n] = (min(orden, FILA), tuple(barras[n]),
-                            huecos[n] if caben and self.editor.alinear else ())
+                            huecos[n] if caben and self.editor.alinear and len(tabla) <= MAX_FILAS else ())
         return filas
 
     def repintar(self, lineas=None):

@@ -492,7 +492,8 @@ class Ventana(Disco, Navegacion, QMainWindow):
         if estrecha == self.estrecha:
             return
         self.estrecha = estrecha
-        if estrecha and not self.indice.isHidden():
+        plegado = self.division.sizes()[0] == 0  # plegado a mano: se queda como está
+        if estrecha and not self.indice.isHidden() and not plegado:
             self.indice_estrecho = True
             self.ver_indice(False)
         elif not estrecha and self.indice_estrecho:
