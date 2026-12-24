@@ -10,6 +10,11 @@
 - Tablas alineadas en el editor, sin modificar el archivo, con la opción
   **Alinear tablas** en el menú.
 
+### Correcciones
+
+- `F1` muestra la ayuda en modo vista también cuando su fichero ya estaba abierto
+  en modo código.
+
 ## 1.4.1
 
 ### Mejoras

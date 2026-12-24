@@ -97,9 +97,12 @@ class Navegacion:
 
     def abrir_ayuda(self, documento=AYUDA):
         """La ayuda, como un documento enlazado: «Atrás» devuelve al que se estaba leyendo."""
-        self.ayuda_abierta = True
         if self.ruta != documento:
+            self.ayuda_abierta = True
             self.seguir_enlace(documento)
+        else:  # ya está delante, quizá abierto como fichero y en modo código
+            self.fijar_modo(False)
+            self.mostrar()
 
     def altura_lectura(self):
         return self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página

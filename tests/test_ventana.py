@@ -20,6 +20,7 @@ from visormd.qt import QApplication, QEvent, QLabel, QMessageBox, Qt, QTextCharF
 from visormd.indice import ROL_AVISO, ROL_SALTO  # noqa: E402
 from visormd.tema import colores  # noqa: E402
 from visormd.ventana import Ventana  # noqa: E402
+from visormd.documentos import AYUDA  # noqa: E402
 
 app = QApplication.instance() or QApplication(sys.argv[:1])  # el motor web exige el nombre
 TEXTO = "# Título\r\n\r\nTexto\r\n"
@@ -449,6 +450,15 @@ class Pruebas(unittest.TestCase):
         self.assertFalse(v.editor.isReadOnly())
         v.poner_modo(True)
         self.assertEqual(v.editor.textCursor().position(), 200)
+
+    def test_pedir_la_ayuda_abierta_como_fichero_la_muestra_en_modo_vista(self):
+        v = self.nueva()
+        v.abrir(AYUDA)
+        v.poner_modo(True)
+        v.abrir_ayuda()
+        self.assertFalse(v.modo.isChecked())
+        self.assertTrue(v.modo.isEnabled())  # sigue siendo un fichero que se puede editar
+        self.assertTrue(v.codigo_preferido)
 
     def test_la_sintaxis_se_lee_como_la_ayuda(self):
         v = self.nueva()
