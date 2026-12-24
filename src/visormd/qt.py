@@ -11,14 +11,14 @@ try:
     if os.environ.get("VISORMD_QT") == "pyqt6":
         raise ImportError
     from PySide6.QtCore import QByteArray, QEvent, QIODevice, QMimeDatabase, QSaveFile, QSettings, QSize, Qt, QTimer, QUrl
-    from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextOption
+    from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QFontMetricsF, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextOption
     from PySide6.QtSvg import QSvgRenderer
     from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
     from PySide6.QtWebEngineWidgets import QWebEngineView
     from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QSplitter, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem, QTextEdit, QToolBar, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
 except ImportError:
     from PyQt6.QtCore import QByteArray, QEvent, QIODevice, QMimeDatabase, QSaveFile, QSettings, QSize, Qt, QTimer, QUrl
-    from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextOption
+    from PyQt6.QtGui import QAction, QColor, QDesktopServices, QFont, QFontMetricsF, QGuiApplication, QIcon, QKeySequence, QPainter, QPixmap, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextOption
     from PyQt6.QtSvg import QSvgRenderer
     from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
     from PyQt6.QtWebEngineWidgets import QWebEngineView

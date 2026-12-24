@@ -20,10 +20,12 @@ class Editor(QPlainTextEdit):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.marcas = False
+        self.alinear = True  # columnas de las tablas, solo en pantalla
         self.oscuro = True
         self.aire_abajo = 0  # lo que ocupa la franja de búsqueda
         self.saltos = None  # se calcula al pintar y se descarta al cambiar el texto
         self.textChanged.connect(self.olvidar_saltos)
+        self.ancho_medido = 0
         self.resaltado = Resaltado(self)
         self.numeros = Numeros(self)
         self.numeros.hide()
@@ -47,6 +49,10 @@ class Editor(QPlainTextEdit):
         self.resaltado.repintar()
         self.numeros.update()
 
+    def alinear_tablas(self, ver):
+        self.alinear = ver
+        self.resaltado.revisar()
+
     def reservar_abajo(self, alto):
         self.aire_abajo = alto
         self.ajustar_margenes()
@@ -67,6 +73,9 @@ class Editor(QPlainTextEdit):
     def resizeEvent(self, evento):
         super().resizeEvent(evento)
         self.colocar_numeros()
+        if self.viewport().width() != self.ancho_medido:  # una tabla puede dejar de caber, o volver
+            self.ancho_medido = self.viewport().width()
+            self.resaltado.revisar()
 
     def pintar_numeros(self, columna):
         pintor = QPainter(columna)

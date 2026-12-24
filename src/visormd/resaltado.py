@@ -3,7 +3,8 @@
 import re
 
 from .conversor import vallas_abiertas
-from .qt import QColor, QFont, QSyntaxHighlighter, QTextCharFormat
+from .github import _SEPARADOR
+from .qt import QColor, QFont, QFontMetricsF, QPlainTextEdit, QSyntaxHighlighter, QTextCharFormat
 from .tema import colores
 
 _CITA = re.compile(r"(?: {0,3}> ?)+")
@@ -23,6 +24,41 @@ _ENFASIS = (
 )
 _NIVELES = {1: "item_texto", 2: "indice2"}  # los colores de la vista y del índice
 MARCA = "indice3"
+CABECERA, SEPARADOR, FILA = range(3)
+
+
+def _barras(linea):
+    """Posiciones de las «|» que separan celdas: no las escapadas ni las de un tramo de código."""
+    codigo = [m.span() for m in _CODIGO.finditer(linea)]
+    return [m.start() for m in re.finditer(r"(?<!\\)\|", linea)
+            if not any(a <= m.start() < b for a, b in codigo)]
+
+
+def _tablas(lineas, abiertas):
+    """Cada tabla como la lista de sus líneas, sin contar las de los bloques de código."""
+    valla, n = None, 0
+    while n < len(lineas):
+        linea = lineas[n]
+        cita = _CITA.match(linea)
+        inicio = cita.end() if cita else 0
+        if valla:
+            limpia = linea.strip(" >")
+            if limpia.startswith(valla) and not limpia.strip(valla[0]):
+                valla = None
+            n += 1
+            continue
+        abre = _VALLA.match(linea[inicio:])
+        if abre and n not in abiertas:
+            valla = abre.group(1)
+        elif ("|" in linea and n + 1 < len(lineas) and "|" in lineas[n + 1]
+              and _SEPARADOR.match(lineas[n + 1][inicio:])):
+            fin = n + 2
+            while fin < len(lineas) and "|" in lineas[fin]:
+                fin += 1
+            yield list(range(n, fin))
+            n = fin
+            continue
+        n += 1
 
 
 class Resaltado(QSyntaxHighlighter):
@@ -32,21 +68,57 @@ class Resaltado(QSyntaxHighlighter):
         super().__init__(editor.document())
         self.editor = editor
         self.abiertas = set()  # líneas que abren un bloque de código sin cierre
+        self.filas = {}  # línea de tabla: (tipo de fila, barras, huecos para alinearla)
+        self.lineas = 0
         editor.textChanged.connect(self.revisar)
 
     def revisar(self):
-        """Cerrar un bloque cambia cómo se ve la línea que lo abrió, que Qt no vuelve a pintar."""
-        abiertas = set(vallas_abiertas(self.editor.toPlainText()))
+        """Vuelve a pintar lo que un cambio altera fuera de la línea tocada, que Qt no repinta."""
+        lineas = self.editor.toPlainText().split("\n")
+        abiertas = set(vallas_abiertas("\n".join(lineas)))
+        filas = self.medir(lineas, abiertas)
+        antes, desplazadas = self.filas, len(lineas) - self.lineas
+        self.filas, self.lineas = filas, len(lineas)
         if abiertas != self.abiertas:
             self.abiertas = abiertas
             self.repintar()
+        elif filas != antes:
+            self.repintar(set(filas) | set(antes) | {n + desplazadas for n in antes})
 
-    def repintar(self):
+    def medir(self, lineas, abiertas):
+        """Las filas de las tablas y, si caben en la ventana, el hueco que iguala sus columnas."""
+        filas = {}
+        medida = QFontMetricsF(self.editor.font())
+        sin_ajuste = self.editor.lineWrapMode() == QPlainTextEdit.LineWrapMode.NoWrap
+        disponible = self.editor.viewport().width() - 2 * self.editor.document().documentMargin()
+        for tabla in _tablas(lineas, abiertas):
+            barras = {n: _barras(lineas[n]) for n in tabla}
+            anchos = {n: [medida.horizontalAdvance(lineas[n][a:b])
+                          for a, b in zip([0] + [p + 1 for p in barras[n]], barras[n])] for n in tabla}
+            columnas = [max(f[i] for f in anchos.values() if i < len(f))
+                        for i in range(max(map(len, anchos.values()), default=0))]
+            huecos = {n: tuple((p - 1, columnas[i] - ancho) for i, (p, ancho) in enumerate(zip(barras[n], anchos[n]))
+                               if p and columnas[i] - ancho > 0.5) for n in tabla}
+            caben = sin_ajuste or all(medida.horizontalAdvance(lineas[n]) + sum(h for _, h in huecos[n]) <= disponible
+                                      for n in tabla)
+            for orden, n in enumerate(tabla):
+                filas[n] = (min(orden, FILA), tuple(barras[n]),
+                            huecos[n] if caben and self.editor.alinear else ())
+        return filas
+
+    def repintar(self, lineas=None):
+        """Vuelve a pintar esas líneas, o todas."""
         # Cambiar colores no es cambiar el texto, pero Qt marca el documento como modificado
         documento = self.editor.document()
         modificado = documento.isModified()
         antes = self.editor.blockSignals(True)
-        self.rehighlight()
+        if lineas is None:
+            self.rehighlight()
+        else:
+            for n in sorted(lineas):
+                bloque = documento.findBlockByNumber(n)
+                if bloque.isValid():
+                    self.rehighlightBlock(bloque)
         if not modificado:
             documento.setModified(False)
         self.editor.blockSignals(antes)
@@ -67,6 +139,27 @@ class Resaltado(QSyntaxHighlighter):
                     formato = self.format(sitio)
                     formato.setForeground(tenue)
                     self.setFormat(sitio, 1, formato)
+        self.tabla(texto)
+
+    def tabla(self, texto):
+        fila = self.filas.get(self.currentBlock().blockNumber())
+        # Mientras no se revisa el cambio, la medida puede ser de otra línea
+        if not fila or any(p >= len(texto) or texto[p] != "|" for p in fila[1]):
+            return
+        tipo, barras, huecos = fila
+        if tipo == CABECERA:
+            self.pintar(0, len(texto), negrita=True)
+        elif tipo == SEPARADOR:
+            self.pintar(0, len(texto), color=MARCA)
+        for p in barras:
+            self.pintar(p, p + 1, color=MARCA)
+        for posicion, hueco in huecos:
+            if posicion < len(texto):
+                sitio = self.sitio(posicion + 1) - 1
+                formato = QTextCharFormat(self.format(sitio))
+                formato.setFontLetterSpacingType(QFont.SpacingType.AbsoluteSpacing)
+                formato.setFontLetterSpacing(hueco)
+                self.setFormat(sitio, 1, formato)
 
     def sitio(self, i):
         return self.posiciones[i] if self.posiciones else i

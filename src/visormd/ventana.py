@@ -244,12 +244,15 @@ class Ventana(Disco, Navegacion, QMainWindow):
         self.ajuste = self.opcion("Ajuste de línea")
         self.ajuste.setChecked(True)
         self.ajuste.toggled.connect(self.ver_ajuste)
+        self.tablas = self.opcion("Alinear tablas")
+        self.tablas.setChecked(True)
+        self.tablas.toggled.connect(self.editor.alinear_tablas)
         self.numeros = self.opcion("Números de línea", "F11")
         self.numeros.toggled.connect(self.editor.ver_numeros)
         self.errores = self.opcion("Errores de estructura")
         self.errores.toggled.connect(self.avisar_errores)
         self.modo.toggled.connect(self.avisar_errores)
-        for accion in (self.numeros, self.ajuste, self.marcas, self.errores):
+        for accion in (self.numeros, self.ajuste, self.tablas, self.marcas, self.errores):
             self.modo.toggled.connect(accion.setVisible)  # solo al editar
 
         self.aumentar = self.entrada("Aumentar letra", ("Ctrl++", "Ctrl+="), lambda: self.ampliar(1))
@@ -260,13 +263,13 @@ class Ventana(Disco, Navegacion, QMainWindow):
         sintaxis = self.entrada("Sintaxis Markdown", (), lambda: self.abrir_ayuda(SINTAXIS))
         acerca = self.entrada("Acerca de VisorMD", (), self.acerca)
         self.botones.update({"mas": self.aumentar, "menos": self.reducir, "normal": normal, "numeros": self.numeros,
-                             "ajuste": self.ajuste, "marcas": self.marcas, "errores": self.errores,
+                             "ajuste": self.ajuste, "tablas": self.tablas, "marcas": self.marcas, "errores": self.errores,
                              "ayuda": ayuda, "sintaxis": sintaxis, "acerca": acerca})  # para que su icono cambie con el tema
 
         menu = QMenu(self)
         menu.setObjectName("menu")
         for grupo in ((self.aumentar, self.reducir, normal),
-                      (self.numeros, self.ajuste, self.marcas, self.errores),
+                      (self.numeros, self.ajuste, self.tablas, self.marcas, self.errores),
                       (self.accion_tema,), (ayuda, sintaxis, acerca)):
             menu.addActions(grupo)
             menu.addSeparator()  # los de un grupo oculto se funden
@@ -317,6 +320,7 @@ class Ventana(Disco, Navegacion, QMainWindow):
         self.automatico.setChecked(self.preferencias.value("automatico", False, type=bool))
         self.errores.setChecked(self.preferencias.value("errores", False, type=bool))
         self.ajuste.setChecked(self.preferencias.value("ajuste", True, type=bool))
+        self.tablas.setChecked(self.preferencias.value("tablas", True, type=bool))
         self.poner_escala(self.preferencias.value("escala", 100, type=int))
         self.codigo_preferido = self.preferencias.value("codigo", False, type=bool)
         self.fijar_modo(True)  # sin documento solo tiene sentido escribir
@@ -424,6 +428,7 @@ class Ventana(Disco, Navegacion, QMainWindow):
         fuente.setPointSizeF(LETRA_EDITOR * self.escala / 100)
         self.editor.setFont(fuente)
         self.editor.ajustar_margenes()
+        self.editor.resaltado.revisar()
         self.firma = None  # el índice se rehace con el nuevo tamaño
         self.actualizar_indice()
 
@@ -452,6 +457,7 @@ class Ventana(Disco, Navegacion, QMainWindow):
         """Parte las líneas largas en la ventana, o las deja enteras con desplazamiento."""
         modo = QPlainTextEdit.LineWrapMode
         self.editor.setLineWrapMode(modo.WidgetWidth if ajustar else modo.NoWrap)
+        self.editor.resaltado.revisar()
 
     def ver_marcas(self, ver):
         """Muestra espacios, tabuladores y finales de línea, sin tocar el documento."""
@@ -805,6 +811,7 @@ class Ventana(Disco, Navegacion, QMainWindow):
             self.preferencias.setValue("automatico", self.automatico.isChecked())
             self.preferencias.setValue("errores", self.errores.isChecked())
             self.preferencias.setValue("ajuste", self.ajuste.isChecked())
+            self.preferencias.setValue("tablas", self.tablas.isChecked())
             self.preferencias.setValue("escala", self.escala)
             self.preferencias.setValue("ancho_indice", self.ancho_indice)
             evento.accept()

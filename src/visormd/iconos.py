@@ -20,6 +20,7 @@ TRAZOS = {
     "menos": '<path d="M3 19L8.5 5 14 19M5 14h7M16 12h6"/>',
     "normal": '<path d="M4 19L10 5l6 14M6 14h8M19 11v8"/>',
     "numeros": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M5.5 7.5h1M5.5 12h1M5.5 16.5h1M12 8h6M12 12h6M12 16h4"/>',
+    "tablas": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',
     "ajuste": '<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15.5 15.5L13 18l2.5 2.5M4 18h5"/>',
     "marcas": '<path d="M13 4v16M17.5 4v16M19.5 4H9.5a4.5 4.5 0 0 0 0 9H13"/>',
     "errores": '<path d="M4 6h11M8 12h7M12 18h3M20 6v7M20 17.5h.01"/>',

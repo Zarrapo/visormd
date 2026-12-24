@@ -30,6 +30,7 @@ solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pen
 | Letra al 100 % | Restablece el tamaño | `Ctrl+0` |
 | Números de línea | Numera las líneas; en modo código | `F11` |
 | Ajuste de línea | Parte las líneas largas; en modo código | |
+| Alinear tablas | Iguala en pantalla el ancho de las columnas; en modo código | |
 | Caracteres no imprimibles | Muestra espacios, tabuladores y finales de línea; en modo código | `Ctrl+F10` |
 | Errores de estructura | Marca en el índice los errores de títulos y bloques; en modo código | |
 | Tema claro u oscuro | Cambia el tema | |
@@ -83,6 +84,9 @@ activados, un punto ámbar señala:
 El editor resalta títulos, negrita, cursiva, tachado, código, enlaces, listas y citas,
 y atenúa las marcas. Es una ayuda para escribir: el resultado definitivo es el del modo
 vista.
+
+En las tablas, las columnas se alinean sin modificar el archivo. Con **Ajuste de línea**
+activado, solo las tablas que caben en el ancho de la ventana.
 
 ## Ficheros
 

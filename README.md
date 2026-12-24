@@ -59,6 +59,8 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   seleccionar y copiar la dirección de un enlace.
 - **Resaltado en el editor:** títulos, negrita, cursiva, código, enlaces, listas y
   citas, con las marcas atenuadas.
+- **Tablas en el editor:** separadores atenuados, cabecera destacada y columnas
+  alineadas en pantalla, sin modificar el archivo.
 - **Edición:** deshacer, rehacer, copiar, pegar, seleccionar todo, números de línea,
   caracteres no imprimibles (con `↵` en los saltos de línea de Markdown) y ajuste de
   línea.
@@ -73,7 +75,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   cambios.
 - **Preferencias recordadas:** tema (por defecto, el del sistema), índice y su ancho,
   modo, guardado automático, errores de estructura, números de línea, caracteres no
-  imprimibles, ajuste de línea y tamaño de letra.
+  imprimibles, ajuste de línea, alineación de tablas y tamaño de letra.
 - **Dolphin:** «Archivo Markdown…» en el menú «Crear nuevo».
 
 | Acción | Atajo |

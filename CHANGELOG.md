@@ -7,6 +7,8 @@
 - Listas de definición: el término en una línea y cada definición, debajo, tras
   dos puntos.
 - Resaltado de Markdown en el editor.
+- Tablas alineadas en el editor, sin modificar el archivo, con la opción
+  **Alinear tablas** en el menú.
 
 ## 1.4.1
 

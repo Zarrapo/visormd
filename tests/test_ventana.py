@@ -637,6 +637,42 @@ class Pruebas(unittest.TestCase):
         v.aplicar_tema(not v.oscuro)
         self.assertFalse(v.editor.document().isModified())
 
+    def test_las_tablas_se_alinean_sin_cambiar_el_texto(self):
+        v = self.nueva()
+        v.resize(1000, 600)
+        v.poner_modo(True)
+        texto = "| a | b |\n| --- | --- |\n| más largo \\| `x|y` | 😀 |\n\n```\n| a |\n| - |\n```"
+        v.editor.setPlainText(texto)
+        v.editor.document().setModified(False)
+        esperar(0.3)
+
+        def barra(linea, orden):
+            bloque = v.editor.document().findBlockByNumber(linea)
+            posiciones = v.editor.resaltado.filas[linea][1]
+            sitio = len(bloque.text()[:posiciones[orden]].encode("utf-16-le")) // 2
+            v.editor.blockBoundingRect(bloque)  # lo maqueta, si aún no lo está
+            self.assertTrue(bloque.layout().lineCount())
+            return bloque.layout().lineAt(0).cursorToX(sitio)[0]
+
+        for orden in (1, 2):
+            self.assertAlmostEqual(barra(0, orden), barra(2, orden), delta=1)
+            self.assertAlmostEqual(barra(1, orden), barra(2, orden), delta=1)
+        self.assertEqual(set(v.editor.resaltado.filas), {0, 1, 2})  # lo que va en un bloque de código no
+        self.assertEqual(v.editor.toPlainText(), texto)
+        self.assertFalse(v.editor.document().isModified())
+        v.tablas.trigger()  # sin alinear
+        self.assertNotAlmostEqual(barra(0, 1), barra(2, 1), delta=5)
+        v.tablas.trigger()
+        v.resize(330, 600)
+        v.indice.hide()
+        v.editor.appendPlainText("\n| a | b |\n| - | - |\n| " + "largo " * 30 + "| c |")
+        esperar(0.3)
+        self.assertEqual(v.editor.resaltado.filas[max(v.editor.resaltado.filas)][2], ())  # no cabe
+        v.ajuste.trigger()  # sin ajuste de línea, siempre cabe
+        self.assertNotEqual(v.editor.resaltado.filas[max(v.editor.resaltado.filas) - 1][2], ())
+        v.ajuste.trigger()
+        v.editor.document().setModified(False)
+
     def test_al_cambiar_de_modo_se_mantiene_el_sitio(self):
         secciones = "".join(f"## Parte {i}\n\n" + "texto\n\n" * 20 for i in range(6))
         self.doc.write_text(secciones, encoding="utf-8")
