@@ -53,6 +53,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
   modo código, la ayuda, la sintaxis Markdown y «Acerca de». La ayuda y la sintaxis se
   leen en la propia aplicación, sin posibilidad de editarlas, y «Atrás» devuelve al
   documento anterior.
+- **Ventana estrecha:** el índice se oculta y vuelve al ensancharla.
 - **Errores de estructura:** opción del menú que señala en el índice, con un punto
   ámbar, los saltos de nivel, los títulos vacíos y los bloques de código sin cerrar.
 - **Vista:** icono de copia en cada bloque de código y menú contextual para copiar,
@@ -73,7 +74,7 @@ Opciones, actualización y desinstalación: [INSTALAR.md](INSTALAR.md).
 - **Cambios en el disco:** sin nada pendiente, el documento se recarga solo en el
   mismo sitio; con cambios sin guardar, una franja permite recargar o conservar los
   cambios.
-- **Preferencias recordadas:** tema (por defecto, el del sistema), índice y su ancho,
+- **Preferencias recordadas:** tema (por defecto, el del sistema), tamaño de la ventana, índice y su ancho,
   modo, guardado automático, errores de estructura, números de línea, caracteres no
   imprimibles, ajuste de línea, alineación de tablas y tamaño de letra.
 - **Dolphin:** «Archivo Markdown…» en el menú «Crear nuevo».

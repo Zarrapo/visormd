@@ -44,6 +44,7 @@ class Pruebas(unittest.TestCase):
         for v in self.ventanas:
             v.editor.document().setModified(False)  # evita el diálogo de cambios sin guardar
             v.close()
+            v.preferencias.remove("geometria")  # cada prueba empieza con el tamaño de serie
         self.carpeta.cleanup()
 
     def nueva(self):
@@ -185,6 +186,7 @@ class Pruebas(unittest.TestCase):
         self.assertFalse(v.indice.isHidden())
         v.abrir(vacio)
         v.close()  # cerrado con un documento vacío: el índice sigue siendo lo recordado
+        v.preferencias.remove("geometria")  # la pantalla de pruebas es menor que la ventana
         v = Ventana()  # sin documento, como al iniciar sin archivo
         v.show()
         self.assertTrue(v.indice.isHidden())
@@ -682,6 +684,34 @@ class Pruebas(unittest.TestCase):
         self.assertNotEqual(v.editor.resaltado.filas[max(v.editor.resaltado.filas) - 1][2], ())
         v.ajuste.trigger()
         v.editor.document().setModified(False)
+
+    def test_el_indice_se_aparta_en_una_ventana_estrecha_sin_desactivarse(self):
+        v = self.nueva()
+        v.ver_indice(True)
+
+        def ancho(px):
+            v.resize(px, 600)
+            esperar(0.3)
+            return v.indice.isHidden()
+
+        self.assertFalse(ancho(1000))
+        self.assertTrue(ancho(600))
+        v.botones["indice"].trigger()  # se puede pedir
+        self.assertFalse(v.indice.isHidden())
+        v.botones["indice"].trigger()
+        self.assertFalse(ancho(1000))  # ocultarlo estando estrecha no lo desactiva
+        v.botones["indice"].trigger()  # desactivado a propósito
+        ancho(600)
+        self.assertTrue(ancho(1000))
+        v.botones["indice"].trigger()
+        ancho(600)
+        v.close()  # se cierra estrecha: se abre igual, con el índice activado
+        otra = self.nueva()
+        esperar(0.3)
+        self.assertEqual((otra.width(), otra.indice.isHidden()), (600, True))
+        otra.resize(1000, 600)
+        esperar(0.3)
+        self.assertFalse(otra.indice.isHidden())
 
     def test_al_cambiar_de_modo_se_mantiene_el_sitio(self):
         secciones = "".join(f"## Parte {i}\n\n" + "texto\n\n" * 20 for i in range(6))

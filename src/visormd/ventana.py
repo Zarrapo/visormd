@@ -24,6 +24,7 @@ from .qt import (QAction, QApplication, QEvent, QColor, QFont, QGuiApplication, 
 from .tema import colores, css, estilo
 
 ANCHO_INDICE = 220
+ANCHO_TEXTO = 540  # con menos, junto al índice no se lee bien: el índice se oculta
 LETRA_EDITOR = 11  # puntos, al 100 %
 ESCALA_MINIMA, ESCALA_MAXIMA, PASO_ESCALA = 80, 150, 10  # tamaño de letra, en %
 PAUSA_GUARDADO = 2000  # milisegundos sin escribir antes del guardado automático
@@ -308,6 +309,8 @@ class Ventana(Disco, Navegacion, QMainWindow):
             lambda *_: self.aplicar_tema(self.tema_elegido()))
 
         self.resize(1080, 820)
+        if self.preferencias.contains("geometria"):  # tamaño y si estaba maximizada
+            self.restoreGeometry(self.preferencias.value("geometria"))
         self.mostrar()
 
         # Se abre como se cerró la última vez
@@ -315,6 +318,9 @@ class Ventana(Disco, Navegacion, QMainWindow):
         self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
         self.indice.setVisible(self.preferencias.value("indice", True, type=bool))
         self.indice_previo = None  # si un documento vacío lo ha ocultado, cómo estaba
+        self.estrecha = False
+        self.indice_estrecho = False  # activado, pero apartado porque la ventana es estrecha
+        self.encajar_indice()
         self.marcas.setChecked(self.preferencias.value("marcas", False, type=bool))
         self.numeros.setChecked(self.preferencias.value("numeros", False, type=bool))
         self.automatico.setChecked(self.preferencias.value("automatico", False, type=bool))
@@ -472,19 +478,46 @@ class Ventana(Disco, Navegacion, QMainWindow):
 
     def alternar_indice(self):
         self.indice_previo = None  # la elección del usuario prevalece
-        self.indice.setVisible(self.indice.isHidden())
+        self.indice_estrecho = self.estrecha  # en una ventana estrecha no se desactiva
+        self.ver_indice(self.indice.isHidden())
+
+    def ver_indice(self, ver):
+        self.indice.setVisible(ver)
+        if ver and self.division.sizes()[0] == 0:  # ocultado desde el arranque
+            self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
+
+    def encajar_indice(self):
+        """Aparta el índice al estrecharse la ventana y lo devuelve al ensancharse."""
+        estrecha = self.width() < self.ancho_indice + ANCHO_TEXTO
+        if estrecha == self.estrecha:
+            return
+        self.estrecha = estrecha
+        if estrecha and not self.indice.isHidden():
+            self.indice_estrecho = True
+            self.ver_indice(False)
+        elif not estrecha and self.indice_estrecho:
+            self.indice_estrecho = False
+            if self.indice_previo is None:
+                self.ver_indice(True)
+            else:  # documento sin títulos: volverá con el primero
+                self.indice_previo = True
+
+    def resizeEvent(self, evento):
+        super().resizeEvent(evento)
+        if hasattr(self, "estrecha"):
+            self.encajar_indice()
 
     def indice_para(self, sin_titulos):
         """Un documento sin títulos se muestra sin índice; el estado anterior se recupera después."""
         if sin_titulos and self.indice_previo is None:
-            self.indice_previo = not self.indice.isHidden()
+            self.indice_previo = self.indice_estrecho or not self.indice.isHidden()
+            self.indice_estrecho = False
         if sin_titulos:
             self.indice.setVisible(False)
         elif self.indice_previo is not None:
-            self.indice.setVisible(self.indice_previo)
+            self.indice_estrecho = self.indice_previo and self.estrecha
+            self.ver_indice(self.indice_previo and not self.estrecha)
             self.indice_previo = None
-            if self.indice.isVisible() and self.division.sizes()[0] == 0:  # ocultado desde el arranque
-                self.division.setSizes([self.ancho_indice, self.width() - self.ancho_indice])
 
     def elegir_modo(self):
         """Cambio de modo hecho por el usuario: es el que se recuerda."""
@@ -803,7 +836,9 @@ class Ventana(Disco, Navegacion, QMainWindow):
 
     def closeEvent(self, evento):
         if self.descartar_cambios():
-            visible = self.indice_previo if self.indice_previo is not None else not self.indice.isHidden()
+            visible = (self.indice_previo if self.indice_previo is not None
+                       else self.indice_estrecho or not self.indice.isHidden())
+            self.preferencias.setValue("geometria", self.saveGeometry())
             self.preferencias.setValue("indice", visible)
             self.preferencias.setValue("codigo", self.codigo_preferido)
             self.preferencias.setValue("marcas", self.marcas.isChecked())

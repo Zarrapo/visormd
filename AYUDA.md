@@ -50,6 +50,9 @@ y no reemplaza texto.
 
 En un documento sin títulos el índice se oculta, y reaparece al escribir el primero.
 
+En una ventana estrecha también se oculta, sin desactivarse: vuelve al ensancharla.
+Con la ventana estrecha, el botón lo muestra.
+
 El sangrado corresponde al número de `#` de cada título. Con los errores de estructura
 activados, un punto ámbar señala:
 

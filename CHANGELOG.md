@@ -9,6 +9,8 @@
 - Resaltado de Markdown en el editor.
 - Tablas alineadas en el editor, sin modificar el archivo, con la opción
   **Alinear tablas** en el menú.
+- El índice se oculta en una ventana estrecha y vuelve al ensancharla.
+- La ventana se abre con el tamaño con el que se cerró.
 
 ### Correcciones
 
