@@ -89,6 +89,7 @@ class Ventana(Disco, Navegacion, QMainWindow):
         self.paginas.addWidget(self.editor)
 
         self.division = QSplitter(objectName="division")
+        self.division.setChildrenCollapsible(False)  # el índice se oculta con su botón
         self.division.addWidget(self.indice)
         self.aviso = Aviso(self.recargar, self.mantener)
         documento = QWidget()
@@ -492,8 +493,7 @@ class Ventana(Disco, Navegacion, QMainWindow):
         if estrecha == self.estrecha:
             return
         self.estrecha = estrecha
-        plegado = self.division.sizes()[0] == 0  # plegado a mano: se queda como está
-        if estrecha and not self.indice.isHidden() and not plegado:
+        if estrecha and not self.indice.isHidden():
             self.indice_estrecho = True
             self.ver_indice(False)
         elif not estrecha and self.indice_estrecho:

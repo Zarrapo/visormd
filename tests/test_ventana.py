@@ -704,11 +704,9 @@ class Pruebas(unittest.TestCase):
         ancho(600)
         self.assertTrue(ancho(1000))
         v.botones["indice"].trigger()
-        v.division.setSizes([0, 1000])  # plegado arrastrando: no reaparece solo
-        ancho(600)
-        ancho(1000)
-        self.assertEqual(v.division.sizes()[0], 0)
-        v.division.setSizes([v.ancho_indice, 1000 - v.ancho_indice])
+        v.division.setSizes([0, 1000])  # arrastrando no se puede plegar
+        esperar(0.2)
+        self.assertGreater(v.division.sizes()[0], 0)
         ancho(600)
         v.close()  # se cierra estrecha: se abre igual, con el índice activado
         otra = self.nueva()

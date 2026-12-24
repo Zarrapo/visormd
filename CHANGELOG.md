@@ -1,5 +1,11 @@
 # Cambios
 
+## Posterior a 1.5.0
+
+### Correcciones
+
+- El índice y el documento no se pueden plegar arrastrando el separador.
+
 ## 1.5.0
 
 ### Mejoras
