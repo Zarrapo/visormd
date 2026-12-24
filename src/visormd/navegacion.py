@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .conversor import tiene_apartado
 from .destinos import abrir_fuera, se_abre, se_abre_fuera
-from .documentos import AYUDA
+from .documentos import AYUDA, SINTAXIS
 from .qt import QDesktopServices, QTimer, QUrl, QWebEnginePage, QWebEngineSettings
 
 
@@ -96,15 +96,27 @@ class Navegacion:
         self.vista.page().runJavaScript(SALTAR % json.dumps(url.fragment()), 0, anotar)
 
     def abrir_ayuda(self, documento=AYUDA):
-        """La ayuda, como un documento enlazado: «Atrás», o pedirla otra vez, devuelve al que se leía."""
+        """La ayuda, como un documento enlazado; pedirla estando en ella sale de ella."""
         if self.ruta != documento:
             self.ayuda_abierta = True
             self.seguir_enlace(documento)
-        elif documento == AYUDA and not self.modo.isChecked() and self.anteriores:
-            self.navegar(True)
+        elif documento == AYUDA and self.ayuda_abierta and not self.modo.isChecked():
+            self.salir_de_ayuda()
         else:  # ya está delante, quizá abierto como fichero y en modo código
             self.fijar_modo(False)
             self.mostrar()
+
+    def salir_de_ayuda(self):
+        """Vuelve a lo que se hacía, sin pasar por los saltos ni las páginas de la ayuda."""
+        actual = (self.ruta, self.altura_lectura())
+        while self.anteriores:
+            ruta, altura = self.anteriores.pop()
+            if ruta not in (AYUDA, SINTAXIS) and ruta.is_file() and self.cargar(ruta, altura):
+                self.siguientes.append(actual)
+                break
+        else:
+            self.quedar_sin_documento()
+        self.actualizar_recorrido()
 
     def altura_lectura(self):
         return self.vista.page().scrollPosition().y() / self.vista.zoomFactor()  # en px de la página

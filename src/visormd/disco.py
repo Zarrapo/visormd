@@ -75,6 +75,21 @@ class Disco:
         self.indice_para(not self.titulos)
         return True
 
+    def quedar_sin_documento(self):
+        """Como al arrancar: vacío y listo para escribir."""
+        self.ruta, self.mtime, self.ayuda_abierta = None, None, False
+        self.busqueda.cerrar()
+        self.editor.setPlainText("")
+        self.editor.document().setModified(False)
+        self.editor.setReadOnly(False)
+        self.modo.setEnabled(True)
+        self.botones["codigo"].setEnabled(True)
+        self.anteriores.clear()
+        self.siguientes.clear()
+        self.fijar_modo(True)
+        self.mostrar()
+        self.indice_para(True)
+
     def guardar(self):
         if not self.editor.document().isModified():
             return True

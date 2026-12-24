@@ -1,123 +1,195 @@
 # Ayuda de VisorMD
 
-VisorMD muestra y edita documentos Markdown, en modo vista o en modo código.
+## Introducción
 
-## Barra
+> `F1` cierra esta ayuda y te devuelve al trabajo en curso; la puedes volver a abrir con
+> la misma tecla.
 
-Cada botón muestra su nombre al situar el puntero encima. Los de edición y guardado
-solo aparecen en modo código; en modo vista, guardar aparece si hay cambios pendientes.
+Con VisorMD puedes leer y escribir documentos Markdown (ficheros `.md`): texto corriente
+en el que unos signos indican títulos, listas, enlaces o tablas. Cada documento lo puedes
+ver de dos maneras, y con `Ctrl+E` pasas de una a otra:
 
-| Botón | Función | Atajo |
+- **Modo vista:** con su formato, para leerlo.
+- **Modo código:** tal como está escrito, para cambiarlo.
+
+| Para | Cómo | Más |
 | --- | --- | --- |
-| Índice | Muestra u oculta el índice | `Ctrl+I` |
-| Abrir | Abre un documento | `Ctrl+O` |
-| Atrás, adelante | Recorre los documentos enlazados y los saltos a apartados; en modo vista, tras seguir un enlace | `Alt+←`, `Alt+→` |
-| Guardar | Guarda; el punto ámbar indica cambios pendientes | `Ctrl+S` |
-| `A` | Guardado automático | |
-| Deshacer, rehacer | Historial del documento abierto | `Ctrl+Z`, `Ctrl+Mayús+Z` |
-| Copiar | La selección o, sin ella, el documento | `Ctrl+C` |
-| Pegar | Inserta en el cursor | `Ctrl+V` |
-| Seleccionar todo | Selecciona el documento | `Ctrl+A` |
-| Vista, código | Cambia de modo | `Ctrl+E` |
-| Buscar | Abre o cierra la búsqueda; marcado mientras está abierta | `Ctrl+F` |
-| Menú (tres puntos) | Opciones de la tabla siguiente | |
+| Abrir un documento | Carpeta o `Ctrl+O` | [Abrir, crear y guardar](#abrir-crear-y-guardar) |
+| Leer y seguir enlaces | Ojo o `Ctrl+E` | [Leer en modo vista](#leer-en-modo-vista) |
+| Cambiarlo y guardarlo | `</>`, escribir y `Ctrl+S` | [Escribir en modo código](#escribir-en-modo-código) |
+| Ir a una parte | Títulos de la izquierda | [Columna de títulos](#columna-de-títulos) |
+| Encontrar un texto | Lupa o `Ctrl+F` | [Buscar](#buscar) |
+| Cambiar un texto por otro | `Ctrl+H`, en modo código | [Buscar y reemplazar](#buscar-y-reemplazar) |
 
-## Menú
+Tienes todos los botones en [Barra](#barra) y [Menú](#menú), y la forma de escribir cada
+elemento, en [Markdown](#markdown).
 
-| Entrada | Función | Atajo |
-| --- | --- | --- |
-| Aumentar y reducir letra | Tamaño de letra, del 80 al 150 % | `Ctrl++`, `Ctrl+-` |
-| Letra al 100 % | Restablece el tamaño | `Ctrl+0` |
-| Números de línea | Numera las líneas; en modo código | `F11` |
-| Ajuste de línea | Parte las líneas largas; en modo código | |
-| Alinear tablas | Iguala en pantalla el ancho de las columnas; en modo código | |
-| Caracteres no imprimibles | Muestra espacios, tabuladores y finales de línea; en modo código | `Ctrl+F10` |
-| Errores de estructura | Marca en el índice los errores de títulos y bloques; en modo código | |
-| Tema claro u oscuro | Cambia el tema | |
-| Ayuda | Este documento, de solo lectura; «Atrás», o `F1` otra vez, devuelve al anterior | `F1` |
-| Sintaxis Markdown | Cómo se escribe cada elemento y cómo se ve; de solo lectura | |
-| Acerca de VisorMD | Versión, commit instalado y enlaces | |
+## Abrir, crear y guardar
 
-`Ctrl` y la rueda también cambian el tamaño de letra.
+- **Abrir:** usa el botón de la carpeta o `Ctrl+O`, o haz doble clic sobre un fichero `.md`
+  en el gestor de ficheros, si lo tienes asociado a VisorMD.
+- **Crear:** en Dolphin, elige «Crear nuevo» y «Archivo Markdown…». También puedes escribir
+  en VisorMD abierto sin documento; al guardar te pedirá nombre y carpeta.
+- **Guardar:** pulsa el botón del disquete o `Ctrl+S`. Si cierras la ventana o abres otro
+  documento con cambios sin guardar, te preguntará qué hacer con ellos.
+- **Guardado automático:** actívalo con el botón de la A y guardará solo, tras dos segundos
+  sin escribir y al cambiar de ventana. El documento tiene que tener ya nombre.
+- **Cambios hechos por otro programa:** si no tienes nada pendiente, el
+  documento se recarga. Si tienes cambios sin guardar, puedes elegir **Recargar** o
+  **Conservar cambios**.
 
-## Búsqueda
+VisorMD abre ficheros en UTF-8, la codificación habitual.
 
-`Intro` y `Mayús+Intro` recorren las coincidencias. La franja se cierra con `Esc`,
-con ✕ o con el botón Buscar. No distingue mayúsculas. Los campos admiten 100 caracteres;
-al alcanzarlos, el borde se muestra en ámbar.
+## Leer en modo vista
 
-En el modo código, la flecha de la izquierda, o `Ctrl+H`, despliega el reemplazo:
-el botón de una flecha (o `Intro` en el segundo campo) sustituye la coincidencia marcada y
-pasa a la siguiente, y el de dos flechas (o `Mayús+Intro`), todas. Con el campo vacío se eliminan. Se revierte con
-«Deshacer».
+Aquí lees el documento con su formato. Cada bloque de código tiene un icono para copiar su
+contenido, y con el botón derecho copias la selección o la dirección de un enlace.
 
-## Índice
+### Seguir enlaces
 
-En un documento sin títulos el índice se oculta, y reaparece al escribir el primero.
+- Al pasar el ratón por un enlace ves a dónde lleva.
+- Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se abren
+  en VisorMD, salvo los ocultos. Los web, de correo y a otros ficheros se abren en el
+  programa del sistema.
+- Un enlace puede llevar a un apartado, del mismo documento o de otro (`otro.md#apartado`).
+- **Atrás** y **adelante** (`Alt+←`, `Alt+→`) te llevan por lo que has visitado y recuperan
+  el punto de lectura. Al abrir otro archivo empiezas de nuevo.
+- Los enlaces que has pulsado cambian a violeta. En ámbar ves los que no llevan a nada: un
+  archivo que no existe o que VisorMD no abre, o un apartado que no está en el documento.
+  Los enlaces web no se comprueban. Los colores se conservan hasta cerrar la ventana.
+- Para protegerte, un enlace solo abre en otra aplicación texto, documentos de ofimática,
+  PDF, imágenes, audio, vídeo y archivos comprimidos. Los lanzadores, scripts, programas,
+  paquetes, documentos con macros y tipos desconocidos se marcan como rotos.
 
-En una ventana estrecha también se oculta, sin desactivarse: vuelve al ensancharla.
-Con la ventana estrecha, el botón lo muestra.
+## Escribir en modo código
 
-El sangrado corresponde al número de `#` de cada título. Con los errores de estructura
-activados, un punto ámbar señala:
+Aquí editas el texto del documento tal como está escrito. Entras con el botón `</>`.
+Los títulos, la negrita, la cursiva, el tachado, el código, los enlaces, las listas y las
+citas se resaltan, con sus signos atenuados. Para ver cómo queda, pasa al modo vista.
+
+### Tablas
+
+Ves las columnas alineadas, sin que cambie el archivo. Con **Ajuste de línea** activado,
+solo en las tablas que caben en la ventana. Las de más de 500 filas no se alinean.
+
+### Listas y citas
+
+Cuando escribes una lista o una cita, VisorMD añade por ti los signos del comienzo de
+línea, salvo dentro de un bloque de código.
+
+| Tecla | Efecto |
+| --- | --- |
+| `Intro` | Empieza otro elemento con el mismo signo y sangría, o continúa la cita. Los números avanzan, sin cambiar los siguientes, y las tareas quedan sin marcar. A mitad de línea, el resto pasa al elemento nuevo |
+| `Intro` en un elemento vacío | Quita el signo y termina la lista |
+| `Mayús+Intro` | Salta de línea sin signo |
+| `Tab`, `Mayús+Tab` | Mete el elemento dentro del anterior, o lo saca. Solo mueve esa línea |
+
+«Deshacer» (`Ctrl+Z`) revierte a la vez el salto y el signo.
+
+## Columna de títulos
+
+En la columna de la izquierda tienes los títulos del documento abierto, el que estás
+leyendo o editando. Pulsa uno para ir a ese punto. La sangría de cada uno indica su
+nivel, es decir, el número de `#` con que está escrito.
+
+Con el botón **Índice** (`Ctrl+I`) la muestras u ocultas. En un documento sin títulos no
+aparece. En una ventana estrecha se oculta: vuelve cuando la ensanchas o pulsas el botón.
+
+Si activas **Errores de estructura** en el menú, en modo código, un punto ámbar te señala:
 
 | Error | Causa |
 | --- | --- |
 | Falta el nivel | Un título salta un nivel respecto al que lo contiene |
 | Título vacío | `#` sin texto |
-| Bloque de código sin cerrar | Comillas invertidas de apertura sin cierre; la marca va en el título anterior |
+| Bloque de código sin cerrar | Faltan las comillas invertidas de cierre; el punto va en el título anterior |
 
-## Vista
+## Buscar
 
-- Cada bloque de código tiene un icono para copiar su contenido.
-- El menú contextual copia la selección o la dirección de un enlace.
-- Los enlaces a otros `.md` y a ficheros de texto sin extensión, como `LICENSE`, se
-  abren en VisorMD, salvo los ocultos; los web, de correo y a otros ficheros, en el programa del sistema.
-- Por seguridad, en otra aplicación un enlace solo abre texto, documentos de ofimática,
-  PDF, imágenes, audio, vídeo y archivos comprimidos. No abre lanzadores, scripts,
-  programas, paquetes, documentos con macros ni tipos desconocidos, que se marcan como
-  rotos.
-- Tras seguir un enlace a otro `.md`, los botones atrás y adelante (`Alt+←`, `Alt+→`)
-  recorren los documentos visitados. Al volver a uno, con los botones o con un enlace,
-  se recupera la posición de lectura. Abrir otro archivo vacía el recorrido.
-- Un enlace puede llevar a un apartado, del mismo documento o de otro
-  (`otro.md#apartado`); tras saltar, «Atrás» vuelve al punto de partida.
-- Al pasar el ratón por un enlace, o por atrás y adelante, se muestra el destino.
-- Los enlaces pulsados cambian a violeta, y a ámbar los que no llevan a nada: un archivo
-  que no existe o que VisorMD no abre, o un apartado que no está en el documento. Los enlaces
-  web no se comprueban. Los colores se conservan hasta cerrar la ventana.
+Te ayuda a encontrar una palabra o una frase en el documento abierto, en modo vista y en
+modo código.
 
-## Modo código
+Pulsa la lupa, arriba a la derecha, o `Ctrl+F`: la franja de búsqueda se abre al pie del
+documento. Escribe en el campo **Buscar** y verás resaltadas las coincidencias, sin
+distinguir mayúsculas; «2 de 5» indica que está marcada la segunda de cinco.
 
-El editor resalta títulos, negrita, cursiva, tachado, código, enlaces, listas y citas,
-y atenúa las marcas. Es una ayuda para escribir: el resultado definitivo es el del modo
-vista.
+| Botón de la franja | Dibujo | Función | Tecla |
+| --- | --- | --- | --- |
+| Siguiente, Anterior | `↓`, `↑` | Marca otra coincidencia | `Intro`, `Mayús+Intro` |
+| Borrar | Flecha de retroceso, dentro del campo | Vacía el campo | |
+| Cerrar | `✕` | Cierra la franja | `Esc` |
 
-En las tablas, las columnas se alinean sin modificar el archivo. Con **Ajuste de línea**
-activado, solo las tablas que caben en el ancho de la ventana. Las de más de 500 filas no se alinean.
+### Buscar y reemplazar
 
-En las listas y las citas, fuera de los bloques de código:
+Sirve para cambiar un texto por otro, por ejemplo un nombre que repites a lo largo del
+documento. Lo tienes solo en modo código, con el botón `</>`.
 
-| Tecla | Efecto |
-| --- | --- |
-| `Intro` | Añade un elemento con la misma marca y sangría. Las numeradas avanzan, sin renumerar las siguientes, y las tareas quedan sin marcar. A mitad de línea, el resto pasa al elemento nuevo |
-| `Intro` en un elemento vacío | Quita la marca y termina la lista |
-| `Mayús+Intro` | Salta de línea sin marca |
-| `Tab`, `Mayús+Tab` | Anida y desanida el elemento |
+1. Abre la franja de búsqueda con la lupa o `Ctrl+F`.
+2. Pulsa el botón de dos flechas opuestas, a la izquierda del campo **Buscar**: debajo
+   aparece el campo **Reemplazar por**. Con `Ctrl+H` haces los pasos 1 y 2 de una vez.
+3. Escribe en **Buscar** el texto actual y en **Reemplazar por** el nuevo.
+4. Haz el cambio con los botones de la segunda fila.
 
-`Ctrl+Z` deshace a la vez el salto y la marca.
+| Botón | Dibujo | Función | Tecla en «Reemplazar por» |
+| --- | --- | --- | --- |
+| Reemplazar | Una flecha hacia una barra | Cambia la coincidencia marcada y pasa a la siguiente | `Intro` |
+| Reemplazar todo | Dos flechas hacia una barra | Cambia todas a la vez | `Mayús+Intro` |
 
-## Ficheros
+Antes de cambiarlo todo, ten en cuenta que se cambian todas las apariciones, también las que forman parte de otra
+palabra y las que difieren en mayúsculas: si sustituyes «sol», cambian también «solo» y
+«Sol». El texto nuevo se escribe tal como lo pones. Con **Reemplazar**, de uno en uno,
+puedes revisar cada caso.
 
-- El guardado automático actúa tras dos segundos sin escribir y al cambiar de ventana,
-  solo en documentos con nombre.
-- Si otro programa modifica el fichero y no hay cambios pendientes, el documento se
-  recarga. Si los hay, una franja ofrece **Recargar** o **Conservar cambios**.
-- Solo se admiten ficheros UTF-8.
+Si dejas **Reemplazar por** vacío, el texto buscado se elimina. Y si algo no sale como
+esperabas, con **Deshacer** (`Ctrl+Z`) vuelves atrás. El botón `⌃` oculta la segunda fila.
+
+En cada campo caben 100 caracteres; cuando llegas al límite, su borde se vuelve ámbar.
+
+## Barra
+
+Es la fila de botones de arriba. Si sitúas el puntero sobre uno, ves su nombre. La tabla
+los recorre de izquierda a derecha; los de guardar, deshacer, pegar y seleccionar son de
+modo código, y **Guardar** aparece también en modo vista si hay cambios pendientes.
+
+| Botón | Dibujo | Función | Atajo |
+| --- | --- | --- | --- |
+| Índice | Lista de líneas | Muestra u oculta la [columna de títulos](#columna-de-títulos) | `Ctrl+I` |
+| Abrir | Carpeta | Abre un documento | `Ctrl+O` |
+| Atrás, Adelante | Flechas izquierda y derecha | Vuelven a lo que leías antes de seguir un enlace; aparecen entonces, en modo vista | `Alt+←`, `Alt+→` |
+| Guardar | Disquete | Guarda los cambios; un punto ámbar indica que los hay | `Ctrl+S` |
+| Guardado automático | A en un círculo | Guarda por ti mientras trabajas | |
+| Deshacer, Rehacer | Flechas curvas | Deshace un cambio o lo recupera | `Ctrl+Z`, `Ctrl+Mayús+Z` |
+| Copiar | Dos hojas | Copia la selección o, sin ella, todo el documento | `Ctrl+C`, solo la selección |
+| Pegar | Portapapeles | Inserta lo copiado donde tengas el cursor | `Ctrl+V` |
+| Seleccionar todo | Cuadro discontinuo | Selecciona el documento entero | `Ctrl+A` |
+| Vista, Código | Ojo y `</>` | Cambia de modo | `Ctrl+E` |
+| Buscar | Lupa | Abre o cierra la franja de búsqueda | `Ctrl+F` |
+| Menú | Tres puntos | Las opciones de [Menú](#menú) | |
+
+## Menú
+
+Las encuentras en el botón de tres puntos. Las de edición aparecen en modo código.
+
+| Entrada | Función | Atajo |
+| --- | --- | --- |
+| Aumentar y reducir letra | Cambia el tamaño de la letra, del 80 al 150 % | `Ctrl++`, `Ctrl+-` |
+| Letra al 100 % | Restablece el tamaño | `Ctrl+0` |
+| Números de línea | Numera las líneas; en modo código | `F11` |
+| Ajuste de línea | Parte las líneas que no caben en la ventana; en modo código | |
+| Alinear tablas | Muestra alineadas las columnas de las tablas; en modo código | |
+| Caracteres no imprimibles | Muestra espacios, tabuladores y finales de línea; en modo código | `Ctrl+F10` |
+| Errores de estructura | Señala en el índice los títulos y bloques mal escritos; en modo código | |
+| Tema claro u oscuro | Cambia los colores de la aplicación | |
+| Ayuda | Este documento; `F1` otra vez vuelve al trabajo en curso | `F1` |
+| Sintaxis Markdown | Cómo se escribe cada elemento y cómo se ve | |
+| Acerca de VisorMD | Versión instalada y enlaces del proyecto | |
+
+También cambias el tamaño de la letra con `Ctrl` y la rueda del ratón. La ayuda y la
+sintaxis son de solo lectura.
 
 ## Markdown
 
-VisorMD admite lo más habitual de GitHub:
+En **Sintaxis Markdown**, en el menú, ves cómo se escribe cada elemento. Puedes usar lo
+más habitual de GitHub:
 
 - Listas y tablas sin línea en blanco delante, y listas anidadas con dos espacios.
 - Listas de tareas (`- [x]`), texto `~~tachado~~` y direcciones escritas sin formato.
@@ -127,9 +199,10 @@ VisorMD admite lo más habitual de GitHub:
 - Enlaces a un apartado con el título en minúsculas y con guiones, tildes incluidas
   (`#más-información`).
 - Bloques de código dentro de listas, citas y alertas, con su botón de copiar.
-- Salto de línea con dos espacios o `\` al final; en modo código, `¶` lo señala con `↵`.
+- Salto de línea con dos espacios o `\` al final; con los caracteres no imprimibles,
+  se señala con `↵` en lugar de `¶`.
 
-Además, listas de definición, que GitHub no admite: el término en una línea y, debajo,
-cada definición tras dos puntos (`: texto`).
+También tienes listas de definición, que GitHub no admite: el término en una línea y,
+debajo, cada definición tras dos puntos (`: texto`).
 
-No admite diagramas, fórmulas, coloreado del código ni emojis por nombre.
+De momento no se muestran diagramas, fórmulas, coloreado del código ni emojis por nombre.

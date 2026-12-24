@@ -1,5 +1,16 @@
 # Cambios
 
+## Posterior a 1.6.0
+
+### Mejoras
+
+- Ayuda reescrita, con una introducción y cada apartado explicado desde el principio.
+
+### Correcciones
+
+- `F1` sale siempre de la ayuda: también tras seguir un enlace dentro de ella y si se
+  abrió sin ningún documento.
+
 ## 1.6.0
 
 ### Mejoras

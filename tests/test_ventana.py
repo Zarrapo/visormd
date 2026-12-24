@@ -462,6 +462,24 @@ class Pruebas(unittest.TestCase):
         esperar(1.0)
         self.assertEqual(v.ruta, self.doc.resolve())
 
+    def test_f1_sale_de_la_ayuda_aunque_se_haya_saltado_dentro(self):
+        v = self.nueva()
+        v.poner_modo(False)
+        v.abrir_ayuda()
+        v.anteriores.append((AYUDA, 0))  # como tras pulsar un enlace interno
+        v.abrir_ayuda()
+        self.assertEqual(v.ruta, self.doc.resolve())
+
+    def test_f1_sale_de_la_ayuda_abierta_sin_documento(self):
+        v = Ventana()
+        v.show()
+        self.ventanas.append(v)
+        v.abrir_ayuda()
+        v.abrir_ayuda()
+        self.assertIsNone(v.ruta)
+        self.assertTrue(v.modo.isChecked() and not v.editor.isReadOnly())
+        self.assertEqual(v.editor.toPlainText(), "")
+
     def test_pedir_la_ayuda_abierta_como_fichero_la_muestra_en_modo_vista(self):
         v = self.nueva()
         v.abrir(AYUDA)
