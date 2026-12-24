@@ -218,7 +218,7 @@ class Resaltado(QSyntaxHighlighter):
         else:
             lista = _MARCA_LISTA.match(resto)
             if lista:
-                self.pintar(inicio, inicio + lista.end(), color="enlace", negrita=True)
+                self.pintar(inicio, inicio + lista.end(), color=MARCA)
         self.en_linea(texto)
 
     def en_linea(self, texto):
